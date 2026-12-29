@@ -1,5 +1,6 @@
 """Lokale Fotopipeline. Ein Modellprozess pro Lauf, ausschließlich aus dem Cache."""
 import argparse
+import hashlib
 import html
 import json
 import multiprocessing as mp
@@ -104,6 +105,89 @@ def scan(root, previous):
     return records
 
 
+def master_path(folder, key):
+    p = folder / "Master" / Path(key).with_suffix(".png")
+    if not p.resolve().is_relative_to(folder.resolve()):
+        raise ValueError("Ungültiges Masterziel")
+    return p
+
+
+def verify_set(folder, key):
+    """Erst bei Freigabe prüfen. Lokale Dateien an genau diesen Stand binden."""
+    digest = hashlib.sha256()
+    paths = [master_path(folder, key), *targets(folder, key)]
+    for path, size in zip(paths, [None, 800, 1200, 2000]):
+        if not path.is_file() or path.is_symlink():
+            raise ValueError("Master oder Variante fehlt")
+        with path.open("rb") as stream:
+            digest.update(hashlib.file_digest(stream, "sha256").digest())
+            stream.seek(0)
+            with Image.open(stream) as im:
+                im.load()
+                if im.width != im.height or (size and im.width != size):
+                    raise ValueError("Falsche Abmessungen")
+                if im.format != {None:"PNG", 800:"WEBP", 1200:"WEBP", 2000:"JPEG"}[size]:
+                    raise ValueError("Falsches Dateiformat")
+                if size == 2000:
+                    if im.mode != "RGB" or min(im.getpixel((0, 0))) < 245:
+                        raise ValueError("Weißen Hintergrund prüfen")
+                elif im.mode != "RGBA" or im.getchannel("A").getextrema() != (0, 255):
+                    raise ValueError("Alpha prüfen")
+    return digest.hexdigest()
+
+
+def select_batch(dst, files):
+    plan = dst / "sichtfreigabe.json"
+    if not plan.exists():
+        return "ohne Prüfplan gesperrt", []
+    cfg = json.loads(plan.read_text("utf8"))
+    pilot = cfg["pilot"]
+    sample = cfg["stichprobe"]
+    entries = cfg["pruefung"]
+    if (len(set(pilot)) != 6 or len(pilot) != 6 or len(set(sample)) != len(sample)
+            or set(pilot) & set(sample) or len(sample) not in (0, 20)
+            or not set(pilot + sample + list(entries)) <= files.keys()):
+        raise ValueError("Prüfplan unvollständig oder mehrdeutig")
+    for key, record in files.items():
+        entry = entries.get(key)
+        if key in pilot or entry or record["status"] in ("done", "partial", "review"):
+            record["status"] = "review"
+            record["warning"] = "Sichtprüfung oder Master offen"
+            if not entry:
+                continue
+            folder = (dst / entry["ordner"]).resolve()
+            if not folder.is_relative_to(dst.resolve()):
+                raise ValueError("Prüfpfad außerhalb der Ausgabe")
+            record["warning"] = entry.get("grund", "Sichtprüfung offen")
+            if entry.get("sicht") != "bestanden":
+                continue
+            if not record.get("source") or entry.get("quelle") != record["source"] or record.get("error"):
+                record["warning"] = "Quelle oder Ziel erneut prüfen"
+                continue
+            try:
+                if verify_set(folder, key) != entry["nachweis"]:
+                    raise ValueError("Dateisatz verändert")
+            except (OSError, ValueError, KeyError) as exc:
+                record["warning"] = str(exc)
+                continue
+            record.update(status="done", warning="Sichtprüfung bestanden")
+        elif master_path(dst, key).exists():
+            record.update(status="review", warning="Master vorhanden, Varianten prüfen")
+
+    def passed(group):
+        return all(files[k]["status"] == "done" for k in group)
+
+    if not passed(pilot):
+        return "Pilot gesperrt", []
+    if not sample:
+        return "20er-Auswahl fehlt", []
+    if not passed(sample):
+        return "Stichprobe", [k for k in sample if files[k]["status"] == "pending"]
+    if cfg.get("serienfreigabe") is not True:
+        return "Serienfreigabe offen", []
+    return "Serie", [k for k, r in files.items() if r["status"] == "pending"]
+
+
 def session_local():
     # Der normale ISNet-Pfad nutzt kein Alpha-Matting. Beim rembg-Import
     # sonst blockierende Numba-Cachezugriffe nur im eigenen Worker vermeiden.
@@ -139,13 +223,27 @@ def fit(rgba, size):
     return out
 
 
-def export(path, outputs, cut):
+def export(path, outputs, master, cut):
     with Image.open(path) as original:
         image = ImageOps.exif_transpose(original).convert("RGB")
-    image.thumbnail((2200, 2200), Image.Resampling.LANCZOS)
-    rgba = cut(image).convert("RGBA")
-    if rgba.getchannel("A").getextrema()[0] == 255:
+    small = image.copy()
+    small.thumbnail((2200, 2200), Image.Resampling.LANCZOS)
+    alpha = cut(small).getchannel("A")
+    if alpha.getextrema() != (0, 255):
         raise ValueError("Maske vollständig deckend")
+    image.putalpha(alpha.resize(image.size, Image.Resampling.LANCZOS))
+    box = image.getchannel("A").point(lambda x: 255 if x >= 18 else 0).getbbox()
+    rgba = fit(image, round(max(box[2]-box[0], box[3]-box[1]) / .86) + 2)
+    del image, small, alpha
+    master.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=master.parent) as tmp:
+        stage = Path(tmp) / master.name
+        rgba.save(stage, compress_level=2)
+        with Image.open(stage) as saved:
+            saved.load()
+            if saved.mode != "RGBA" or saved.size != rgba.size:
+                raise ValueError("Master unvollständig")
+        os.link(stage, master)
     for target, (_, ext, size) in zip(outputs, FORMATS):
         if target.exists():
             continue
@@ -213,8 +311,9 @@ def run(root, limit=None, timeout=90, factory=session_local, scan_only=False):
         current = None
         try:
             files.update(scan(root, previous.get("files", {})))
+            data["gate"], todo = select_batch(dst, files)
+            data["eligible"] = len(todo)
             save("scanned")
-            todo = [k for k, r in files.items() if r["status"] in ("partial", "pending")]
             if not files:
                 raise ValueError("Keine unterstützten Originale")
             if scan_only or not todo:
@@ -233,13 +332,15 @@ def run(root, limit=None, timeout=90, factory=session_local, scan_only=False):
                 current.update(status="running", started=now())
                 save("processing")
                 start = time.monotonic()
-                parent.send((root / "Original" / key, targets(dst, key)))
+                parent.send((root / "Original" / key, targets(dst, key), master_path(dst, key)))
                 error = receive(parent, child, timeout)
                 current["seconds"] = round(time.monotonic() - start, 2)
                 if error:
                     current.update(status="error", error=error)
                     raise RuntimeError(error)
-                current.update(status="done", warning="Sichtprüfung offen")
+                current.update(status="review", warning="Sichtprüfung offen",
+                               proof=verify_set(dst, key))
+                data["eligible"] -= 1
                 save("processing")
             parent.send(None)
             child.join(5)
@@ -271,6 +372,8 @@ def status(root):
     if not data["active"]:
         data["last_counts"] = data.get("counts", {})
         data["files"] = scan(root, data.get("files", {}))
+        data["gate"], selected = select_batch(dst, data["files"])
+        data["eligible"] = len(selected)
         if data.get("phase") in ("initializing_model", "processing", "scanned"):
             data["phase"] = "interrupted"
     data["counts"] = dict(Counter(r["status"] for r in data["files"].values()))
