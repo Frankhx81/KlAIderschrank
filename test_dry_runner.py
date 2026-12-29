@@ -55,7 +55,8 @@ class DryTest(unittest.TestCase):
         state = self.state()
         self.assertEqual((state["units"], state["reserved"], state["results"]), (1, "schema", []))
         recovered = job.simulate(self.root, units=1)
-        self.assertEqual((recovered["results"], recovered["units"]), ([3], 1))
+        self.assertEqual((recovered["phase"], recovered["units"]), ("unresolved", 1))
+        self.assertEqual(recovered["results"], [])
 
     def test_lock(self):
         with job.locked(self.root), self.assertRaises(RuntimeError):

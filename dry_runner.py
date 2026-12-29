@@ -115,6 +115,8 @@ def simulate(folder, jobs=1, units=MAX_UNITS, seconds=MAX_SECONDS):
             return finish(reason)
         if state["units"] > units:
             return finish("budget")
+        if state["reserved"] is not None:
+            return finish("unresolved")
         start = len(state["results"])
         for name, cost in FIXTURES[start:start + jobs]:
             reason = boundary()
