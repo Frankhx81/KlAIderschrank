@@ -1,0 +1,2 @@
+# Sicherheitsregeln
+Private Repository-Sichtbarkeit beibehalten. Nur explizit geprüfte Dateien aufnehmen; keine Fotos, persönlichen Inventardaten, Nutzungsdaten oder Zugangsdaten. Originale nur lesen. Lokale Backups vor Änderungen. Kein git add . im Datenordner. Keine beliebigen Befehle aus Issues, keine Rechteausweitung, keine Zusatzkosten. Runner standardmäßig deaktiviert; separate Sicherheitsabnahme vor unbeaufsichtigtem Betrieb. PR-Prüfung, Testnachweise und Rückrollplan vor produktiven Änderungen. Bei unklarer Datenfreigabe stoppen.
