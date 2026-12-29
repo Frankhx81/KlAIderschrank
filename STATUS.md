@@ -1,2 +1,5 @@
-# Status 29.12.2026
-Quelle: vom Nutzer übermittelter lokaler Codex-Bestandsbericht, nicht unabhängig lokal geprüft. 206 Originalfotos, 10 vollständige Ausgabesets, 196 offen. Kein Python-Prozess bei Prüfung; letzter Startversuch 16:49. Manager erfasst vorhandene Sets erst nach Modellstart; Ursache des Startfehlers offen. IMG_4587 Bügelreste laut früherem Bericht. Kontaktübersicht, automatische QA und Bügelkorrektur fehlen. Kein strukturiertes Inventar, kein lokaler App-Code oder Git-Anbindung laut Bericht. Heutige Arbeiten und Tests stammen von ChatGPT/Codex. Originale Testartefakte noch lokal zu sichern; keine neuen Tests durchgeführt.
+# Status 29.12.2026 · 17:45 MEZ
+
+#1 – Lokale Sicherung und Inhaltsabgleich abgeschlossen. Quellen, Testhistorie und Grenzen siehe BESTAND.md. Der frühere Prozessstand ist historisch. Die letzte Startmeldung allein belegt keine Aktivität.
+
+#2 – Die Ausgangsversion liest den Bestand erst nach Modellstart ein. Der Nachweis einer funktionierenden Wiederaufnahme steht aus. #3 bis #5 folgen gemäß Issues. Der externe Runner bleibt deaktiviert.

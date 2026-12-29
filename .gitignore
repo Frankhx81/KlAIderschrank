@@ -1,0 +1,14 @@
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/AGENTS.md
+!/SECURITY.md
+!/HANDOVER.md
+!/STATUS.md
+!/BRIEFING.md
+!/CLAUDE.md
+!/BESTAND.md
+!/manager.py
+!/kleiderschrank_freistellen.py
+!/test_manager.py
