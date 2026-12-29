@@ -1,89 +1,309 @@
-# -*- coding: utf-8 -*-
-"""Lokaler Projekt-Manager für KlAIderschrank.
-
-Verarbeitung läuft resumierbar und ausschließlich lokal. Originale werden nie verändert.
-Beispiele:
-  python manager.py status
-  python manager.py process --model isnet-general-use
-  python manager.py report
-"""
-from __future__ import annotations
-import argparse, csv, hashlib, json, time, traceback
+"""Lokale Fotopipeline. Ein Modellprozess pro Lauf, ausschließlich aus dem Cache."""
+import argparse
+import html
+import json
+import multiprocessing as mp
+import os
+import sys
+import time
+from collections import Counter
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from PIL import Image, ImageOps, ImageDraw
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
-ROOT = Path(__file__).resolve().parent
-PHOTOS = ROOT / "Fotos"
-SRC = PHOTOS / "Original"
-DST = PHOTOS / "Freigestellt"
-STATUS = ROOT / "manager_status.json"
+from PIL import Image, ImageOps
+
+MODEL = "isnet-general-use"
 EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
+FORMATS = (("Inventar", ".webp", 800), ("Styling", ".webp", 1200), ("Verkauf", ".jpg", 2000))
 
-def sha(path):
-    h=hashlib.sha256()
-    with path.open("rb") as f:
-        for b in iter(lambda:f.read(1024*1024), b""): h.update(b)
-    return h.hexdigest()[:16]
+
+def now():
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def atomic(path, content):
+    with NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf8") as f:
+        f.write(content)
+    Path(f.name).replace(path)
+
+
+@contextmanager
+def exclusive(folder):
+    # Die Betriebssystem-Sperre endet auch bei einem Prozessabbruch.
+    with (folder / "manager.lock").open("a+b") as lock:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError("Manager-Sperre belegt oder nicht verfügbar") from exc
+        yield
+
+
+def live(folder):
+    if not (folder / "manager.lock").exists():
+        return False
+    try:
+        with exclusive(folder):
+            return False
+    except RuntimeError:
+        return True
+
+
+def targets(dst, key):
+    stem = Path(key).with_suffix("")
+    outputs = [dst / name / (str(stem) + ext) for name, ext, size in FORMATS]
+    if any(not p.resolve().is_relative_to(dst.resolve()) for p in outputs):
+        raise ValueError("Ausgabe außerhalb des Zielordners")
+    return outputs
+
+
+def safe_destination(root):
+    dst = root / "Freigestellt"
+    if dst.resolve() != dst or (root / "Original").resolve() != root / "Original":
+        raise ValueError("Bitte echte Fotoordner ohne Umleitung verwenden")
+    return dst
+
+
+def scan(root, previous):
+    src = root / "Original"
+    if not src.is_dir():
+        raise FileNotFoundError("Originalordner fehlt")
+    records = {}
+    seen = set()
+    for path in sorted(src.rglob("*")):
+        if path.suffix.lower() not in EXT or not path.is_file():
+            continue
+        if not path.resolve().is_relative_to(src.resolve()):
+            raise ValueError("Externe Quelle im Originalordner")
+        key = path.relative_to(src).as_posix()
+        outputs = targets(root / "Freigestellt", key)
+        if outputs[0] in seen:
+            raise ValueError(f"Doppelter Zielname: {key}")
+        seen.add(outputs[0])
+        stat = path.stat()
+        stamp = [stat.st_size, stat.st_mtime_ns]
+        prior = previous.get(key, {})
+        present = [p for p in outputs if p.exists()]
+        if present and prior.get("source", stamp) != stamp:
+            records[key] = dict(prior, status="review", error="Quelle geändert")
+        elif len(present) == 3 and all(p.is_file() and p.stat().st_size for p in present):
+            records[key] = dict(status="done", source=stamp, warning="Sichtprüfung offen")
+            if prior.get("status") == "done":
+                records[key].update(prior)
+        elif any(not p.is_file() or not p.stat().st_size for p in present):
+            records[key] = dict(status="review", source=stamp, error="Ziel leer oder blockiert")
+        else:
+            records[key] = dict(status="partial" if present else "pending", source=stamp)
+    return records
+
+
+def session_local():
+    # Der normale ISNet-Pfad nutzt kein Alpha-Matting. Beim rembg-Import
+    # sonst blockierende Numba-Cachezugriffe nur im eigenen Worker vermeiden.
+    os.environ["NUMBA_DISABLE_JIT"] = "1"
+    import onnxruntime as ort
+    from rembg import remove
+    from rembg.sessions.dis_general_use import DisSession
+
+    class OfflineSession(DisSession):
+        @classmethod
+        def download_models(cls, *args, **kwargs):
+            path = cls.resolve_existing(MODEL + ".onnx")
+            if not path:
+                raise FileNotFoundError("ISNet fehlt im lokalen rembg-Cache")
+            return path
+
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 2
+    options.inter_op_num_threads = 1
+    session = OfflineSession(MODEL, options, providers=["CPUExecutionProvider"])
+    return lambda image: remove(image, session=session)
+
 
 def fit(rgba, size):
-    a=rgba.getchannel("A").point(lambda x:255 if x>=18 else 0)
-    box=a.getbbox()
-    if not box: raise ValueError("Kein sichtbares Objekt erkannt")
-    crop=rgba.crop(box); usable=int(size*.86); crop.thumbnail((usable,usable),Image.Resampling.LANCZOS)
-    out=Image.new("RGBA",(size,size),(0,0,0,0)); out.alpha_composite(crop,((size-crop.width)//2,(size-crop.height)//2)); return out
+    box = rgba.getchannel("A").point(lambda x: 255 if x >= 18 else 0).getbbox()
+    if not box:
+        raise ValueError("Leere Maske")
+    crop = rgba.crop(box)
+    usable = int(size * 0.86)
+    crop.thumbnail((usable, usable), Image.Resampling.LANCZOS)
+    out = Image.new("RGBA", (size, size))
+    out.alpha_composite(crop, ((size - crop.width) // 2, (size - crop.height) // 2))
+    return out
 
-def targets(stem):
-    return (DST/"Inventar"/f"{stem}.webp", DST/"Styling"/f"{stem}.webp", DST/"Verkauf"/f"{stem}.jpg")
 
-def load_status():
-    if STATUS.exists(): return json.loads(STATUS.read_text(encoding="utf-8"))
-    return {"project":"KlAIderschrank","created":datetime.now().isoformat(timespec="seconds"),"files":{}}
+def export(path, outputs, cut):
+    with Image.open(path) as original:
+        image = ImageOps.exif_transpose(original).convert("RGB")
+    image.thumbnail((2200, 2200), Image.Resampling.LANCZOS)
+    rgba = cut(image).convert("RGBA")
+    if rgba.getchannel("A").getextrema()[0] == 255:
+        raise ValueError("Maske vollständig deckend")
+    for target, (_, ext, size) in zip(outputs, FORMATS):
+        if target.exists():
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=target.parent) as tmp:
+            stage = Path(tmp) / target.name
+            fg = fit(rgba, size)
+            if ext == ".jpg":
+                bg = Image.new("RGB", fg.size, "white")
+                bg.paste(fg, mask=fg.getchannel("A"))
+                bg.save(stage, quality=93, optimize=True)
+            else:
+                fg.save(stage, quality=88 if size == 800 else 92)
+            with Image.open(stage) as check:
+                check.load()
+                if check.size != (size, size):
+                    raise ValueError("Exportgröße falsch")
+            # Atomare Veröffentlichung, vorhandene Dateien sind geschützt.
+            os.link(stage, target)
 
-def save_status(s):
-    STATUS.write_text(json.dumps(s,ensure_ascii=False,indent=2),encoding="utf-8")
 
-def process(model):
-    files=sorted(p for p in SRC.rglob("*") if p.is_file() and p.suffix.lower() in EXT)
-    s=load_status(); s["model"]=model; s["last_run"]=datetime.now().isoformat(timespec="seconds"); save_status(s)
-    s["phase"]="initializing_model"; s["model_started"]=datetime.now().isoformat(timespec="seconds"); save_status(s)
-    # Erst Status schreiben, dann das Modell laden: ein Modell-/Netzwerkproblem
-    # darf den Manager nicht ohne sichtbaren Zustand blockieren.
-    from rembg import remove, new_session
-    session=new_session(model)
-    s["phase"]="processing"; s["model_ready"]=datetime.now().isoformat(timespec="seconds"); save_status(s)
-    for i,p in enumerate(files,1):
-        key=p.name; t=targets(p.stem); rec=s["files"].get(key,{})
-        if all(x.exists() for x in t): rec.update(status="done",source_hash=rec.get("source_hash",sha(p))); s["files"][key]=rec; continue
-        started=time.time(); rec.update(status="running",source_hash=sha(p),started=datetime.now().isoformat(timespec="seconds")); s["files"][key]=rec; save_status(s)
+def worker(pipe, factory):
+    try:
+        cut = factory()
+        pipe.send(None)
+        while True:
+            job = pipe.recv()
+            if job is None:
+                return
+            try:
+                export(*job, cut)
+                pipe.send(None)
+            except Exception as exc:
+                pipe.send(f"{type(exc).__name__}: {exc}")
+    except Exception as exc:
+        pipe.send(f"{type(exc).__name__}: {exc}")
+
+
+def receive(pipe, child, timeout):
+    if not pipe.poll(timeout):
+        raise TimeoutError(f"Zeitlimit {timeout}s für PID {child.pid}")
+    try:
+        return pipe.recv()
+    except EOFError:
+        child.join(1)
+        raise RuntimeError(f"Worker beendet, Exitcode {child.exitcode}") from None
+
+
+def run(root, limit=None, timeout=90, factory=session_local, scan_only=False):
+    dst = safe_destination(root.resolve())
+    dst.mkdir(exist_ok=True)
+    state = dst / "manager_status.json"
+    with exclusive(dst):
+        previous = json.loads(state.read_text("utf8")) if state.exists() else {}
+        data = dict(started=now(), pid=os.getpid(), model=MODEL, files={})
+        files = data["files"]
+
+        def save(phase):
+            counts = dict(Counter(r["status"] for r in files.values()))
+            data.update(phase=phase, updated=now(), counts=counts)
+            atomic(state, json.dumps(data, ensure_ascii=False, indent=2))
+            print(phase, counts, data.get("error", ""), flush=True)
+
+        child = None
+        current = None
         try:
-            for x in t: x.parent.mkdir(parents=True,exist_ok=True)
-            with Image.open(p) as im:
-                im=ImageOps.exif_transpose(im).convert("RGB"); im.thumbnail((1200,1200),Image.Resampling.LANCZOS)
-                out=remove(im,session=session)
-            with Image.open(__import__("io").BytesIO(out)) as cut:
-                rgba=cut.convert("RGBA"); fit(rgba,800).save(t[0],"WEBP",quality=88); fit(rgba,1200).save(t[1],"WEBP",quality=92)
-                fg=fit(rgba,2000); bg=Image.new("RGB",(2000,2000),"white"); bg.paste(fg,(0,0),fg.getchannel("A")); bg.save(t[2],"JPEG",quality=93,optimize=True)
-            rec.update(status="done",seconds=round(time.time()-started,1),warning="manual review pending")
-        except Exception as e:
-            rec.update(status="error",seconds=round(time.time()-started,1),error=str(e),traceback=traceback.format_exc())
-        s["files"][key]=rec; save_status(s); print(f"[{i}/{len(files)}] {key}: {rec['status']}",flush=True)
-    print_report(s)
+            files.update(scan(root, previous.get("files", {})))
+            save("scanned")
+            todo = [k for k, r in files.items() if r["status"] in ("partial", "pending")]
+            if not files:
+                raise ValueError("Keine unterstützten Originale")
+            if scan_only or not todo:
+                return 0
+            parent, remote = mp.Pipe()
+            child = mp.Process(target=worker, args=(remote, factory))
+            child.start()
+            remote.close()
+            data["worker_pid"] = child.pid
+            save("initializing_model")
+            error = receive(parent, child, timeout)
+            if error:
+                raise RuntimeError(error)
+            for key in todo[:limit]:
+                current = files[key]
+                current.update(status="running", started=now())
+                save("processing")
+                start = time.monotonic()
+                parent.send((root / "Original" / key, targets(dst, key)))
+                error = receive(parent, child, timeout)
+                current["seconds"] = round(time.monotonic() - start, 2)
+                if error:
+                    current.update(status="error", error=error)
+                    raise RuntimeError(error)
+                current.update(status="done", warning="Sichtprüfung offen")
+                save("processing")
+            parent.send(None)
+            child.join(5)
+            if child.exitcode != 0:
+                raise RuntimeError(f"Worker-Ende prüfen: {child.exitcode}")
+            return 0
+        except (Exception, KeyboardInterrupt) as exc:
+            data["error"] = f"{data.get('phase', 'scan')}: {type(exc).__name__}: {exc}"
+            if current and current["status"] == "running":
+                current.update(status="error", error=data["error"])
+            return 1
+        finally:
+            if child and child.pid:
+                if child.is_alive():
+                    child.terminate()
+                    child.join(5)
+                data["worker_exit"] = child.exitcode
+                parent.close()
+            data["ended"] = now()
+            complete = bool(files) and all(r["status"] == "done" for r in files.values())
+            save("failed" if "error" in data else "complete" if complete else "open")
 
-def print_report(s):
-    rows=[]
-    for k,v in sorted(s["files"].items()): rows.append(f"<tr><td>{k}</td><td>{v.get('status','new')}</td><td>{v.get('seconds','')}</td><td>{v.get('error',v.get('warning',''))}</td></tr>")
-    html='<!doctype html><meta charset="utf-8"><title>KlAIderschrank Bericht</title><style>body{font:16px sans-serif}td{padding:6px;border-bottom:1px solid #ddd}.done{color:green}</style><h1>KlAIderschrank – Prüfbericht</h1><p>Erzeugt: '+datetime.now().isoformat(timespec="seconds")+'</p><table><tr><th>Datei</th><th>Status</th><th>Sek.</th><th>Hinweis</th></tr>'+''.join(rows)+'</table>'
-    (DST/"pruefbericht.html").write_text(html,encoding="utf-8")
-    counts={}
-    for v in s["files"].values(): counts[v.get("status","new")]=counts.get(v.get("status","new"),0)+1
-    (DST/"STATUS.md").write_text('# KlAIderschrank Status\n\nStand: '+datetime.now().isoformat(timespec="seconds")+'\n\n'+json.dumps(counts,ensure_ascii=False,indent=2)+'\n\nPrüfbericht: `Fotos/Freigestellt/pruefbericht.html`\n',encoding="utf-8")
+
+def status(root):
+    dst = safe_destination(root.resolve())
+    path = dst / "manager_status.json"
+    data = json.loads(path.read_text("utf8")) if path.exists() else {"files": {}}
+    data["active"] = live(dst)
+    if not data["active"]:
+        data["last_counts"] = data.get("counts", {})
+        data["files"] = scan(root, data.get("files", {}))
+        if data.get("phase") in ("initializing_model", "processing", "scanned"):
+            data["phase"] = "interrupted"
+    data["counts"] = dict(Counter(r["status"] for r in data["files"].values()))
+    return data
+
 
 def main():
-    ap=argparse.ArgumentParser(); sub=ap.add_subparsers(dest="cmd",required=True)
-    p=sub.add_parser("process"); p.add_argument("--model",default="isnet-general-use")
-    sub.add_parser("status"); sub.add_parser("report"); a=ap.parse_args()
-    if a.cmd=="process": process(a.model)
-    elif a.cmd=="status": print(json.dumps(load_status(),ensure_ascii=False,indent=2))
-    else: print_report(load_status()); print(DST/"pruefbericht.html")
-if __name__=="__main__": main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("cmd", choices=["scan", "process", "status", "report"])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent / "Fotos")
+    parser.add_argument("--model", choices=[MODEL], default=MODEL)
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--timeout", type=int, default=90)
+    args = parser.parse_args()
+    if args.timeout <= 0 or (args.limit is not None and args.limit <= 0):
+        parser.error("Limit und Timeout müssen positiv sein")
+    root = args.root.resolve()
+    if not (root / "Original").is_dir():
+        parser.error("Bitte --root mit dem Fotoordner angeben")
+    if args.cmd in ("scan", "process"):
+        return run(root, args.limit, args.timeout, scan_only=args.cmd == "scan")
+    data = status(root)
+    if args.cmd == "report":
+        dst = root / "Freigestellt"
+        dst.mkdir(exist_ok=True)
+        report = dst / "manager-bericht.html"
+        atomic(report, '<!doctype html><meta charset="utf-8"><title>Fotostatus</title><pre>'
+               + html.escape(json.dumps(data, ensure_ascii=False, indent=2)) + "</pre>")
+        print(report)
+    else:
+        print(json.dumps(data, ensure_ascii=True, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
