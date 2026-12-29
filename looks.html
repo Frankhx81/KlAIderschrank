@@ -1,0 +1,32 @@
+<style>
+#looks{background:#f0ede6;color:#17233e;padding:clamp(12px,2.4vw,32px);border-radius:18px;margin:12px auto 22px;max-width:1390px}
+#looks .line,#looks .switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#looks .line{justify-content:space-between}
+#looks h1{font:500 clamp(30px,4vw,44px)/1.2 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+#looks h2{font-size:19px;margin:4px 0}#looks p{margin:6px 0}#looks small{color:#485471}
+#looks .chooser{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:15px 0}
+#looks .chooser button,#looks #occasion{font-size:15px;padding:8px 12px;border-color:#c3b9ab;border-radius:22px}
+#looks .selected{background:#192646;color:white}
+#looks .mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#looks .tile{min-width:0;background:#fff;padding:10px;border-radius:12px;overflow-wrap:anywhere}
+#looks .tile img{display:block;width:100%;height:clamp(130px,17vw,235px);object-fit:contain;background:#f4f4f2;border-radius:8px}
+#looks .tile button{display:block;width:100%;font-size:14px;padding:6px;margin:4px 0}
+#looks .tile select{width:100%;font-size:15px;background:#fff}
+#looks .evidence{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:12px}
+#looks #why{padding-left:20px;margin-top:4px}#looks .actions{display:grid;gap:6px;align-content:center}
+#looks output{display:block;margin:6px 0;color:#255a51;font-weight:600}
+#looks #history{padding-left:20px;overflow-wrap:anywhere}
+#looks a{color:#324670}#looks button:disabled{opacity:.55}
+#looks summary{cursor:pointer}#looks [hidden]{display:none}
+@media(max-width:680px){#looks .mix{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#looks .tile:first-child{grid-column:1/-1}#looks .tile:first-child img{height:168px}#looks .tile{padding:7px}#looks .evidence{display:block}#looks .switch{gap:4px}#looks .chooser{gap:4px}#looks select{min-width:0}#looks .tile select{padding:6px;font-size:14px}#looks .tile b{font-size:15px}#looks small{font-size:13px}}
+</style>
+<section id="looks" aria-label="Heutige Outfit-Ideen">
+<div class="line"><h1>Was passt heute?</h1><a href="#grid">Zum Schrank ↓</a></div>
+<div class="switch"><label for="occasion">Anlass</label><select id="occasion"><option value="frei">Freizeit</option><option value="buero">Büro</option><option value="fest">Feier</option></select><button id="restart">Neu kombinieren</button></div>
+<div class="chooser" id="choices"></div>
+<div class="mix" id="combo"></div>
+<div class="evidence"><div><h2 id="basis">Warum diese Teile?</h2><ul id="why"></ul><p id="missing"></p><small>Reihenfolge nach Anlass, Farben und eigenen Angaben. Unbestätigte Vorschläge bleiben erkennbar. Keine Wetter- oder Kalenderdaten.</small></div>
+<div class="actions"><button id="saveLook">Kombination merken</button><button id="wear" class="primary">Als getragen bestätigen …</button><output id="message" aria-live="polite"></output></div></div>
+<details id="journal"><summary id="historyTitle">Mein Verlauf</summary><ul id="history"></ul></details>
+<dialog id="wearDialog"><h2>Welche Teile hast du getragen?</h2><p>Nur angekreuzte Teile werden für heute eingetragen.</p><div id="wearList"></div><button id="cancelWear">Abbrechen</button><button id="confirmWear" class="primary" disabled>Tragen bestätigen</button></dialog>
+</section>
