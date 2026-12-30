@@ -11,21 +11,34 @@
 - Stichprobe: Kleidung auf Bügel sauber freigestellt; flache Accessoires (Gürtel, Krawatten) haben leichte Hintergrund-Reste (rembg-Schwäche bei geringem Kontrast)
 - Verarbeitungsprotokoll: verarbeitungsprotokoll_claude.csv mit SHA-256-Hashes
 
+## Kontaktbögen und Katalog — abgeschlossen
+- 13 Kontaktbögen erstellt (kontaktbogen_01.jpg – kontaktbogen_13.jpg, je 20 Teile)
+- cleanup_old_groups.py und kontaktboegen.py erfolgreich ausgeführt (30.12.2026 ~09:30)
+- **kleidung.json erstellt: 243 Kleidungsstücke katalogisiert** (30.12.2026)
+  - Visuelle Analyse aller 13 Kontaktbögen
+  - ID-Mapping korrigiert (ChatGPT-Crops nur von 4580/4582/4584/4586/4728/4729)
+  - 2 fehlende Mützen nachträglich ergänzt (IMG_4586_07, IMG_4586_08)
+  - Felder: id, kategorie, name, farbe, farbe2, muster, foermlichkeit, waerme, regenfest, groesse, marke, status, bewertung, bild
+
 ## App-Grundgerüst — in Entwicklung (Branch: app/grundgeruest-v1)
-- 9 Dateien erstellt und auf PC übertragen (30.12.2026)
+- 9 Dateien erstellt und auf PC übertragen (30.12.2026 ~10:00)
+- **Echte Daten integriert (30.12.2026 ~12:00):**
+  - kleidung.json (243 Teile) in app/ abgelegt und auf PC übertragen
+  - data.js: 38 Kategorien (vorher 20), load() lädt kleidung.json automatisch
+  - outfits.js: OUTFIT_SLOTS um erweiterte Kategorien ergänzt
+  - app.js: categoryEmoji für alle Kategorien, async load()
+  - .gitignore: Schützt Fotos und kleidung.json vor Git-Upload
+  - setup_bilder.py: Verlinkt Inventar-Bilder per Hardlink in app/bilder/
 - index.html: PWA-Shell mit Heute/Schrank/Verkaufen, Anamnese-Overlay
 - CSS: Design-System (#1A2342/#F2B632/#E4EBF3, Outfit-Font), Komponenten, responsive
-- data.js: LocalStorage, Kategorie-Defaults (20 Kategorien), 6 Demo-Teile
 - weather.js: Open-Meteo Lüneburg (kein API-Key, 30-Min-Cache)
 - outfits.js: Regelbasierte Vorschläge (Temperatur, Anlass, Farb-Harmonie, Tragehistorie)
-- app.js: Navigation, Rendering, Bewertung (👍/👎), Aussortieren, Anamnese
 - manifest.json: PWA-Manifest für iPhone-Homescreen
-- Offen: kontaktboegen.py ausführen → Kontaktbögen erstellen → Kleidungskatalog (kleidung.json) → echte Daten statt Demo
 
 ## Offene Aufgaben
-- **Frank muss ausführen:** `python cleanup_old_groups.py` und `python kontaktboegen.py`
-- Kleidungsprofil-Katalog erstellen (Kategorie, Farbe, Material, Saison pro Teil)
-- App mit echten Daten bestücken (kleidung.json aus Kontaktbögen-Analyse)
+- **Frank muss ausführen:** `python setup_bilder.py` (verlinkt Inventar-Bilder in app/bilder/)
+- App lokal testen (index.html im Browser öffnen)
+- Styling/ und Verkauf/ Ordner bereinigen (alte Gruppen-Duplikate wie bei Inventar/)
 - Jobrunner-Sicherheitsfreigabe (Issue #9)
 
 ## Werkzeuge
