@@ -15,6 +15,26 @@ const KAApp = (() => {
   const PULL_DISTANCE = 90; // Pixel bis zum Aktualisieren
   const MISSING = '[bitte ergänzen]';
 
+  const CATEGORY_LABELS = {
+    sakko: 'Sakko', hemd: 'Hemd', tshirt: 'T-Shirt', polo: 'Polo', longsleeve: 'Langarmshirt',
+    pullover: 'Pullover', hoodie: 'Hoodie', sweatshirt: 'Sweatshirt', strickjacke: 'Strickjacke', fleece: 'Fleece',
+    weste: 'Weste', tracht_weste: 'Trachtenweste', jacke: 'Jacke', mantel: 'Mantel', softshell: 'Softshell',
+    regenjacke: 'Regenjacke', parka: 'Parka', hose: 'Hose', jeans: 'Jeans', chino: 'Chino', shorts: 'Shorts',
+    jogginghose: 'Jogginghose', lederhose: 'Lederhose', badehose: 'Badehose', schuh: 'Schuh', sneaker: 'Sneaker',
+    stiefel: 'Stiefel', sandale: 'Sandale', boot: 'Boot', guertel: 'Gürtel', krawatte: 'Krawatte', muetze: 'Mütze',
+    schal: 'Schal', hut: 'Hut', hosentraeger: 'Hosenträger', manschettenknopf: 'Manschettenknöpfe',
+    einstecktuch: 'Einstecktuch', skitasche: 'Skitasche',
+  };
+  const FORMALITY_LEVELS = [[1, 'sehr leger'], [2, 'leger'], [3, 'Smart Casual'], [4, 'Business'], [5, 'festlich']];
+  const WARMTH_LEVELS = [[0, 'wärmt nicht'], [1, 'sehr leicht'], [2, 'leicht'], [3, 'mittel'], [4, 'warm'], [5, 'sehr warm']];
+  const FIELD_LABELS = {
+    name: 'Name', kategorie: 'Kategorie', farbe: 'Farbe', farbe2: 'Zweitfarbe', muster: 'Muster',
+    foermlichkeit: 'Förmlichkeit', waerme: 'Wärme', regenfest: 'Regenfest', marke: 'Marke', groesse: 'Größe',
+    foto_falsch: 'Foto passt nicht', hinweis: 'Hinweis',
+  };
+
+  const DETAIL_FIELDS = ['kategorie', 'marke', 'groesse', 'farbe', 'farbe2', 'muster', 'foermlichkeit', 'waerme', 'regenfest'];
+
   let currentPage = 'heute';
   let currentOccasion = 'buero';
   let currentOutfits = [];
@@ -38,6 +58,7 @@ const KAApp = (() => {
     setupVerkaufen();
     setupModal();
     setupAnamnese();
+    byId('btn-feedback').addEventListener('click', openFeedback);
     setupPullToRefresh();
     setupServiceWorker();
 
@@ -100,7 +121,8 @@ const KAApp = (() => {
     el.querySelector('.weather-icon').textContent = known ? w.icon : '🌡️';
     el.querySelector('.weather-temp').textContent = !known
       ? 'Wetter unbekannt'
-      : `${w.temp}°C` + (w.daily ? ` · ${w.daily.min}–${w.daily.max}°C` : '');
+      : `${w.temp}°C` + (w.daily ? ` · ${w.daily.min}–${w.daily.max}°C` : '')
+        + (w.stale ? ` (${new Date(w.time).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr)` : '');
   }
 
   // ─── Heute: Outfits ───────────────────────
@@ -139,18 +161,16 @@ const KAApp = (() => {
     showOutfit(0);
   }
 
-  /** Ersetzt Teile, die inzwischen aussortiert oder in der Wäsche sind. Der übrige Look bleibt. */
+  /** Ersetzt Teile, die nicht mehr verfügbar sind oder nach einer Korrektur nicht mehr passen. Der übrige Look bleibt. */
   function refreshOutfits() {
-    const usable = outfit => outfit.items.every(item => item.status === 'verfuegbar');
-    if (currentOutfits.length && currentOutfits.every(usable)) return;
-
     const shown = currentOutfits[currentOutfitIndex];
-    const repaired = currentOutfits
-      .map(outfit => ({ outfit, fixed: usable(outfit) ? outfit : KAOutfits.repair(outfit, currentOccasion, KAWeather.getCondition()) }))
+    const checked = currentOutfits
+      .map(outfit => ({ outfit, fixed: KAOutfits.repair(outfit, currentOccasion, KAWeather.getCondition()) }))
       .filter(entry => entry.fixed);
-    if (!repaired.length) return generateOutfits();
-    currentOutfits = repaired.map(entry => entry.fixed);
-    showOutfit(Math.max(0, repaired.findIndex(entry => entry.outfit === shown)));
+    if (!checked.length) return generateOutfits();
+    currentOutfits = checked.map(({ outfit, fixed }) => ({ ...fixed, seen: outfit.seen }));
+    currentOutfitIndex = Math.max(0, checked.findIndex(entry => entry.outfit === shown));
+    renderOutfit();
   }
 
   function showOutfit(index) {
@@ -377,7 +397,8 @@ const KAApp = (() => {
         ersetzt deinen jetzigen Stand. Inhalt:<br>
         Teile mit eigenen Angaben: ${Object.keys(items).length}<br>
         Trageeinträge: ${wearHistory.length}<br>
-        Look-Bewertungen: ${Object.keys(lookFeedback).length}
+        Look-Bewertungen: ${Object.keys(lookFeedback).length}<br>
+        Korrigierte Teile: ${Object.values(items).filter(own => own.korrektur).length}
       </p>
       <div class="detail-actions">
         <button type="button" class="btn btn-primary" data-action="import">Einlesen</button>
@@ -412,11 +433,27 @@ const KAApp = (() => {
       const btn = e.target.closest('[data-action]');
       if (btn) handleDetailAction(btn);
     });
+    // Feedback-Text auch dann behalten, wenn das Fenster ohne „Speichern“ geschlossen wird
+    byId('detail-content').addEventListener('change', e => {
+      if (e.target.closest('#feedback-form')) KAData.setAppFeedback(e.target.value);
+    });
+    byId('detail-content').addEventListener('submit', e => {
+      e.preventDefault();
+      if (e.target.id === 'correct-form') saveCorrection(e.target);
+      if (e.target.id === 'feedback-form') {
+        KAData.setAppFeedback(new FormData(e.target).get('text'));
+        closeModal();
+      }
+    });
   }
 
   function openModal(html) {
     const modal = byId('detail-modal');
+    const title = () => (byId('modal-title') || {}).textContent;
+    const before = title();
     byId('detail-content').innerHTML = html;
+    // Neuer Inhalt beginnt oben, beim Aktualisieren desselben Teils bleibt die Position
+    if (title() !== before) modal.querySelector('.modal-content').scrollTop = 0;
     if (modal.classList.contains('open')) return;
     modalOpener = document.activeElement;
     modal.classList.add('open');
@@ -439,6 +476,7 @@ const KAApp = (() => {
     const dates = KAData.getWearDates(id, 5);
     const wornToday = dates[0] === KAData.today();
     const count = item.anzahl_getragen || 0;
+    const corrected = correctedFields(id);
 
     openModal(`
       <div class="detail-image">${imageTag(item)}</div>
@@ -449,12 +487,13 @@ const KAApp = (() => {
                   aria-label="${n} von 5 Sternen" aria-pressed="${n === item.bewertung}">★</button>`).join('')}
       </div>
       <div class="detail-meta">
-        ${item.marke ? `<span>Marke: ${escapeHtml(item.marke)}</span>` : ''}
-        ${item.groesse ? `<span>Größe: ${escapeHtml(item.groesse)}</span>` : ''}
-        <span>Farbe: ${escapeHtml(item.farbe)}${item.farbe2 ? ' / ' + escapeHtml(item.farbe2) : ''}</span>
-        <span>Förmlichkeit: ${item.foermlichkeit} von 5</span>
-        <span>Wärme: ${item.waerme} von 5</span>
-        ${item.regenfest ? '<span>🌧️ Regenfest</span>' : ''}
+        ${DETAIL_FIELDS.filter(field => item[field] || field === 'regenfest').map(field =>
+          `<span${corrected.includes(field) ? ' class="corrected"' : ''}>${FIELD_LABELS[field]}: ${escapeHtml(fieldText(field, item[field]))}</span>`).join('')}
+      </div>
+      <div class="detail-note">
+        ${corrected.length ? `<p>Von dir korrigiert: ${corrected.map(field => FIELD_LABELS[field]).join(', ')}</p>` : ''}
+        ${item.hinweis ? `<p>Hinweis: ${escapeHtml(item.hinweis)}</p>` : ''}
+        <button type="button" class="link-btn" data-action="correct" data-id="${escapeHtml(id)}">Stimmt etwas nicht? Angaben korrigieren</button>
       </div>
       <div class="detail-history">
         <p>${count ? `${count}× getragen · Zuletzt getragen: ${relativeDay(item.zuletzt_getragen)}` : 'Noch nicht getragen'}</p>
@@ -475,6 +514,14 @@ const KAApp = (() => {
     const { action, id, value } = btn.dataset;
     if (action === 'copy') return copyListing(btn);
     if (action === 'close') return closeModal();
+    if (action === 'correct') return openCorrection(id);
+    if (action === 'detail') return openDetail(id);
+    if (action === 'report') return openReport();
+    if (action === 'reset-correction') {
+      KAData.correct(id, {});
+      renderPage();
+      return openDetail(id);
+    }
     if (action === 'import') return applyImport(pendingImport);
     if (action === 'import-undo') return applyImport(pendingImport, true);
 
@@ -492,6 +539,137 @@ const KAApp = (() => {
     renderPage();
     if (['sort-out', 'laundry', 'clean'].includes(action)) closeModal();
     else openDetail(id);
+  }
+
+  // ─── Korrekturen und Feedback ─────────────
+
+  function correctedFields(id) {
+    const entry = KAData.getCorrections().find(c => c.id === id);
+    return entry ? entry.aenderungen.map(change => change.feld) : [];
+  }
+
+  function fieldText(field, value) {
+    if (field === 'regenfest' || field === 'foto_falsch') return value ? 'ja' : 'nein';
+    if (field === 'kategorie') return CATEGORY_LABELS[value] || value;
+    const levels = { foermlichkeit: FORMALITY_LEVELS, waerme: WARMTH_LEVELS }[field];
+    const level = levels && levels.find(([n]) => n === value);
+    if (level) return `${level[0]} (${level[1]})`;
+    return value === null || value === undefined || value === '' ? 'leer' : String(value);
+  }
+
+  function selectField(field, value, options) {
+    const known = options.some(([key]) => key === value) ? options : [[value, fieldText(field, value)], ...options];
+    return `<label class="field">${FIELD_LABELS[field]}
+      <select name="${field}">${known.map(([key, label]) =>
+        `<option value="${escapeHtml(key)}"${key === value ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('')}</select></label>`;
+  }
+
+  /** Alle im Katalog vorkommenden Werte, damit Farben und Muster einheitlich geschrieben bleiben. */
+  function knownValues(...fields) {
+    const values = new Set(KAData.getAll().flatMap(g => fields.map(field => g[field])));
+    if (fields.includes('farbe')) KAData.FAVOURITE_COLORS.forEach(c => c.farben.forEach(f => values.add(f)));
+    return [...values].filter(Boolean).sort((a, b) => a.localeCompare(b, 'de')).map(value => [value, value]);
+  }
+
+  function openCorrection(id) {
+    const item = KAData.getById(id);
+    const colors = knownValues('farbe', 'farbe2');
+    const categories = Object.keys(KAData.CATEGORY_DEFAULTS)
+      .map(key => [key, CATEGORY_LABELS[key] || key])
+      .sort((a, b) => a[1].localeCompare(b[1], 'de'));
+    const levels = list => list.map(([n, label]) => [n, `${n} – ${label}`]);
+
+    openModal(`
+      <h2 id="modal-title">Angaben korrigieren</h2>
+      <form id="correct-form" data-id="${escapeHtml(id)}">
+        <div class="form-grid">
+          <label class="field field-wide">Name
+            <input type="text" name="name" value="${escapeHtml(item.name)}" maxlength="80" required></label>
+          ${selectField('kategorie', item.kategorie, categories)}
+          ${selectField('muster', item.muster || '', [['', 'unbekannt'], ...knownValues('muster')])}
+          ${selectField('farbe', item.farbe || '', [['', 'unbekannt'], ...colors])}
+          ${selectField('farbe2', item.farbe2 || '', [['', 'keine'], ...colors])}
+          ${selectField('foermlichkeit', item.foermlichkeit, levels(FORMALITY_LEVELS))}
+          ${selectField('waerme', item.waerme, levels(WARMTH_LEVELS))}
+          <label class="field">Marke
+            <input type="text" name="marke" value="${escapeHtml(item.marke)}" maxlength="60"></label>
+          <label class="field">Größe
+            <input type="text" name="groesse" value="${escapeHtml(item.groesse)}" maxlength="30"></label>
+          <label class="check field-wide"><input type="checkbox" name="regenfest" ${item.regenfest ? 'checked' : ''}>Regenfest</label>
+          <label class="check field-wide"><input type="checkbox" name="foto_falsch" ${item.foto_falsch ? 'checked' : ''}>Foto passt nicht oder ist schlecht freigestellt</label>
+          <label class="field field-wide">Hinweis
+            <textarea name="hinweis" rows="2" maxlength="1000" placeholder="z.B. Knopf fehlt, gehört zum Anzug, ist doppelt">${escapeHtml(item.hinweis)}</textarea></label>
+        </div>
+        <div class="detail-actions">
+          <button type="submit" class="btn btn-primary">Speichern</button>
+          <button type="button" class="btn btn-secondary" data-action="detail" data-id="${escapeHtml(id)}">Abbrechen</button>
+          ${correctedFields(id).length ? `<button type="button" class="btn btn-secondary" data-action="reset-correction" data-id="${escapeHtml(id)}">Alle Korrekturen verwerfen</button>` : ''}
+        </div>
+      </form>`);
+  }
+
+  function saveCorrection(form) {
+    const data = new FormData(form);
+    const values = Object.fromEntries(data);
+    KAData.correct(form.dataset.id, {
+      ...values,
+      foermlichkeit: Number(values.foermlichkeit),
+      waerme: Number(values.waerme),
+      regenfest: data.has('regenfest'),
+      foto_falsch: data.has('foto_falsch'),
+    });
+    renderPage();
+    openDetail(form.dataset.id);
+  }
+
+  function changeText({ feld, alt, neu }) {
+    if (feld === 'hinweis') return `Hinweis: ${neu}`;
+    if (feld === 'foto_falsch') return FIELD_LABELS.foto_falsch;
+    return `${FIELD_LABELS[feld]}: ${fieldText(feld, alt)} → ${fieldText(feld, neu)}`;
+  }
+
+  function openFeedback() {
+    const corrections = KAData.getCorrections();
+    openModal(`
+      <h2 id="modal-title">Feedback</h2>
+      <p class="modal-text">Einzelne Teile korrigierst du in ihrer Detailansicht. Hier ist Platz für alles andere. Es bleibt auf diesem Gerät, bis du den Bericht kopierst.</p>
+      <form id="feedback-form">
+        <label class="field">Was stört, fehlt oder stimmt nicht?
+          <textarea name="text" rows="4" maxlength="5000">${escapeHtml(KAData.getAppFeedback())}</textarea></label>
+        <div class="detail-actions form-actions">
+          <button type="submit" class="btn btn-primary">Speichern</button>
+          <button type="button" class="btn btn-secondary" data-action="report">Bericht für Claude oder Codex</button>
+        </div>
+      </form>
+      <h3 class="section-subtitle">Korrigierte Teile: ${corrections.length}</h3>
+      <ul class="correction-list">${corrections.map(c => `
+        <li><button type="button" class="link-btn" data-action="detail" data-id="${escapeHtml(c.id)}">${escapeHtml(KAData.getById(c.id).name)}</button>
+          ${c.aenderungen.map(change => `<div>${escapeHtml(changeText(change))}</div>`).join('')}</li>`).join('')}</ul>`);
+  }
+
+  function reportText() {
+    const corrections = KAData.getCorrections();
+    return [
+      `KlAIderschrank – Feedback vom ${KAData.today()}`,
+      '',
+      `Zur App: ${KAData.getAppFeedback() || 'nichts notiert'}`,
+      '',
+      `Korrigierte Teile: ${corrections.length}`,
+      ...corrections.flatMap(c => ['', `${c.id} (${c.name})`, ...c.aenderungen.map(change => `- ${changeText(change)}`)]),
+    ].join('\n');
+  }
+
+  function openReport() {
+    // Noch nicht gespeicherten Text aus dem Feedback-Feld mitnehmen
+    const form = byId('feedback-form');
+    if (form) KAData.setAppFeedback(new FormData(form).get('text'));
+    openModal(`
+      <h2 id="modal-title">Bericht</h2>
+      <p class="listing-hint">Kopiere den Text und füge ihn im Chat ein.</p>
+      <textarea id="listing-text" class="listing-text" rows="12" aria-label="Bericht">${escapeHtml(reportText())}</textarea>
+      <div class="detail-actions">
+        <button type="button" class="btn btn-primary" data-action="copy">Text kopieren</button>
+      </div>`);
   }
 
   // ─── Verkaufen ────────────────────────────
@@ -710,5 +888,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { navigate, escapeHtml, listingText, relativeDay };
+  return { navigate, escapeHtml, listingText, reportText, relativeDay };
 })();

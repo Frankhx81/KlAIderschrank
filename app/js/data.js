@@ -14,6 +14,14 @@ const KAData = (() => {
   // Diese Felder gehören dem Nutzer. Der Katalog darf sie beim Laden nicht überschreiben.
   const USER_FIELDS = ['status', 'bewertung', 'preis'];
 
+  // Diese Angaben sind geschätzt oder abgelesen. Der Nutzer kann sie korrigieren,
+  // seine Korrektur hat Vorrang vor dem Katalog, auch nach dessen Aktualisierung.
+  const CORRECTABLE = {
+    name: 'text', kategorie: 'kategorie', farbe: 'text', farbe2: 'text', muster: 'text',
+    foermlichkeit: 'stufe', waerme: 'stufe', regenfest: 'ja_nein', marke: 'text', groesse: 'text',
+    foto_falsch: 'ja_nein', hinweis: 'text',
+  };
+
   // Vor jeder Änderung wird der vorherige Nutzerstand gesichert
   const BACKUP_PREFIX = 'kleiderschrank-backup-';
   const MAX_BACKUPS = 3;
@@ -42,7 +50,8 @@ const KAData = (() => {
   let catalog = new Map(); // Katalogwerte ohne Nutzerstand, je id
   let profile = null;
   let wearHistory = [];
-  let userState = {}; // { [id]: { status, bewertung, preis } }
+  let userState = {}; // { [id]: { status, bewertung, preis, korrektur: { Feld: Wert } } }
+  let appFeedback = ''; // freier Text zur App
   let lookFeedback = {}; // { 'Oberteil-id|Hosen-id': 1 (gefällt) oder -1 (nicht mein Fall) }
 
   // Kategorien mit Standardwerten
@@ -217,6 +226,7 @@ const KAData = (() => {
   function setUserState(state) {
     userState = state && state.items && typeof state.items === 'object' ? state.items : {};
     wearHistory = state && Array.isArray(state.wearHistory) ? state.wearHistory : [];
+    appFeedback = state && typeof state.appFeedback === 'string' ? state.appFeedback : '';
     lookFeedback = state && state.lookFeedback && typeof state.lookFeedback === 'object' ? state.lookFeedback : {};
   }
 
@@ -244,7 +254,9 @@ const KAData = (() => {
   function applyUserState() {
     const byId = new Map(garments.map(g => [g.id, g]));
     Object.entries(userState).forEach(([id, own]) => {
-      if (byId.has(id)) Object.assign(byId.get(id), own);
+      if (!byId.has(id)) return;
+      const { korrektur, ...rest } = own;
+      Object.assign(byId.get(id), cleanCorrection(korrektur), rest);
     });
     wearHistory.forEach(event => {
       const g = byId.get(event.garmentId);
@@ -255,8 +267,9 @@ const KAData = (() => {
   /** Rechnet alle Teile neu aus Katalog und Nutzerstand. Die Objekte bleiben dieselben. */
   function recalculate() {
     garments.forEach(g => {
-      const { status, bewertung, preis, zuletzt_getragen, anzahl_getragen } = catalog.get(g.id);
-      Object.assign(g, { status, bewertung, preis, zuletzt_getragen, anzahl_getragen });
+      const base = catalog.get(g.id);
+      Object.keys(g).forEach(field => delete g[field]);
+      Object.assign(g, base);
     });
     applyUserState();
   }
@@ -267,7 +280,7 @@ const KAData = (() => {
   }
 
   function save() {
-    const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback });
+    const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback, appFeedback });
     let previous;
     try {
       previous = localStorage.getItem(STORAGE_STATE);
@@ -355,6 +368,68 @@ const KAData = (() => {
     return true;
   }
 
+  /** Lässt nur bekannte Felder mit gültigen Werten übrig. */
+  function cleanCorrection(raw) {
+    const clean = {};
+    if (!raw || typeof raw !== 'object') return clean;
+    Object.entries(CORRECTABLE).forEach(([field, type]) => {
+      const value = raw[field];
+      if (type === 'stufe') {
+        if (Number.isFinite(value)) clean[field] = toLevel(value, 0);
+      } else if (type === 'ja_nein') {
+        if (typeof value === 'boolean') clean[field] = value;
+      } else if (typeof value === 'string') {
+        const trimmed = value.trim().slice(0, 1000);
+        const valid = type === 'kategorie' ? Object.hasOwn(CATEGORY_DEFAULTS, trimmed) : trimmed || field !== 'name';
+        if (valid) clean[field] = trimmed;
+      }
+    });
+    return clean;
+  }
+
+  /**
+   * Speichert die Korrekturen zu einem Teil. Gemerkt wird nur, was vom
+   * Katalog abweicht. Ein leeres Objekt setzt alles auf den Katalog zurück.
+   */
+  function correct(id, values) {
+    const base = catalog.get(id);
+    if (!base) return false;
+    const changed = Object.fromEntries(Object.entries(cleanCorrection(values))
+      .filter(([field, value]) => (value || '') !== (base[field] || '')));
+
+    const { korrektur, ...rest } = userState[id] || {};
+    if (Object.keys(changed).length) rest.korrektur = changed;
+    if (Object.keys(rest).length) userState[id] = rest;
+    else delete userState[id];
+    recalculate();
+    save();
+    return true;
+  }
+
+  /** Alle Korrekturen mit altem und neuem Wert, je Teil ein Eintrag. */
+  function getCorrections() {
+    return garments
+      .filter(g => userState[g.id] && userState[g.id].korrektur)
+      .map(g => {
+        const base = catalog.get(g.id);
+        return {
+          id: g.id,
+          name: base.name,
+          aenderungen: Object.entries(cleanCorrection(userState[g.id].korrektur))
+            .map(([feld, neu]) => ({ feld, alt: base[feld] ?? null, neu })),
+        };
+      });
+  }
+
+  function getAppFeedback() {
+    return appFeedback;
+  }
+
+  function setAppFeedback(value) {
+    appFeedback = value.trim();
+    save();
+  }
+
   /** Vermerkt ein oder mehrere Teile als getragen. Je Teil und Tag zählt nur ein Eintrag. */
   function markWorn(ids, date = today()) {
     const added = [].concat(ids).filter(id => {
@@ -415,6 +490,8 @@ const KAData = (() => {
       profile: getProfile(),
       wearHistory,
       lookFeedback,
+      appFeedback,
+      korrekturen: getCorrections(), // zum Übernehmen in den Katalog
     }, null, 2);
   }
 
@@ -439,6 +516,8 @@ const KAData = (() => {
       if (value && STATUSES.includes(value.status)) clean.status = value.status;
       if (value && Number.isFinite(value.bewertung)) clean.bewertung = toLevel(value.bewertung, 0);
       if (value && typeof value.preis === 'string') clean.preis = value.preis;
+      const korrektur = cleanCorrection(value && value.korrektur);
+      if (Object.keys(korrektur).length) clean.korrektur = korrektur;
       if (Object.keys(clean).length) items[id] = clean;
     });
 
@@ -455,6 +534,7 @@ const KAData = (() => {
       wearHistory: [...worn.values()],
       lookFeedback: Object.fromEntries(Object.entries(raw.lookFeedback || {})
         .filter(([key, value]) => key.includes('|') && [1, -1].includes(value))),
+      appFeedback: typeof raw.appFeedback === 'string' ? raw.appFeedback : '',
       profile: raw.profile,
     };
   }
@@ -555,6 +635,10 @@ const KAData = (() => {
     getAvailable,
     search,
     update,
+    correct,
+    getCorrections,
+    getAppFeedback,
+    setAppFeedback,
     markWorn,
     unmarkWorn,
     getLookFeedback,
@@ -573,6 +657,7 @@ const KAData = (() => {
     hasProfile,
     getDefaults,
     CATEGORY_GROUPS,
+    CATEGORY_DEFAULTS,
     FAVOURITE_COLORS,
   };
 })();

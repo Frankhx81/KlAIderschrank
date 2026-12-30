@@ -36,6 +36,13 @@
 - Export lässt sich wieder einlesen, auch Dateien aus Version 1.0.
 - 54 Tests in app/tests/test.html.
 
+## App – Version 1.2 (30.12.2026, Branch app/v1-codex-merge)
+- Alle geschätzten Angaben eines Teils lassen sich in der Detailansicht korrigieren, dazu Hinweis und „Foto passt nicht“.
+- Korrekturen liegen im Nutzerstand und haben Vorrang vor kleidung.json, auch nach einer Neuerfassung. Voraussetzung: Die id bleibt gleich.
+- Zum Übernehmen in den Katalog: Feld „korrekturen“ im Export (id, Feld, alter und neuer Wert) oder der Bericht unter Feedback.
+- Antwortet der Wetterdienst nicht, gilt der letzte Stand bis zu 3 Stunden.
+- 61 Tests in app/tests/test.html.
+
 ## Offene Aufgaben
 - Alte Gruppen-Duplikate aufräumen (cleanup_old_groups.py liegt bereit)
 - Kleidungsprofil-Katalog erstellen (Kategorie, Farbe, Material, Saison pro Teil)
