@@ -13,12 +13,13 @@ Stand 30.12.2026. Erste Fassung ab App-Version 1.4, Seite „Planen“.
 - Vom Rest gehen Kulturbeutel und Wäsche ab. Was bleibt, wird mit Kleidung gefüllt: zuerst Oberteile, dann Hosen, zuletzt ein zweites Paar Schuhe.
 - Der Look vom Reisetag wird getragen und braucht keinen Platz. Die Jacke wird nicht doppelt mitgenommen.
 - Packliste zum Abhaken mit Unterwäsche, Kulturbeutel, Ladegerät und Sportgepäck. Looks je Tag.
+- Jedes Teil lässt sich einzeln tauschen, mit „Rückgängig“ (ab 1.4.1).
 - Reicht der Platz nicht für jeden Tag, sagt die App das.
 - Reisetage zeigt die Wochengarderobe als „Auf Reise“. Eingeplante Teile bleiben in der Woche davor möglichst frei.
 
 ## Noch offen
 - Anlass je Reisetag, zum Beispiel ein festlicher Abend
-- Einzelne Teile der Packliste tauschen, Reise nachträglich ändern
+- Reise nachträglich ändern (Datum, Größe, Sportgepäck)
 - Nach der Rückkehr alles Getragene mit einem Tippen in die Wäsche geben
 - Eigene Zusatzliste
 - Wetter am Reiseziel. Die Ortssuche von Open-Meteo ist kostenlos, dabei würde der Ortsname übertragen. Das braucht Franks Zustimmung.

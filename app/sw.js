@@ -8,7 +8,7 @@
  * - nur Bilder geändert: BILDER_STAND um 1 erhöhen
  */
 
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 const BILDER_STAND = 1;
 const CACHE = `klaiderschrank-${APP_VERSION}-${BILDER_STAND}`;
 

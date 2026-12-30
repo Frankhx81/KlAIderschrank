@@ -64,6 +64,7 @@
 
 ## App – Version 1.4 (30.12.2026)
 - Reisegepäck auf der Seite „Planen“, erste Fassung: Handgepäck, kleiner Koffer oder Auto, Frage nach Sportgepäck, Packliste zum Abhaken, Looks je Tag.
+- Ab 1.4.1 lässt sich jedes Teil einzeln tauschen. Der Tausch gilt für alle Reisetage und achtet auf Wetter, Anlass und Platz.
 - Richtwerte stehen in LUGGAGE und SPORT_SHARES (app/js/app.js) und volume (app/js/outfits.js). Sie sind geschätzt und im Alltag zu prüfen.
 
 ## Offene Aufgaben

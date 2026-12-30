@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.4.0';
+  const VERSION = 'App-Version 1.4.1';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -34,6 +34,7 @@ const KAApp = (() => {
   };
   const SPORT_SHARES = [[60, 'Ja, viel (Winter, 60 %)'], [50, 'Ja, etwa die Hälfte'], [40, 'Ja, wenig (Sommer, 40 %)'], [0, 'Nein']];
   const MAX_TRIP_DAYS = 30;
+  const SWAP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>';
 
   const COLLAGE_SLOTS = ['jacke', 'oberteil', 'hose', 'schuh'];
   const PULL_DISTANCE = 90; // Pixel bis zum Aktualisieren
@@ -68,6 +69,8 @@ const KAApp = (() => {
   let noteUndo = null;
   let pendingImport = null;
   let planUndo = null;
+  let tripNote = null; // Hinweis nach einem Tausch: { trip, part, text }
+  const tripSeen = new Map(); // je Reise und Teil: was an dieser Stelle schon dran war
 
   const byId = id => document.getElementById(id);
 
@@ -323,7 +326,7 @@ const KAApp = (() => {
             ${imageTag(item)}
           </button>
           <button type="button" class="collage-swap" data-slot="${slot}" title="Tauschen" aria-label="${escapeHtml(item.name)} tauschen">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>
+            ${SWAP_ICON}
           </button>
         </div>`;
     }).join('');
@@ -378,7 +381,7 @@ const KAApp = (() => {
     byId('btn-plan-week').addEventListener('click', planWeek);
     byId('btn-event').addEventListener('click', openEventForm);
     byId('btn-trip').addEventListener('click', openTripForm);
-    byId('btn-plan-undo').addEventListener('click', () => changePlanung(planUndo, null));
+    byId('btn-plan-undo').addEventListener('click', undoPlanung);
     byId('page-planen').addEventListener('change', e => {
       if (e.target.matches('.occasion-picker')) setDayOccasion(e.target.dataset.date, e.target.value);
       if (e.target.matches('[data-pack]')) setPacked(e.target.dataset.trip, e.target.dataset.pack, e.target.checked);
@@ -393,6 +396,8 @@ const KAApp = (() => {
       if (plan === 'remove-event') removeEvent(key);
       if (plan === 'other-trip') otherTripLooks(key);
       if (plan === 'remove-trip') removeTrip(key);
+      if (plan === 'swap-trip') swapTripPart(btn.dataset.trip, key);
+      if (plan === 'undo') undoPlanung();
     });
   }
 
@@ -437,11 +442,16 @@ const KAApp = (() => {
   }
 
   /** Speichert eine Änderung an der Planung. `undo` ist der Stand davor, null blendet „Rückgängig“ aus. */
-  function changePlanung(planung, undo) {
+  function changePlanung(planung, undo, note = null) {
     KAData.setPlanung(planung);
     planUndo = undo;
+    tripNote = note;
     outfitDay = null; // „Heute“ übernimmt die geänderte Planung
     renderPlanen();
+  }
+
+  function undoPlanung() {
+    if (planUndo) changePlanung(planUndo, null);
   }
 
   function planWeek() {
@@ -623,6 +633,64 @@ const KAApp = (() => {
     changePlanung(planung, before);
   }
 
+  const usedSpace = items => items.reduce((sum, item) => sum + KAOutfits.volume(item), 0);
+
+  /** Tauscht ein Teil gegen ein anderes passendes, an allen Reisetagen zugleich. Es muss in den Koffer passen. */
+  function swapTripPart(id, partId) {
+    const before = KAData.getPlanung();
+    const planung = KAData.getPlanung();
+    const trip = planung.trips.find(t => t.id === id);
+    const slotOf = look => Object.keys(look).find(slot => look[slot] === partId);
+    const look = trip.looks.find(slotOf);
+    const part = KAData.getById(partId);
+    if (!look || !part) return;
+
+    const slot = slotOf(look);
+    const slots = Object.fromEntries(Object.entries(look).map(([s, itemId]) => [s, KAData.getById(itemId)]).filter(([, item]) => item));
+    const replaced = newId => trip.looks.map(l => (l[slot] === partId ? { ...l, [slot]: newId } : l));
+    // Was am Reisetag getragen wird, braucht keinen Platz
+    const space = Object.values(trip.looks[0]).includes(partId)
+      ? Infinity
+      : tripSpace(trip) - usedSpace(packingList(trip).items) + KAOutfits.volume(part);
+    const excluded = [
+      ...trip.looks.flatMap(l => Object.values(l)),
+      ...KAData.getAvailable().filter(item => KAOutfits.volume(item) > space).map(item => item.id),
+    ];
+    const weather = (TRIP_WEATHER[trip.wetter] || TRIP_WEATHER.mild).condition;
+    const find = skip => {
+      const seen = [...excluded, ...skip];
+      for (;;) {
+        const swapped = KAOutfits.swap({ slots, score: 0 }, slot, trip.anlass, weather, seen);
+        if (!swapped) return null;
+        const newId = swapped.slots[slot].id;
+        if (!replaced(newId).some(l => KAData.getLookFeedback(l.oberteil, l.hose) === -1)) return newId;
+        seen.push(newId);
+      }
+    };
+
+    // Erst Neues, das nirgends sonst eingeplant ist, dann Neues, zuletzt wieder von vorn
+    const taken = [...takenIds(planung, id)];
+    const seen = [...(tripSeen.get(`${id}|${partId}`) || []), partId];
+    let newId = find([...seen, ...taken]) || find(seen);
+    if (newId) {
+      tripSeen.set(`${id}|${newId}`, seen);
+    } else {
+      newId = find(taken) || find([]);
+      if (newId) tripSeen.set(`${id}|${newId}`, [partId]);
+    }
+
+    if (!newId) {
+      tripNote = { trip: id, part: partId, text: 'Dafür gibt es gerade kein anderes Teil, das passt und Platz hat.' };
+      renderTrips(planung);
+    } else {
+      trip.looks = replaced(newId);
+      trip.gepackt = trip.gepackt.filter(key => key !== partId);
+      changePlanung(planung, before, { trip: id, part: newId, text: `Statt ${part.name}`, undo: true });
+    }
+    const button = [...byId('trip-list').querySelectorAll('[data-plan="swap-trip"]')].find(b => b.dataset.trip === id && b.dataset.key === (newId || partId));
+    if (button) button.focus({ preventScroll: true });
+  }
+
   function removeTrip(id) {
     const before = KAData.getPlanung();
     changePlanung({ ...before, trips: before.trips.filter(trip => trip.id !== id) }, before);
@@ -636,7 +704,9 @@ const KAApp = (() => {
     KAData.setPlanung(planung);
     // „Rückgängig“ würde sonst auch die Häkchen zurücknehmen
     planUndo = null;
+    tripNote = null;
     byId('btn-plan-undo').hidden = true;
+    byId('trip-list').querySelectorAll('.note').forEach(note => note.remove());
     byId('trip-list').querySelector(`[data-trip-count="${CSS.escape(id)}"]`).textContent = packedText(trip);
   }
 
@@ -671,13 +741,32 @@ const KAApp = (() => {
     return hints;
   }
 
+  function swapButton(trip, item) {
+    return `<button type="button" class="pack-swap" data-plan="swap-trip" data-trip="${escapeHtml(trip.id)}" data-key="${escapeHtml(item.id)}" title="Tauschen" aria-label="${escapeHtml(item.name)} tauschen">${SWAP_ICON}</button>`;
+  }
+
+  /** Hinweis direkt unter dem getauschten Teil, auf Wunsch mit „Rückgängig“. */
+  function swapNote(trip, partId) {
+    if (!tripNote || tripNote.trip !== trip.id || tripNote.part !== partId) return '';
+    return `<div class="note" role="status"><span>${escapeHtml(tripNote.text)}</span>${tripNote.undo ? '<button type="button" class="note-undo" data-plan="undo">Rückgängig</button>' : ''}</div>`;
+  }
+
+  function wornRows(trip) {
+    const look = trip.looks[0] || {};
+    return [...COLLAGE_SLOTS, 'krawatte'].map(slot => KAData.getById(look[slot])).filter(Boolean).map(item => `
+      <div class="pack-row">
+        <button type="button" class="pack-item" data-plan="detail" data-key="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)} ansehen"><span class="pack-img">${imageTag(item)}</span><span>${escapeHtml(item.name)}</span></button>
+        ${swapButton(trip, item)}
+      </div>${swapNote(trip, item.id)}`).join('');
+  }
+
   function renderTrips(planung) {
     byId('trip-list').innerHTML = [...planung.trips].sort((a, b) => a.von.localeCompare(b.von)).map(trip => {
       const key = escapeHtml(trip.id);
       const { items, entries } = packingList(trip);
-      const used = items.reduce((sum, item) => sum + KAOutfits.volume(item), 0);
+      const past = trip.bis < KAData.today();
       const facts = [
-        `${formatDate(trip.von)} bis ${formatDate(trip.bis)}${trip.bis < KAData.today() ? ' (vorbei)' : ''}`,
+        `${formatDate(trip.von)} bis ${formatDate(trip.bis)}${past ? ' (vorbei)' : ''}`,
         (LUGGAGE[trip.groesse] || LUGGAGE.koffer).label,
         trip.sport ? `Sportgepäck ${trip.sport} %` : 'ohne Sportgepäck',
         (TRIP_WEATHER[trip.wetter] || TRIP_WEATHER.mild).label,
@@ -687,19 +776,25 @@ const KAApp = (() => {
           <h3>${escapeHtml(tripTitle(trip))}</h3>
           <p class="plan-weather">${facts.join(' · ')}</p>
           <h4>Am Reisetag anziehen</h4>
-          ${planLook(trip.looks[0])}
+          <div class="pack-list">${wornRows(trip)}</div>
           <h4>Einpacken</h4>
-          <p class="plan-weather"><span data-trip-count="${key}">${packedText(trip)}</span> · Kleidung etwa ${used} von ${tripSpace(trip)} Litern</p>
-          <div class="pack-list">${entries.map(([entry, label]) => `
-            <label class="check"><input type="checkbox" data-trip="${key}" data-pack="${escapeHtml(entry)}"${trip.gepackt.includes(entry) ? ' checked' : ''}>
-              ${KAData.getById(entry) ? `<span class="pack-img">${imageTag(KAData.getById(entry))}</span>` : ''}<span>${escapeHtml(label)}</span></label>`).join('')}
+          <p class="plan-weather"><span data-trip-count="${key}">${packedText(trip)}</span> · Kleidung etwa ${usedSpace(items)} von ${tripSpace(trip)} Litern</p>
+          <div class="pack-list">${entries.map(([entry, label]) => {
+            const item = KAData.getById(entry);
+            return `
+            <div class="pack-row">
+              <label class="check"><input type="checkbox" data-trip="${key}" data-pack="${escapeHtml(entry)}"${trip.gepackt.includes(entry) ? ' checked' : ''}>
+                ${item ? `<span class="pack-img">${imageTag(item)}</span>` : ''}<span>${escapeHtml(label)}</span></label>
+              ${item ? swapButton(trip, item) : ''}
+            </div>${item ? swapNote(trip, entry) : ''}`;
+          }).join('')}
           </div>
           ${tripHints(trip, items).map(hint => `<p class="plan-hint">${escapeHtml(hint)}</p>`).join('')}
           <details class="trip-looks"><summary>Looks je Tag</summary>
             <ol>${trip.looks.map(look => `<li>${COLLAGE_SLOTS.map(slot => KAData.getById(look[slot])).filter(Boolean).map(item => escapeHtml(item.name)).join(' · ')}</li>`).join('')}</ol>
           </details>
           <div class="plan-actions">
-            ${trip.bis < KAData.today() ? '' : `<button type="button" class="btn btn-secondary btn-small" data-plan="other-trip" data-key="${key}">Andere Auswahl</button>`}
+            ${past ? '' : `<button type="button" class="btn btn-secondary btn-small" data-plan="other-trip" data-key="${key}">Alles neu vorschlagen</button>`}
             <button type="button" class="btn btn-secondary btn-small" data-plan="remove-trip" data-key="${key}">Entfernen</button>
           </div>
         </div>`;
