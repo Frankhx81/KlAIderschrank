@@ -20,6 +20,8 @@ const KAApp = (() => {
   let currentOutfits = [];
   let currentOutfitIndex = 0;
   let modalOpener = null;
+  let noteUndo = null;
+  let pendingImport = null;
 
   const byId = id => document.getElementById(id);
 
@@ -110,8 +112,17 @@ const KAApp = (() => {
     });
     byId('btn-wear').addEventListener('click', wearOutfit);
     byId('btn-next').addEventListener('click', () => showOutfit((currentOutfitIndex + 1) % currentOutfits.length));
+    byId('btn-like').addEventListener('click', likeOutfit);
+    byId('btn-dislike').addEventListener('click', dislikeOutfit);
+    byId('note-undo').addEventListener('click', () => {
+      const undo = noteUndo;
+      hideNote();
+      if (undo) undo();
+    });
     byId('outfit-collage').addEventListener('click', e => {
-      const part = e.target.closest('[data-id]');
+      const swap = e.target.closest('.collage-swap');
+      const part = e.target.closest('.collage-open');
+      if (swap) swapPart(swap.dataset.slot);
       if (part) openDetail(part.dataset.id);
     });
     byId('alt-outfits').addEventListener('click', e => {
@@ -128,15 +139,97 @@ const KAApp = (() => {
     showOutfit(0);
   }
 
-  /** Neue Vorschläge, falls ein Teil inzwischen aussortiert oder in der Wäsche ist. */
+  /** Ersetzt Teile, die inzwischen aussortiert oder in der Wäsche sind. Der übrige Look bleibt. */
   function refreshOutfits() {
     const usable = outfit => outfit.items.every(item => item.status === 'verfuegbar');
-    if (!currentOutfits.length || !currentOutfits.every(usable)) generateOutfits();
+    if (currentOutfits.length && currentOutfits.every(usable)) return;
+
+    const shown = currentOutfits[currentOutfitIndex];
+    const repaired = currentOutfits
+      .map(outfit => ({ outfit, fixed: usable(outfit) ? outfit : KAOutfits.repair(outfit, currentOccasion, KAWeather.getCondition()) }))
+      .filter(entry => entry.fixed);
+    if (!repaired.length) return generateOutfits();
+    currentOutfits = repaired.map(entry => entry.fixed);
+    showOutfit(Math.max(0, repaired.findIndex(entry => entry.outfit === shown)));
   }
 
   function showOutfit(index) {
     currentOutfitIndex = index;
+    hideNote();
     renderOutfit();
+  }
+
+  function swapPart(slot) {
+    const outfit = currentOutfits[currentOutfitIndex];
+    const seen = { ...outfit.seen, [slot]: [...((outfit.seen || {})[slot] || []), outfit.slots[slot].id] };
+    const swap = skip => KAOutfits.swap(outfit, slot, currentOccasion, KAWeather.getCondition(), skip);
+
+    let swapped = swap(seen[slot]);
+    if (!swapped) {
+      // Alle passenden Teile waren schon dran, also wieder von vorn
+      seen[slot] = [];
+      swapped = swap([]);
+    }
+    if (swapped) {
+      currentOutfits[currentOutfitIndex] = { ...swapped, seen };
+      showOutfit(currentOutfitIndex);
+    }
+    const btn = byId('outfit-collage').querySelector(`.collage-swap[data-slot="${slot}"]`);
+    if (swapped) {
+      btn.focus({ preventScroll: true });
+    } else {
+      btn.disabled = true;
+      showNote('Dafür gibt es gerade kein anderes passendes Teil.');
+    }
+  }
+
+  function lookIds(outfit) {
+    return [outfit.slots.oberteil.id, outfit.slots.hose.id];
+  }
+
+  function likeOutfit() {
+    const ids = lookIds(currentOutfits[currentOutfitIndex]);
+    const liked = KAData.getLookFeedback(...ids) === 1;
+    KAData.setLookFeedback(...ids, liked ? 0 : 1);
+    renderFeedback();
+    if (liked) hideNote();
+    else showNote('Gemerkt. Oberteil und Hose werden öfter zusammen vorgeschlagen.');
+  }
+
+  function dislikeOutfit() {
+    const before = { outfits: currentOutfits, index: currentOutfitIndex };
+    const ids = lookIds(currentOutfits[currentOutfitIndex]);
+    const previous = KAData.getLookFeedback(...ids);
+    KAData.setLookFeedback(...ids, -1);
+
+    currentOutfits = currentOutfits.filter(outfit => KAData.getLookFeedback(...lookIds(outfit)) !== -1);
+    if (currentOutfits.length) showOutfit(Math.min(before.index, currentOutfits.length - 1));
+    else generateOutfits();
+
+    showNote('Diese Kombination kommt nicht mehr.', () => {
+      KAData.setLookFeedback(...ids, previous);
+      currentOutfits = before.outfits;
+      showOutfit(before.index);
+    });
+  }
+
+  function renderFeedback() {
+    const liked = KAData.getLookFeedback(...lookIds(currentOutfits[currentOutfitIndex])) === 1;
+    byId('btn-like').setAttribute('aria-pressed', liked);
+  }
+
+  /** Hinweis unter dem Look, auf Wunsch mit „Rückgängig“. */
+  function showNote(text, undo = null) {
+    noteUndo = undo;
+    byId('note-text').textContent = text;
+    byId('note-undo').hidden = !undo;
+    byId('note').hidden = false;
+    byId('note').scrollIntoView({ block: 'nearest' });
+  }
+
+  function hideNote() {
+    noteUndo = null;
+    byId('note').hidden = true;
   }
 
   function renderOutfit() {
@@ -157,11 +250,17 @@ const KAApp = (() => {
     collage.innerHTML = COLLAGE_SLOTS.filter(slot => outfit.slots[slot]).map(slot => {
       const item = outfit.slots[slot];
       return `
-        <button type="button" class="collage-item collage-${slot}" data-id="${escapeHtml(item.id)}"
-                title="${escapeHtml(item.name)}" aria-label="${escapeHtml(item.name)} ansehen">
-          ${imageTag(item)}
-        </button>`;
+        <div class="collage-item collage-${slot}">
+          <button type="button" class="collage-open" data-id="${escapeHtml(item.id)}"
+                  title="${escapeHtml(item.name)}" aria-label="${escapeHtml(item.name)} ansehen">
+            ${imageTag(item)}
+          </button>
+          <button type="button" class="collage-swap" data-slot="${slot}" title="Tauschen" aria-label="${escapeHtml(item.name)} tauschen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>
+          </button>
+        </div>`;
     }).join('');
+    renderFeedback();
 
     byId('outfit-items').textContent = outfit.items.map(item => item.name).join(' · ');
     byId('outfit-reason').textContent = outfit.reason;
@@ -179,21 +278,31 @@ const KAApp = (() => {
 
   function emptyOutfitText() {
     if (!KAData.getAll().length) return 'Dein Katalog ist leer oder konnte nicht geladen werden. Ziehe die Seite nach unten, um es noch einmal zu versuchen.';
-    return 'Für einen Vorschlag braucht es mindestens ein verfügbares Oberteil und eine verfügbare Hose. Hole im Schrank aussortierte Teile zurück.';
+    return 'Für einen Vorschlag braucht es mindestens ein verfügbares Oberteil und eine verfügbare Hose. Sieh im Schrank nach, was in der Wäsche oder aussortiert ist.';
   }
 
   function wearOutfit() {
     const outfit = currentOutfits[currentOutfitIndex];
     if (!outfit) return;
-    KAData.markWorn(outfit.items.map(item => item.id));
+    const fresh = outfit.items.map(item => item.id).filter(id => KAData.getWearDates(id, 1)[0] !== KAData.today());
+    KAData.markWorn(fresh);
+    if (fresh.length) {
+      showNote('Als heute getragen vermerkt.', () => {
+        KAData.unmarkWorn(fresh);
+        resetWearButton();
+      });
+    }
+    else showNote('War für heute schon vermerkt.');
 
     const btn = byId('btn-wear');
     btn.textContent = '✓ Angezogen!';
     btn.disabled = true;
-    setTimeout(() => {
-      btn.textContent = 'Das ziehe ich an';
-      btn.disabled = false;
-    }, 2000);
+    setTimeout(resetWearButton, 2000);
+  }
+
+  function resetWearButton() {
+    byId('btn-wear').textContent = 'Das ziehe ich an';
+    byId('btn-wear').disabled = false;
   }
 
   // ─── Schrank ──────────────────────────────
@@ -201,6 +310,16 @@ const KAApp = (() => {
   function setupSchrank() {
     byId('schrank-search').addEventListener('input', renderSchrank);
     byId('btn-export').addEventListener('click', exportData);
+    byId('btn-import').addEventListener('click', () => byId('import-file').click());
+    byId('import-file').addEventListener('change', e => {
+      const file = e.target.files[0];
+      e.target.value = ''; // sonst löst dieselbe Datei beim zweiten Mal nichts aus
+      if (file) openImport(file);
+    });
+    byId('btn-laundry-done').addEventListener('click', () => {
+      KAData.update(KAData.getByFilter('waesche').map(item => item.id), { status: 'verfuegbar' });
+      renderSchrank();
+    });
     document.querySelectorAll('.filter-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
@@ -216,6 +335,7 @@ const KAApp = (() => {
   function renderSchrank() {
     const filter = document.querySelector('.filter-chip.active').dataset.filter;
     const items = KAData.search(byId('schrank-search').value, KAData.getByFilter(filter));
+    byId('btn-laundry-done').hidden = filter !== 'waesche' || !KAData.getByFilter('waesche').length;
 
     byId('garment-grid').innerHTML = items.length
       ? items.map(item => `
@@ -227,7 +347,7 @@ const KAApp = (() => {
           <span class="tile-label">${escapeHtml(item.name)}</span>
         </button>
       `).join('')
-      : '<p class="empty-state">Keine Kleidungsstücke gefunden.</p>';
+      : `<p class="empty-state">${filter === 'waesche' ? 'Nichts in der Wäsche.' : 'Keine Kleidungsstücke gefunden.'}</p>`;
   }
 
   function exportData() {
@@ -237,6 +357,48 @@ const KAApp = (() => {
     link.download = `klaiderschrank-export-${KAData.today()}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function openImport(file) {
+    try {
+      pendingImport = KAData.readExport(await file.text());
+    } catch (e) {
+      openModal(`
+        <h2 id="modal-title">Einlesen nicht möglich</h2>
+        <p class="modal-text">${escapeHtml(e.message)}</p>`);
+      return;
+    }
+    const { exportedAt, items, wearHistory, lookFeedback } = pendingImport;
+    const date = new Date(exportedAt);
+    openModal(`
+      <h2 id="modal-title">Daten einlesen?</h2>
+      <p class="modal-text">
+        ${Number.isNaN(date.getTime()) ? 'Der Export' : `Der Export vom ${date.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}`}
+        ersetzt deinen jetzigen Stand. Inhalt:<br>
+        Teile mit eigenen Angaben: ${Object.keys(items).length}<br>
+        Trageeinträge: ${wearHistory.length}<br>
+        Look-Bewertungen: ${Object.keys(lookFeedback).length}
+      </p>
+      <div class="detail-actions">
+        <button type="button" class="btn btn-primary" data-action="import">Einlesen</button>
+        <button type="button" class="btn btn-secondary" data-action="close">Abbrechen</button>
+      </div>`);
+  }
+
+  function applyImport(state, undone = false) {
+    const before = KAData.readExport(KAData.exportState());
+    KAData.importState(state);
+    generateOutfits();
+    renderPage();
+    if (undone) return closeModal();
+    pendingImport = before;
+    openModal(`
+      <h2 id="modal-title">Daten eingelesen</h2>
+      <p class="modal-text">Dein Stand aus der Datei ist jetzt aktiv.</p>
+      <div class="detail-actions">
+        <button type="button" class="btn btn-primary" data-action="close">Fertig</button>
+        <button type="button" class="btn btn-secondary" data-action="import-undo">Rückgängig</button>
+      </div>`);
   }
 
   // ─── Modal ────────────────────────────────
@@ -300,7 +462,9 @@ const KAApp = (() => {
       </div>
       <div class="detail-actions">
         <button type="button" class="btn btn-primary" data-action="wear" data-id="${escapeHtml(id)}" ${wornToday ? 'disabled' : ''}>${wornToday ? '✓ Heute getragen' : 'Heute getragen'}</button>
-        ${item.status === 'verfuegbar'
+        ${item.status === 'verfuegbar' ? `<button type="button" class="btn btn-secondary" data-action="laundry" data-id="${escapeHtml(id)}">In die Wäsche</button>` : ''}
+        ${item.status === 'waesche' ? `<button type="button" class="btn btn-secondary" data-action="clean" data-id="${escapeHtml(id)}">Wieder sauber</button>` : ''}
+        ${['verfuegbar', 'waesche'].includes(item.status)
           ? `<button type="button" class="btn btn-danger" data-action="sort-out" data-id="${escapeHtml(id)}">Aussortieren</button>`
           : `<button type="button" class="btn btn-secondary" data-action="keep" data-id="${escapeHtml(id)}">Zurückholen</button>`}
       </div>
@@ -310,6 +474,9 @@ const KAApp = (() => {
   function handleDetailAction(btn) {
     const { action, id, value } = btn.dataset;
     if (action === 'copy') return copyListing(btn);
+    if (action === 'close') return closeModal();
+    if (action === 'import') return applyImport(pendingImport);
+    if (action === 'import-undo') return applyImport(pendingImport, true);
 
     if (action === 'rate') {
       // Noch einmal auf denselben Stern tippen entfernt die Bewertung
@@ -317,11 +484,13 @@ const KAApp = (() => {
       KAData.update(id, { bewertung: KAData.getById(id).bewertung === stars ? 0 : stars });
     }
     if (action === 'wear') KAData.markWorn(id);
+    if (action === 'laundry') KAData.update(id, { status: 'waesche' });
+    if (action === 'clean') KAData.update(id, { status: 'verfuegbar' });
     if (action === 'sort-out') KAData.update(id, { status: 'weg' });
     if (action === 'keep') KAData.keep(id);
 
     renderPage();
-    if (action === 'sort-out') closeModal();
+    if (['sort-out', 'laundry', 'clean'].includes(action)) closeModal();
     else openDetail(id);
   }
 

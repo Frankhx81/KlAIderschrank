@@ -8,7 +8,7 @@
  * 3. Anlass passend
  * 4. Farben vertragen sich
  * 5. Nicht gerade erst getragen
- * 6. Vorlieben aus Anamnese und Bewertung
+ * 6. Vorlieben aus Anamnese, Bewertung und Look-Feedback
  */
 
 const KAOutfits = (() => {
@@ -44,6 +44,10 @@ const KAOutfits = (() => {
   const STYLE_FORMALITY = { sportlich: [1, 2], casual: [1, 3], elegant: [3, 5] };
   const FAVOURITE_COLOR_FACTOR = 1.2;
 
+  // Die Farbe eines Teils wird mit diesem anderen Teil abgestimmt
+  const COLOR_PARTNER = { oberteil: 'hose', hose: 'oberteil', schuh: 'hose', jacke: 'oberteil' };
+  const REQUIRED_SLOTS = ['oberteil', 'hose'];
+
   // Abstufungen zählen bei der Farbharmonie wie ihre Grundfarbe
   const BASE_COLOR = {
     hellgrau: 'grau', dunkelgrau: 'grau', silber: 'grau', silbergrau: 'grau', anthrazit: 'grau',
@@ -64,16 +68,36 @@ const KAOutfits = (() => {
   };
 
   /**
-   * Generiert bis zu `count` Outfit-Vorschläge.
+   * Generiert bis zu `count` Outfit-Vorschläge. Passt ein Look mit
+   * „Gefällt mir“ zu Wetter und Anlass, ist einer davon dabei.
    */
   function suggest(occasion, weather, count = 3) {
-    const available = KAData.getAvailable();
-    if (available.length < 2) return [];
-
-    const minFormality = OCCASION_FORMALITY[occasion] || 1;
     const condition = weather || KAWeather.getCondition();
+    const bySlot = candidates(occasion, condition);
+    if (REQUIRED_SLOTS.some(slot => !bySlot[slot].length)) return [];
 
-    // Teile nach Slot sortieren
+    const outfits = [];
+    const usedCombos = new Set();
+    const add = outfit => {
+      if (!outfit) return;
+      const key = outfit.items.map(i => i.id).sort().join(',');
+      if (usedCombos.has(key)) return;
+      usedCombos.add(key);
+      outfits.push(outfit);
+    };
+
+    const liked = likedLooks(bySlot);
+    if (liked.length) add(buildOutfit(bySlot, occasion, condition, liked[Math.floor(Math.random() * liked.length)]));
+    for (let attempt = 0; attempt < count * 10 && outfits.length < count; attempt++) {
+      add(buildOutfit(bySlot, occasion, condition));
+    }
+
+    return outfits.sort((a, b) => b.score - a.score);
+  }
+
+  /** Verfügbare Teile je Slot, die zu Wetter und Anlass passen. */
+  function candidates(occasion, condition) {
+    const available = KAData.getAvailable();
     const bySlot = {};
     for (const [slot, cats] of Object.entries(OUTFIT_SLOTS)) {
       bySlot[slot] = narrow(available.filter(g => cats.includes(g.kategorie)), [
@@ -82,30 +106,22 @@ const KAOutfits = (() => {
         g => !condition.warm || g.waerme <= 2,
         g => !OCCASION_CATEGORIES[occasion] || OCCASION_CATEGORIES[occasion].includes(g.kategorie),
         g => occasion !== 'sport' || g.foermlichkeit <= 2,
-        g => g.foermlichkeit >= minFormality,
+        g => g.foermlichkeit >= minFormality(occasion),
       ]);
     }
+    return bySlot;
+  }
 
-    // Wenn ein Slot leer ist (außer Jacke), können wir kein Outfit bauen
-    if (!bySlot.oberteil.length || !bySlot.hose.length) return [];
+  function minFormality(occasion) {
+    return OCCASION_FORMALITY[occasion] || 1;
+  }
 
-    const outfits = [];
-    const usedCombos = new Set();
-
-    for (let attempt = 0; attempt < count * 10 && outfits.length < count; attempt++) {
-      const outfit = buildOutfit(bySlot, minFormality, condition);
-      if (outfit) {
-        const key = outfit.items.map(i => i.id).sort().join(',');
-        if (!usedCombos.has(key)) {
-          usedCombos.add(key);
-          outfits.push(outfit);
-        }
-      }
-    }
-
-    // Nach Score sortieren
-    outfits.sort((a, b) => b.score - a.score);
-    return outfits;
+  /** Looks mit „Gefällt mir“, die gerade passen und nicht erst in den letzten Tagen dran waren. */
+  function likedLooks(bySlot) {
+    const find = (slot, id) => bySlot[slot].find(g => g.id === id && KAData.daysSince(g.zuletzt_getragen) >= 3);
+    return KAData.getLikedLooks()
+      .map(([topId, pantsId]) => ({ oberteil: find('oberteil', topId), hose: find('hose', pantsId) }))
+      .filter(look => look.oberteil && look.hose);
   }
 
   /**
@@ -119,73 +135,88 @@ const KAOutfits = (() => {
     }, items);
   }
 
-  function buildOutfit(bySlot, minFormality, condition) {
+  /** Stellt ein Outfit zusammen. Teile in `fixed` sind vorgegeben. */
+  function buildOutfit(bySlot, occasion, condition, fixed = {}) {
+    const order = ['oberteil', 'hose', 'schuh'];
+    if (condition.kalt || condition.regen) order.push('jacke');
+
     const slots = {};
     let score = 0;
-    const reasons = [];
-
-    // 1. Oberteil wählen
-    const tops = scoreItems(bySlot.oberteil, minFormality, condition);
-    if (!tops.length) return null;
-    const top = pickWeighted(tops);
-    slots.oberteil = top.item;
-    score += top.score;
-
-    // 2. Hose wählen (Farbe zum Oberteil passend)
-    const pants = scoreItems(bySlot.hose, minFormality, condition)
-      .map(p => ({
-        ...p,
-        score: p.score + colorBonus(top.item.farbe, p.item.farbe),
-      }));
-    if (!pants.length) return null;
-    const pant = pickWeighted(pants);
-    slots.hose = pant.item;
-    score += pant.score;
-
-    // 3. Schuhe
-    if (bySlot.schuh.length) {
-      const shoes = scoreItems(bySlot.schuh, minFormality, condition)
-        .map(s => ({
-          ...s,
-          score: s.score + colorBonus(pant.item.farbe, s.item.farbe),
-        }));
-      if (shoes.length) {
-        const shoe = pickWeighted(shoes);
-        slots.schuh = shoe.item;
-        score += shoe.score;
+    for (const slot of order) {
+      const options = fixed[slot] ? [fixed[slot]] : bySlot[slot];
+      const choice = pickWeighted(rank(slot, options, slots, occasion, condition));
+      if (!choice) {
+        if (REQUIRED_SLOTS.includes(slot)) return null;
+        continue;
       }
+      slots[slot] = choice.item;
+      score += choice.score;
     }
+    return describe(slots, score, condition);
+  }
 
-    // 4. Jacke (bei Kälte oder Regen)
-    if (condition.kalt || condition.regen) {
-      if (bySlot.jacke.length) {
-        const jackets = scoreItems(bySlot.jacke, minFormality, condition)
-          .filter(j => !condition.regen || j.item.regenfest)
-          .map(j => ({
-            ...j,
-            score: j.score + colorBonus(top.item.farbe, j.item.farbe),
-          }));
-        if (jackets.length) {
-          const jacket = pickWeighted(jackets);
-          slots.jacke = jacket.item;
-          score += jacket.score;
-          if (condition.regen && jacket.item.regenfest) {
-            reasons.push('Regenfeste Jacke');
-          }
-        }
-      }
-    }
+  /** Bewertet die Auswahl für einen Slot im Zusammenspiel mit den übrigen Teilen des Looks. */
+  function rank(slot, items, slots, occasion, condition) {
+    const partner = slots[COLOR_PARTNER[slot]];
+    const feedback = item => {
+      const look = { ...slots, [slot]: item };
+      return look.oberteil && look.hose ? KAData.getLookFeedback(look.oberteil.id, look.hose.id) : 0;
+    };
 
+    let options = items;
+    if (slot === 'jacke' && condition.regen) options = options.filter(g => g.regenfest);
+    if (REQUIRED_SLOTS.includes(slot)) options = narrow(options, [g => feedback(g) !== -1]);
+
+    return scoreItems(options, minFormality(occasion), condition).map(({ item, score }) => ({
+      item,
+      score: score
+        + (partner ? colorBonus(partner.farbe, item.farbe) : 0)
+        + (REQUIRED_SLOTS.includes(slot) && feedback(item) === 1 ? 3 : 0),
+    }));
+  }
+
+  /** Ergänzt Teileliste und Begründung. */
+  function describe(slots, score, condition) {
     const items = Object.values(slots);
-
-    // Begründung bauen
+    const reasons = [];
+    if (condition.regen && slots.jacke && slots.jacke.regenfest) reasons.push('Regenfeste Jacke');
     if (condition.temp !== null) reasons.push(`Ausgewählt für ${condition.temp}°C`);
     reasons.push(formalityLabel(Math.min(...items.map(i => i.foermlichkeit))));
-
     return { items, slots, score, reason: reasons.join(' · ') };
   }
 
-  function scoreItems(items, minFormality, condition) {
+  /**
+   * Tauscht ein einzelnes Teil gegen ein anderes passendes. Teile in `seen`
+   * werden ausgelassen. Ohne Alternative ist das Ergebnis null.
+   */
+  function swap(outfit, slot, occasion, weather, seen = []) {
+    const condition = weather || KAWeather.getCondition();
+    const current = outfit.slots[slot];
+    const options = candidates(occasion, condition)[slot]
+      .filter(g => g.id !== current.id && !seen.includes(g.id));
+    const choice = pickWeighted(rank(slot, options, outfit.slots, occasion, condition));
+    return choice && describe({ ...outfit.slots, [slot]: choice.item }, outfit.score, condition);
+  }
+
+  /** Ersetzt Teile, die nicht mehr verfügbar sind. Ohne Oberteil oder Hose ist das Ergebnis null. */
+  function repair(outfit, occasion, weather) {
+    const condition = weather || KAWeather.getCondition();
+    let result = outfit;
+    for (const [slot, item] of Object.entries(outfit.slots)) {
+      if (item.status === 'verfuegbar') continue;
+      const swapped = swap(result, slot, occasion, condition);
+      if (!swapped && REQUIRED_SLOTS.includes(slot)) return null;
+      if (swapped) {
+        result = swapped;
+      } else {
+        const { [slot]: gone, ...rest } = result.slots;
+        result = describe(rest, result.score, condition);
+      }
+    }
+    return result;
+  }
+
+  function scoreItems(items, minLevel, condition) {
     const profile = KAData.getProfile() || {};
     const [styleMin, styleMax] = STYLE_FORMALITY[profile.stil] || [0, 5];
     const favourites = KAData.FAVOURITE_COLORS
@@ -197,7 +228,7 @@ const KAOutfits = (() => {
         let score = 10; // Basis
 
         // Förmlichkeit passend?
-        if (item.foermlichkeit < minFormality) score -= 5;
+        if (item.foermlichkeit < minLevel) score -= 5;
 
         // Temperatur passend?
         if (condition.kalt && item.waerme < 2) score -= 3;
@@ -259,5 +290,5 @@ const KAOutfits = (() => {
     return 'Lässig';
   }
 
-  return { suggest, colorBonus, scoreItems };
+  return { suggest, swap, repair, colorBonus, scoreItems };
 })();

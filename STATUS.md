@@ -24,9 +24,17 @@
 - Stil und Lieblingsfarben beeinflussen die Vorschläge und lassen sich oben rechts ändern.
 - Outfit-Collage mit echten Bildern, Bewertung per Stern, Tragehistorie, Verkaufsliste mit Preisvorschlag und Anzeigentext.
 - Katalog wird beim Laden geprüft. Export als JSON im Schrank, die letzten 3 Stände liegen als Sicherung im Browser.
-- Tests: app/tests/test.html im Browser öffnen, 42 Tests. Sie nutzen einen eigenen Speicher und ändern keine echten Daten.
+- Tests: app/tests/test.html im Browser öffnen. Sie nutzen einen eigenen Speicher und ändern keine echten Daten.
 - Geprüft bei 375, 768 und 1280 Pixel Breite. Offline-Start und Aktualisierung in Chrome geprüft, auf einem echten iPhone noch nicht.
 - Veröffentlichung: Zuerst VERSION in app/sw.js erhöhen, auch bei reinen Bildänderungen. Danach Branch gh-pages neu erzeugen, er enthält nur den Inhalt von app.
+
+## App – Version 1.1 (30.12.2026, Branch app/v1-codex-merge)
+- Einzelne Teile im Look tauschen. Wetter und Anlass bleiben als Regeln gültig.
+- Feedback „Gefällt mir“ und „Nicht mein Fall“ gilt für die Kombination aus Oberteil und Hose und wirkt auf die Vorschläge.
+- Wäsche: Status in der Detailansicht, eigener Filter im Schrank, „Alles wieder sauber“. Ein Look ersetzt fehlende Teile selbst.
+- „Das ziehe ich an“ und „Nicht mein Fall“ lassen sich zurücknehmen.
+- Export lässt sich wieder einlesen, auch Dateien aus Version 1.0.
+- 54 Tests in app/tests/test.html.
 
 ## Offene Aufgaben
 - Alte Gruppen-Duplikate aufräumen (cleanup_old_groups.py liegt bereit)

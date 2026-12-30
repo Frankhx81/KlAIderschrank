@@ -18,6 +18,8 @@ const KAData = (() => {
   const BACKUP_PREFIX = 'kleiderschrank-backup-';
   const MAX_BACKUPS = 3;
 
+  const STATUSES = ['verfuegbar', 'waesche', 'weg', 'verkaufen'];
+
   const REQUIRED_FIELDS = ['id', 'kategorie', 'name', 'bild'];
 
   // Auswahl in der Anamnese: jede Farbe steht für mehrere Katalogfarben
@@ -37,9 +39,11 @@ const KAData = (() => {
   ];
 
   let garments = [];
+  let catalog = new Map(); // Katalogwerte ohne Nutzerstand, je id
   let profile = null;
   let wearHistory = [];
   let userState = {}; // { [id]: { status, bewertung, preis } }
+  let lookFeedback = {}; // { 'Oberteil-id|Hosen-id': 1 (gefällt) oder -1 (nicht mein Fall) }
 
   // Kategorien mit Standardwerten
   const CATEGORY_DEFAULTS = {
@@ -109,6 +113,7 @@ const KAData = (() => {
   async function load(url) {
     const migrated = loadUserState();
     garments = await loadCatalog(url || 'kleidung.json', migrated);
+    catalog = new Map(garments.map(g => [g.id, { ...g }]));
     applyUserState();
     if (migrated) save();
     return garments.length;
@@ -212,6 +217,7 @@ const KAData = (() => {
   function setUserState(state) {
     userState = state && state.items && typeof state.items === 'object' ? state.items : {};
     wearHistory = state && Array.isArray(state.wearHistory) ? state.wearHistory : [];
+    lookFeedback = state && state.lookFeedback && typeof state.lookFeedback === 'object' ? state.lookFeedback : {};
   }
 
   /** Liest den Nutzerstand. Gibt true zurück, wenn er aus dem alten Format übernommen wurde. */
@@ -246,13 +252,22 @@ const KAData = (() => {
     });
   }
 
+  /** Rechnet alle Teile neu aus Katalog und Nutzerstand. Die Objekte bleiben dieselben. */
+  function recalculate() {
+    garments.forEach(g => {
+      const { status, bewertung, preis, zuletzt_getragen, anzahl_getragen } = catalog.get(g.id);
+      Object.assign(g, { status, bewertung, preis, zuletzt_getragen, anzahl_getragen });
+    });
+    applyUserState();
+  }
+
   function countWear(g, date) {
     g.anzahl_getragen = (g.anzahl_getragen || 0) + 1;
     if (!g.zuletzt_getragen || date > g.zuletzt_getragen) g.zuletzt_getragen = date;
   }
 
   function save() {
-    const next = JSON.stringify({ version: 1, items: userState, wearHistory });
+    const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback });
     let previous;
     try {
       previous = localStorage.getItem(STORAGE_STATE);
@@ -306,6 +321,7 @@ const KAData = (() => {
 
   function getByFilter(filterKey) {
     if (filterKey === 'alle') return garments;
+    if (filterKey === 'waesche') return garments.filter(g => g.status === 'waesche');
     const cats = CATEGORY_GROUPS[filterKey] || [filterKey];
     return garments.filter(g => cats.includes(g.kategorie));
   }
@@ -325,12 +341,15 @@ const KAData = (() => {
     );
   }
 
-  function update(id, changes) {
-    const g = garments.find(g => g.id === id);
-    if (!g) return false;
-    Object.assign(g, changes);
-    USER_FIELDS.forEach(field => {
-      if (field in changes) userState[id] = { ...userState[id], [field]: changes[field] };
+  /** Ändert ein oder mehrere Teile mit einem einzigen Speichervorgang. */
+  function update(ids, changes) {
+    const items = [].concat(ids).map(getById).filter(Boolean);
+    if (!items.length) return false;
+    items.forEach(g => {
+      Object.assign(g, changes);
+      USER_FIELDS.forEach(field => {
+        if (field in changes) userState[g.id] = { ...userState[g.id], [field]: changes[field] };
+      });
     });
     save();
     return true;
@@ -347,6 +366,30 @@ const KAData = (() => {
     });
     if (added.length) save();
     return added.length > 0;
+  }
+
+  /** Nimmt einen Trageeintrag zurück, zum Beispiel nach versehentlichem Tippen. */
+  function unmarkWorn(ids, date = today()) {
+    wearHistory = wearHistory.filter(event => event.date !== date || !ids.includes(event.garmentId));
+    recalculate();
+    save();
+  }
+
+  // Feedback gilt für die Kombination aus Oberteil und Hose, sie prägt den Look am stärksten
+  function getLookFeedback(topId, pantsId) {
+    return lookFeedback[`${topId}|${pantsId}`] || 0;
+  }
+
+  /** 1 = gefällt, -1 = nicht mein Fall, 0 = Feedback löschen. */
+  function setLookFeedback(topId, pantsId, value) {
+    const key = `${topId}|${pantsId}`;
+    if (value) lookFeedback[key] = value;
+    else delete lookFeedback[key];
+    save();
+  }
+
+  function getLikedLooks() {
+    return Object.keys(lookFeedback).filter(key => lookFeedback[key] === 1).map(key => key.split('|'));
   }
 
   /** Die letzten Tragetermine eines Teils, neueste zuerst. */
@@ -368,9 +411,60 @@ const KAData = (() => {
       version: 1,
       exportedAt: new Date().toISOString(),
       garments,
+      items: userState,
       profile: getProfile(),
       wearHistory,
+      lookFeedback,
     }, null, 2);
+  }
+
+  /** Prüft eine Exportdatei und gibt nur bekannte, gültige Angaben zurück. */
+  function readExport(text) {
+    let raw = null;
+    try { raw = JSON.parse(text); } catch (e) { /* Meldung folgt unten */ }
+    if (!raw || raw.version !== 1 || !Array.isArray(raw.garments) || !Array.isArray(raw.wearHistory)) {
+      throw new Error('Diese Datei ist kein Export aus dem KlAIderschrank.');
+    }
+
+    // Exporte der Version 1.0 enthalten nur die fertigen Teile. Eigene Angabe ist, was vom Katalog abweicht.
+    const own = raw.items && typeof raw.items === 'object' ? Object.entries(raw.items) : raw.garments
+      .filter(g => g && catalog.has(g.id))
+      .map(g => [g.id, Object.fromEntries(USER_FIELDS
+        .filter(field => (g[field] || '') !== (catalog.get(g.id)[field] || ''))
+        .map(field => [field, g[field]]))]);
+
+    const items = {};
+    own.forEach(([id, value]) => {
+      const clean = {};
+      if (value && STATUSES.includes(value.status)) clean.status = value.status;
+      if (value && Number.isFinite(value.bewertung)) clean.bewertung = toLevel(value.bewertung, 0);
+      if (value && typeof value.preis === 'string') clean.preis = value.preis;
+      if (Object.keys(clean).length) items[id] = clean;
+    });
+
+    const worn = new Map(); // je Teil und Tag nur ein Eintrag
+    raw.wearHistory.forEach(event => {
+      if (!event || typeof event.garmentId !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(event.date)) return;
+      const id = `${event.date}:${event.garmentId}`;
+      worn.set(id, { id, garmentId: event.garmentId, date: event.date });
+    });
+
+    return {
+      exportedAt: raw.exportedAt,
+      items,
+      wearHistory: [...worn.values()],
+      lookFeedback: Object.fromEntries(Object.entries(raw.lookFeedback || {})
+        .filter(([key, value]) => key.includes('|') && [1, -1].includes(value))),
+      profile: raw.profile,
+    };
+  }
+
+  /** Ersetzt den Nutzerstand durch einen mit readExport geprüften Export. */
+  function importState(state) {
+    setUserState(state);
+    recalculate();
+    save();
+    if (state.profile) saveProfile(state.profile);
   }
 
   /** Setzt den Nutzerstand auf die jüngste Sicherung zurück. */
@@ -462,11 +556,17 @@ const KAData = (() => {
     search,
     update,
     markWorn,
+    unmarkWorn,
+    getLookFeedback,
+    setLookFeedback,
+    getLikedLooks,
     getWearDates,
     getSellCandidates,
     keep,
     getWearHistory,
     exportState,
+    readExport,
+    importState,
     restoreBackup,
     getProfile,
     saveProfile,

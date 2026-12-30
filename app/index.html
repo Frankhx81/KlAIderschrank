@@ -70,7 +70,15 @@
                   <button type="button" class="btn btn-primary" id="btn-wear">Das ziehe ich an</button>
                   <button type="button" class="btn btn-secondary" id="btn-next">Nächster Vorschlag</button>
                 </div>
+                <div class="outfit-actions outfit-feedback">
+                  <button type="button" class="btn btn-secondary" id="btn-like" aria-pressed="false">👍 Gefällt mir</button>
+                  <button type="button" class="btn btn-secondary" id="btn-dislike">👎 Nicht mein Fall</button>
+                </div>
               </div>
+            </div>
+            <div class="note" id="note" role="status" hidden>
+              <span id="note-text"></span>
+              <button type="button" class="note-undo" id="note-undo">Rückgängig</button>
             </div>
             <div class="empty-state" id="outfit-empty" hidden>
               <p id="outfit-empty-text"></p>
@@ -90,6 +98,10 @@
         <div class="page-content page-content-wide">
           <div class="search-bar">
             <input type="search" id="schrank-search" placeholder="Suchen…" aria-label="Schrank durchsuchen" class="search-input">
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+            <button type="button" class="icon-btn" id="btn-import" aria-label="Exportierte Daten wieder einlesen" title="Daten einlesen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5l5-5 5 5M4 20h16"/></svg>
+            </button>
             <button type="button" class="icon-btn" id="btn-export" aria-label="Daten als JSON-Datei exportieren" title="Daten exportieren">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5l5 5 5-5M4 20h16"/></svg>
             </button>
@@ -104,7 +116,9 @@
             <button class="filter-chip" data-filter="hose">Hosen</button>
             <button class="filter-chip" data-filter="schuh">Schuhe</button>
             <button class="filter-chip" data-filter="zubehoer">Zubehör</button>
+            <button class="filter-chip" data-filter="waesche">In der Wäsche</button>
           </div>
+          <button type="button" class="btn btn-primary laundry-done" id="btn-laundry-done" hidden>Alles wieder sauber</button>
           <div class="garment-grid" id="garment-grid">
           </div>
         </div>

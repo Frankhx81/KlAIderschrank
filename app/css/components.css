@@ -105,16 +105,52 @@
 .collage-schuh { grid-area: schuh; }
 
 .collage-item {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.collage-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 0;
-  min-height: 0;
+  width: 100%;
+  height: 100%;
   padding: 0;
   background: none;
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
+}
+
+/* Trefferfläche 44 Pixel, sichtbar ist nur der kleinere Kreis */
+.collage-swap {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-dark);
+  cursor: pointer;
+}
+
+.collage-swap svg {
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  background: var(--color-bg);
+  border-radius: 50%;
+}
+
+.collage-swap:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .collage-item img {
@@ -147,6 +183,60 @@
 
 .outfit-actions .btn {
   flex: 1;
+}
+
+.outfit-feedback {
+  margin-top: 8px;
+}
+
+.outfit-feedback .btn {
+  padding: 8px;
+  font-size: 0.8rem;
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--color-accent-bg);
+  border-color: var(--color-accent);
+  color: var(--color-dark);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  scroll-margin-bottom: calc(var(--nav-height) + var(--safe-bottom) + 24px); /* über der Navigation */
+  padding: 4px 4px 4px 14px;
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+.note[hidden] {
+  display: none;
+}
+
+.note-undo {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  background: none;
+  border: none;
+  color: var(--color-dark);
+  font-family: var(--font-family);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.laundry-done {
+  margin-bottom: 16px;
+}
+
+.laundry-done[hidden] {
+  display: none;
 }
 
 /* Context Bar */
@@ -433,6 +523,14 @@
 .sell-item-actions .btn {
   flex: 1;
   min-height: 44px;
+}
+
+.modal-text {
+  margin: 8px 0 16px;
+  padding-right: 32px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--color-muted);
 }
 
 .listing-hint {
