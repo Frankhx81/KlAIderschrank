@@ -2,9 +2,12 @@
   "name": "KlAIderschrank",
   "short_name": "KlAIderschrank",
   "description": "Dein smarter Kleiderschrank – Outfits, Wetter, Verkaufen",
-  "start_url": "./index.html",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "de",
   "display": "standalone",
-  "background_color": "#E4EBF3",
+  "background_color": "#1A2342",
   "theme_color": "#1A2342",
   "icons": [
     {

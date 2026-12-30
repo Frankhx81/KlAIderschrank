@@ -16,9 +16,17 @@
 - Vorschläge halten Anlass, Temperatur und Regen als feste Regeln ein. Lieblingsfarben und Stil fließen ein.
 - Alternativen sind anklickbar und zeigen Bilder. Suche und Filter wirken zusammen. Aussortierte Teile lassen sich zurückholen.
 - Geprüft im Browser: 375 und 1280 Pixel Breite, Neuladen, fehlender Katalog, defekter Speicherstand, Vorschläge für alle Anlässe.
-- Veröffentlichung: Branch gh-pages enthält nur den Inhalt von app. Nach Änderungen an der App neu erzeugen.
 - App-Icons aus dem Logo-Entwurf liegen in app/icons und sind in Seite und Manifest eingetragen.
 - Offen: Ein Teil der Katalogeinträge passt nicht zum Bild, dadurch sind einzelne Vorschläge falsch.
+
+## App – Version 1.0 (30.12.2026, Branch app/v1-codex-merge)
+- Installierbar und offline nutzbar (app/sw.js): App und schon geladene Bilder aus dem Cache, kleidung.json zuerst aus dem Netz.
+- Stil und Lieblingsfarben beeinflussen die Vorschläge und lassen sich oben rechts ändern.
+- Outfit-Collage mit echten Bildern, Bewertung per Stern, Tragehistorie, Verkaufsliste mit Preisvorschlag und Anzeigentext.
+- Katalog wird beim Laden geprüft. Export als JSON im Schrank, die letzten 3 Stände liegen als Sicherung im Browser.
+- Tests: app/tests/test.html im Browser öffnen, 42 Tests. Sie nutzen einen eigenen Speicher und ändern keine echten Daten.
+- Geprüft bei 375, 768 und 1280 Pixel Breite. Offline-Start und Aktualisierung in Chrome geprüft, auf einem echten iPhone noch nicht.
+- Veröffentlichung: Zuerst VERSION in app/sw.js erhöhen, auch bei reinen Bildänderungen. Danach Branch gh-pages neu erzeugen, er enthält nur den Inhalt von app.
 
 ## Offene Aufgaben
 - Alte Gruppen-Duplikate aufräumen (cleanup_old_groups.py liegt bereit)

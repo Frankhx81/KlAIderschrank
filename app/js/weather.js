@@ -25,10 +25,10 @@ const KAWeather = (() => {
 
   let current = null;
 
-  async function fetch_weather() {
+  async function fetch_weather(force = false) {
     // Cache prüfen
     const cached = getCached();
-    if (cached) {
+    if (cached && !force) {
       current = cached;
       return current;
     }

@@ -9,16 +9,37 @@ const KAData = (() => {
   const STORAGE_KEY = 'klaiderschrank_data';
   const STORAGE_PROFILE = 'klaiderschrank_profile';
   const STORAGE_HISTORY = 'klaiderschrank_history';
-  const STORAGE_BACKUP = 'klaiderschrank_backup';
   const STORAGE_STATE = 'klaiderschrank_state';
 
   // Diese Felder gehören dem Nutzer. Der Katalog darf sie beim Laden nicht überschreiben.
-  const USER_FIELDS = ['status', 'bewertung'];
+  const USER_FIELDS = ['status', 'bewertung', 'preis'];
+
+  // Vor jeder Änderung wird der vorherige Nutzerstand gesichert
+  const BACKUP_PREFIX = 'kleiderschrank-backup-';
+  const MAX_BACKUPS = 3;
+
+  const REQUIRED_FIELDS = ['id', 'kategorie', 'name', 'bild'];
+
+  // Auswahl in der Anamnese: jede Farbe steht für mehrere Katalogfarben
+  const FAVOURITE_COLORS = [
+    { key: 'schwarz', label: 'Schwarz', farben: ['schwarz'] },
+    { key: 'grau',    label: 'Grau',    farben: ['grau', 'hellgrau', 'dunkelgrau', 'silber', 'silbergrau', 'graublau', 'blaugrau', 'anthrazit'] },
+    { key: 'weiss',   label: 'Weiß',    farben: ['weiß'] },
+    { key: 'beige',   label: 'Beige',   farben: ['beige', 'hellbeige', 'khaki'] },
+    { key: 'braun',   label: 'Braun',   farben: ['braun', 'dunkelbraun', 'cognac', 'graubraun'] },
+    { key: 'navy',    label: 'Navy',    farben: ['navy', 'dunkelblau'] },
+    { key: 'blau',    label: 'Blau',    farben: ['blau', 'hellblau', 'petrol', 'graublau', 'blaugrau'] },
+    { key: 'gruen',   label: 'Grün',    farben: ['grün', 'oliv', 'grünblau', 'khaki'] },
+    { key: 'rot',     label: 'Rot',     farben: ['rot', 'coral'] },
+    { key: 'rosa',    label: 'Rosa',    farben: ['rosa', 'lachs', 'flieder', 'lila'] },
+    { key: 'orange',  label: 'Orange',  farben: ['orange', 'coral'] },
+    { key: 'gelb',    label: 'Gelb',    farben: ['gelb', 'gold'] },
+  ];
 
   let garments = [];
   let profile = null;
   let wearHistory = [];
-  let userState = {}; // { [id]: { status, bewertung } }
+  let userState = {}; // { [id]: { status, bewertung, preis } }
 
   // Kategorien mit Standardwerten
   const CATEGORY_DEFAULTS = {
@@ -123,8 +144,8 @@ const KAData = (() => {
     }
 
     // Fallback: zuletzt geladener Katalog
-    const stored = readJson(STORAGE_KEY);
-    if (Array.isArray(stored)) {
+    const stored = validateCatalog(readJson(STORAGE_KEY) || []);
+    if (stored.length) {
       // Ältere Versionen haben die Tragezähler mitgespeichert; sie stehen auch in der Historie.
       return migrated
         ? stored.map(g => ({ ...g, zuletzt_getragen: '', anzahl_getragen: 0 }))
@@ -136,13 +157,46 @@ const KAData = (() => {
   }
 
   function cacheCatalog(data) {
-    if (!Array.isArray(data)) throw new Error('Katalog ist kein Array');
+    const valid = validateCatalog(data);
+    if (data.length && !valid.length) throw new Error('Katalog enthält keine gültigen Teile');
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
     } catch (e) {
       console.warn('Katalog konnte nicht zwischengespeichert werden:', e);
     }
-    return data;
+    return valid;
+  }
+
+  /** Lässt fehlerhafte Einträge weg und meldet sie, damit ein einzelner Fehler nicht die App stoppt. */
+  function validateCatalog(data) {
+    if (!Array.isArray(data)) throw new Error('Katalog ist kein Array');
+    const ids = new Set();
+    return data.filter((item, index) => {
+      const missing = REQUIRED_FIELDS.filter(f => !item || typeof item[f] !== 'string' || !item[f].trim());
+      if (missing.length) {
+        console.warn(`Katalogeintrag ${index} (${(item && item.id) || 'ohne id'}) übersprungen, es fehlt: ${missing.join(', ')}`);
+        return false;
+      }
+      if (ids.has(item.id)) {
+        console.warn(`Katalogeintrag ${index} übersprungen, id ${item.id} ist doppelt`);
+        return false;
+      }
+      ids.add(item.id);
+      return true;
+    }).map(item => {
+      const defaults = getDefaults(item.kategorie);
+      return {
+        ...item,
+        status: item.status || 'verfuegbar',
+        foermlichkeit: toLevel(item.foermlichkeit, defaults.foermlichkeit),
+        waerme: toLevel(item.waerme, defaults.waerme),
+        bewertung: toLevel(item.bewertung, 0),
+      };
+    });
+  }
+
+  function toLevel(value, fallback) {
+    return Number.isFinite(value) ? Math.max(0, Math.min(5, Math.round(value))) : fallback;
   }
 
   function readJson(key) {
@@ -198,14 +252,34 @@ const KAData = (() => {
   }
 
   function save() {
+    const next = JSON.stringify({ version: 1, items: userState, wearHistory });
+    let previous;
     try {
-      const previous = localStorage.getItem(STORAGE_STATE);
-      const next = JSON.stringify({ version: 1, items: userState, wearHistory });
+      previous = localStorage.getItem(STORAGE_STATE);
       if (previous === next) return;
-      if (previous) localStorage.setItem(STORAGE_BACKUP, previous);
       localStorage.setItem(STORAGE_STATE, next);
     } catch (e) {
       console.warn('Speichern fehlgeschlagen:', e);
+      return;
+    }
+    if (previous) writeBackup(previous);
+  }
+
+  /** Schlüssel der Sicherungen, älteste zuerst. */
+  function backupKeys() {
+    return Object.keys(localStorage)
+      .filter(key => key.startsWith(BACKUP_PREFIX))
+      .sort((a, b) => Number(a.slice(BACKUP_PREFIX.length)) - Number(b.slice(BACKUP_PREFIX.length)));
+  }
+
+  function writeBackup(previous) {
+    try {
+      const keys = backupKeys();
+      const last = keys.length ? Number(keys[keys.length - 1].slice(BACKUP_PREFIX.length)) : 0;
+      localStorage.setItem(BACKUP_PREFIX + Math.max(Date.now(), last + 1), previous);
+      backupKeys().slice(0, -MAX_BACKUPS).forEach(key => localStorage.removeItem(key));
+    } catch (e) {
+      console.warn('Sicherung fehlgeschlagen:', e);
     }
   }
 
@@ -214,6 +288,12 @@ const KAData = (() => {
     const d = new Date();
     const pad = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  /** Volle Kalendertage seit einem Datum (JJJJ-MM-TT), ohne Datum Infinity. */
+  function daysSince(date) {
+    if (!date) return Infinity;
+    return Math.round((new Date(`${today()}T12:00`) - new Date(`${date}T12:00`)) / 86400000);
   }
 
   function getAll() {
@@ -256,13 +336,27 @@ const KAData = (() => {
     return true;
   }
 
-  function markWorn(id, date = today(), eventId = `${date}:${id}`) {
-    const g = getById(id);
-    if (!g || wearHistory.some(event => event.id === eventId)) return false;
-    countWear(g, date);
-    wearHistory.push({ id: eventId, garmentId: id, date });
-    save();
-    return true;
+  /** Vermerkt ein oder mehrere Teile als getragen. Je Teil und Tag zählt nur ein Eintrag. */
+  function markWorn(ids, date = today()) {
+    const added = [].concat(ids).filter(id => {
+      const g = getById(id);
+      if (!g || wearHistory.some(event => event.garmentId === id && event.date === date)) return false;
+      countWear(g, date);
+      wearHistory.push({ id: `${date}:${id}`, garmentId: id, date });
+      return true;
+    });
+    if (added.length) save();
+    return added.length > 0;
+  }
+
+  /** Die letzten Tragetermine eines Teils, neueste zuerst. */
+  function getWearDates(id, limit = 5) {
+    return wearHistory
+      .filter(event => event.garmentId === id)
+      .map(event => event.date)
+      .sort()
+      .reverse()
+      .slice(0, limit);
   }
 
   function getWearHistory() {
@@ -279,9 +373,9 @@ const KAData = (() => {
     }, null, 2);
   }
 
-  /** Setzt den Nutzerstand auf den vorletzten Speicherstand zurück. */
+  /** Setzt den Nutzerstand auf die jüngste Sicherung zurück. */
   async function restoreBackup() {
-    const backup = readJson(STORAGE_BACKUP);
+    const backup = readJson(backupKeys().pop());
     if (!backup || !backup.items) return false;
     setUserState(backup);
     save();
@@ -289,22 +383,48 @@ const KAData = (() => {
     return true;
   }
 
+  /** Aussortierte und mit einem Stern bewertete Teile, am längsten nicht getragene zuerst. */
   function getSellCandidates() {
-    return garments.filter(g => g.status === 'weg' || g.bewertung === 1);
+    return garments
+      .filter(g => ['weg', 'verkaufen'].includes(g.status) || g.bewertung === 1)
+      .sort((a, b) =>
+        (a.zuletzt_getragen || '').localeCompare(b.zuletzt_getragen || '') ||
+        a.name.localeCompare(b.name, 'de'));
+  }
+
+  function keep(id) {
+    const g = getById(id);
+    if (!g) return false;
+    const changes = { status: 'verfuegbar' };
+    if (g.bewertung === 1) changes.bewertung = 0; // sonst bliebe das Teil auf der Verkaufsliste
+    return update(id, changes);
   }
 
   // Profil (Anamnese)
   function getProfile() {
-    if (!profile) {
-      profile = readJson(STORAGE_PROFILE);
-    }
+    if (!profile) profile = normalizeProfile(readJson(STORAGE_PROFILE));
     return profile;
   }
 
+  /** Übernimmt auch Profile der ersten Version (Freitextfarben, Feld "style"). */
+  function normalizeProfile(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const oldStyles = { business: 'elegant', smart_casual: 'casual', casual: 'casual' };
+    const words = Array.isArray(raw.lieblingsfarben)
+      ? raw.lieblingsfarben
+      : String(raw.lieblingsfarben || '').toLowerCase().split(/[,;\s]+/);
+    return {
+      stil: raw.stil || oldStyles[raw.style] || 'casual',
+      lieblingsfarben: FAVOURITE_COLORS
+        .filter(c => words.includes(c.key) || words.includes(c.label.toLowerCase()) || words.includes(c.farben[0]))
+        .map(c => c.key),
+    };
+  }
+
   function saveProfile(p) {
-    profile = p;
+    profile = normalizeProfile(p);
     try {
-      localStorage.setItem(STORAGE_PROFILE, JSON.stringify(p));
+      localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
     } catch (e) {
       console.warn('Profil konnte nicht gespeichert werden:', e);
     }
@@ -334,6 +454,7 @@ const KAData = (() => {
   return {
     load,
     today,
+    daysSince,
     getAll,
     getById,
     getByFilter,
@@ -341,7 +462,9 @@ const KAData = (() => {
     search,
     update,
     markWorn,
+    getWearDates,
     getSellCandidates,
+    keep,
     getWearHistory,
     exportState,
     restoreBackup,
@@ -350,5 +473,6 @@ const KAData = (() => {
     hasProfile,
     getDefaults,
     CATEGORY_GROUPS,
+    FAVOURITE_COLORS,
   };
 })();

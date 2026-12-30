@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KlAIderschrank – Tests</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <style>
+    main { max-width: 760px; margin: 0 auto; padding: 16px; }
+    #summary { margin: 12px 0; padding: 16px; border-radius: var(--radius); font-weight: 700; background: var(--color-card); }
+    h2 { margin: 20px 0 6px; font-size: 1rem; }
+    li { list-style: none; margin-bottom: 4px; padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.9rem; }
+    .ok { background: var(--color-success-bg) !important; }
+    .ok::before { content: "✓ "; color: var(--color-success); font-weight: 700; }
+    .fail { background: var(--color-danger-bg) !important; }
+    .fail::before { content: "✗ "; color: var(--color-danger); font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>KlAIderschrank – Tests</h1>
+  <div id="summary" role="status">Tests laufen…</div>
+  <div id="results"></div>
+</main>
+
+<script>
+  // Eigener Speicher nur für diese Seite. Sonst würden die Tests echte Bewertungen
+  // und Tragetermine überschreiben, denn App und Testseite teilen sich den localStorage.
+  class TestStorage {
+    getItem(key) { return Object.hasOwn(this, key) ? this[key] : null; }
+    setItem(key, value) { this[key] = String(value); }
+    removeItem(key) { delete this[key]; }
+    clear() { Object.keys(this).forEach(key => delete this[key]); }
+  }
+  Object.defineProperty(window, 'localStorage', { value: new TestStorage(), configurable: true });
+</script>
+<script src="../js/data.js"></script>
+<script src="../js/weather.js"></script>
+<script src="../js/outfits.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  const realFetch = window.fetch;
+  const tests = [];
+  const test = (group, name, run) => tests.push({ group, name, run });
+
+  function equal(actual, expected, what = 'Wert') {
+    const [a, b] = [actual, expected].map(v => JSON.stringify(v));
+    if (a !== b) throw new Error(`${what}: erwartet ${b}, erhalten ${a}`);
+  }
+  function check(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  let counter = 0;
+  const garment = (kategorie, foermlichkeit, waerme, more = {}) => ({
+    id: `T${++counter}`, kategorie, name: `${kategorie} ${counter}`, bild: `bilder/T${counter}.webp`,
+    farbe: 'blau', farbe2: '', foermlichkeit, waerme, regenfest: false,
+    status: 'verfuegbar', bewertung: 0, anzahl_getragen: 0, zuletzt_getragen: '', ...more,
+  });
+
+  // Lädt Mock-Daten über den echten Weg (fetch), ohne die Datei kleidung.json
+  async function load(data) {
+    window.fetch = async () => new Response(JSON.stringify(data));
+    try { return await KAData.load('mock.json'); } finally { window.fetch = realFetch; }
+  }
+  const offline = async () => {
+    window.fetch = async () => { throw new Error('offline'); };
+    try { return await KAData.load('gibt-es-nicht.json'); } finally { window.fetch = realFetch; }
+  };
+  const wardrobe = () => [
+    garment('tshirt', 1, 1), garment('tshirt', 1, 1), garment('hoodie', 1, 3), garment('hemd', 4, 2), garment('hemd', 4, 2, { farbe: 'weiß' }),
+    garment('shorts', 1, 1), garment('jogginghose', 1, 2), garment('chino', 3, 2), garment('jeans', 2, 2),
+    garment('sandale', 1, 1), garment('sneaker', 1, 1), garment('schuh', 4, 2),
+    garment('jacke', 2, 4, { regenfest: true }), garment('mantel', 4, 5, { regenfest: true }), garment('sakko', 4, 3),
+  ];
+  const WEATHER = {
+    winterregen: { kalt: true, warm: false, regen: true, temp: 3 },
+    herbst:      { kalt: false, warm: false, regen: false, temp: 12 },
+    sommer:      { kalt: false, warm: true, regen: false, temp: 27 },
+    unbekannt:   { kalt: false, warm: false, regen: false, temp: null, unknown: true },
+  };
+  // Vorschläge sind zufällig, deshalb viele Durchläufe
+  const many = (occasion, weather) => Array.from({ length: 40 }, () => KAOutfits.suggest(occasion, WEATHER[weather], 5)).flat();
+  const categories = outfit => outfit.items.map(i => i.kategorie);
+
+  // ─── Daten laden ───
+  test('Daten laden', 'lädt alle gültigen Teile', async () => {
+    equal(await load([garment('hemd', 4, 2), garment('jeans', 2, 2)]), 2, 'Anzahl');
+  });
+  test('Daten laden', 'überspringt fehlerhafte und doppelte Einträge', async () => {
+    const good = garment('hemd', 4, 2);
+    const broken = ['id', 'kategorie', 'name', 'bild'].map(f => ({ ...garment('hemd', 4, 2), [f]: undefined }));
+    equal(await load([good, ...broken, null, 'Text', { ...good }]), 1, 'Anzahl');
+  });
+  test('Daten laden', 'ergänzt fehlende und begrenzt unmögliche Werte', async () => {
+    await load([garment('hemd', undefined, 99)]);
+    equal([KAData.getAll()[0].foermlichkeit, KAData.getAll()[0].waerme], [4, 5]);
+  });
+  test('Daten laden', 'nutzt ohne Netz den zuletzt geladenen Katalog', async () => {
+    await load([garment('hemd', 4, 2), garment('jeans', 2, 2)]);
+    equal(await offline(), 2, 'Anzahl');
+  });
+  test('Daten laden', 'behält bei unbrauchbarem Katalog den letzten guten', async () => {
+    await load([garment('hemd', 4, 2)]);
+    equal(await load([{ kaputt: true }]), 1, 'Anzahl');
+  });
+
+  // ─── Nutzerstand ───
+  test('Nutzerstand', 'Bewertung, Status und Preis bleiben nach dem Neuladen', async () => {
+    const data = [garment('hemd', 4, 2)];
+    const id = data[0].id;
+    await load(data);
+    KAData.update(id, { bewertung: 4, status: 'weg', preis: '15 €' });
+    await load(data);
+    const g = KAData.getById(id);
+    equal([g.bewertung, g.status, g.preis], [4, 'weg', '15 €']);
+  });
+  test('Nutzerstand', 'pro Tag zählt ein Teil nur einmal als getragen', async () => {
+    const data = [garment('hemd', 4, 2), garment('jeans', 2, 2)];
+    const ids = data.map(g => g.id);
+    await load(data);
+    equal([KAData.markWorn(ids), KAData.markWorn(ids[0])], [true, false]);
+    await load(data);
+    equal(KAData.getById(ids[0]).anzahl_getragen, 1, 'Zähler');
+  });
+  test('Nutzerstand', 'Historie zeigt die letzten 5 Termine, neueste zuerst', async () => {
+    const data = [garment('hemd', 4, 2)];
+    await load(data);
+    [3, 1, 6, 2, 5, 4].forEach(day => KAData.markWorn(data[0].id, `2026-12-0${day}`));
+    equal(KAData.getWearDates(data[0].id), ['2026-12-06', '2026-12-05', '2026-12-04', '2026-12-03', '2026-12-02']);
+  });
+  test('Nutzerstand', 'höchstens 3 Sicherungen, jüngste lässt sich zurückholen', async () => {
+    const data = [garment('hemd', 4, 2)];
+    const id = data[0].id;
+    await load(data);
+    [1, 2, 3, 4, 5].forEach(n => KAData.update(id, { bewertung: n }));
+    equal(Object.keys(localStorage).filter(k => /^kleiderschrank-backup-\d+$/.test(k)).length, 3, 'Sicherungen');
+    window.fetch = async () => new Response(JSON.stringify(data));
+    try { check(await KAData.restoreBackup(), 'Sicherung nicht gefunden'); } finally { window.fetch = realFetch; }
+    equal(KAData.getById(id).bewertung, 4, 'Bewertung');
+  });
+  test('Nutzerstand', 'Verkaufsliste: am längsten nicht getragen zuerst', async () => {
+    const data = [garment('hemd', 4, 2), garment('hemd', 4, 2), garment('hemd', 4, 2)];
+    const [a, b, c] = data.map(g => g.id);
+    await load(data);
+    KAData.markWorn(a, '2026-12-20');
+    KAData.markWorn(b, '2026-11-01');
+    [a, b, c].forEach(id => KAData.update(id, { status: 'weg' }));
+    equal(KAData.getSellCandidates().map(g => g.id), [c, b, a]);
+    KAData.keep(c);
+    equal([KAData.getSellCandidates().length, KAData.getById(c).status], [2, 'verfuegbar']);
+  });
+  test('Nutzerstand', 'altes Profil wird übernommen', async () => {
+    KAData.saveProfile({ style: 'business', lieblingsfarben: 'blau, grün' });
+    equal(KAData.getProfile(), { stil: 'elegant', lieblingsfarben: ['blau', 'gruen'] });
+  });
+
+  // ─── Vorschläge ───
+  const FORMAL = { buero: 3, ausgehen: 3, homeoffice: 1, freizeit: 1, sport: 1 };
+  for (const occasion of Object.keys(FORMAL)) {
+    for (const weather of Object.keys(WEATHER)) {
+      test('Vorschläge', `${occasion} bei Wetter „${weather}“`, async () => {
+        await load(wardrobe());
+        const outfits = many(occasion, weather);
+        check(outfits.length > 0, 'kein Vorschlag');
+        outfits.forEach(o => {
+          const cats = categories(o);
+          check(o.slots.oberteil && o.slots.hose, 'Oberteil oder Hose fehlt');
+          // Eine Hose in Förmlichkeit 3 gibt es, also muss jedes Teil passen
+          check(o.items.every(i => i.foermlichkeit >= FORMAL[occasion]), `zu leger: ${cats}`);
+          const { temp, regen, kalt } = WEATHER[weather];
+          if (temp !== null && temp < 15) check(!cats.some(c => ['shorts', 'sandale'].includes(c)), `zu kurz bei ${temp}°C: ${cats}`);
+          if (regen) check(o.slots.jacke && o.slots.jacke.regenfest, 'keine regenfeste Jacke');
+          if (!kalt && !regen) check(!o.slots.jacke, 'Jacke ohne Anlass');
+          if (occasion === 'sport') check(o.items.every(i => i.foermlichkeit <= 2), `zu fein für Sport: ${cats}`);
+        });
+      });
+    }
+  }
+  test('Vorschläge', 'aussortierte Teile kommen nicht vor', async () => {
+    const data = wardrobe();
+    await load(data);
+    const hidden = data.find(g => g.kategorie === 'jeans').id;
+    KAData.update(hidden, { status: 'weg' });
+    check(!many('freizeit', 'herbst').some(o => o.items.some(i => i.id === hidden)), 'aussortiertes Teil vorgeschlagen');
+  });
+  test('Vorschläge', 'ohne Hose gibt es keinen Vorschlag', async () => {
+    await load([garment('hemd', 4, 2), garment('hemd', 4, 2), garment('schuh', 4, 2)]);
+    equal(KAOutfits.suggest('buero', WEATHER.herbst, 3), []);
+  });
+
+  // ─── Stil und Farben ───
+  const score = item => KAOutfits.scoreItems([item], 1, WEATHER.herbst)[0].score;
+  test('Stil und Farben', 'Lieblingsfarbe bringt 20 % mehr Punkte', async () => {
+    const item = garment('hemd', 2, 2, { farbe: 'hellblau' });
+    KAData.saveProfile({ stil: 'casual', lieblingsfarben: [] });
+    const before = score(item);
+    KAData.saveProfile({ stil: 'casual', lieblingsfarben: ['blau'] });
+    check(Math.abs(score(item) / before - 1.2) < 1e-9, `Faktor ${score(item) / before}`);
+  });
+  for (const [stil, von, bis] of [['sportlich', 1, 2], ['casual', 1, 3], ['elegant', 3, 5]]) {
+    test('Stil und Farben', `Stil „${stil}“ bevorzugt Förmlichkeit ${von} bis ${bis}`, async () => {
+      KAData.saveProfile({ stil, lieblingsfarben: [] });
+      const points = [1, 2, 3, 4, 5].map(f => score(garment('hemd', f, 2)));
+      const best = Math.max(...points);
+      equal(points.map(p => p === best), [1, 2, 3, 4, 5].map(f => f >= von && f <= bis));
+    });
+  }
+  test('Stil und Farben', 'Farbharmonie', async () => {
+    const cases = [
+      ['navy', 'weiß', 2], ['weiß', 'navy', 2], ['dunkelbraun', 'beige', 2], ['hellgrau', 'rot', 2],
+      ['schwarz', 'grün', 1], ['orange', 'grau', 1],
+      ['rot', 'grün', 0], ['blau', 'blau', 0], ['grau', 'dunkelgrau', 0], ['', 'blau', 0], [undefined, 'blau', 0],
+    ];
+    cases.forEach(([a, b, expected]) => equal(KAOutfits.colorBonus(a, b), expected, `${a} + ${b}`));
+  });
+
+  // ─── Texte ───
+  test('Texte', 'escapeHtml entschärft Sonderzeichen', async () => {
+    equal(KAApp.escapeHtml(`<img src=x onerror="a('b')">&`), '&lt;img src=x onerror=&quot;a(&#39;b&#39;)&quot;&gt;&amp;');
+  });
+  test('Texte', 'escapeHtml verträgt leere Werte und Zahlen', async () => {
+    equal([null, undefined, '', 0].map(KAApp.escapeHtml), ['', '', '', '0']);
+  });
+  test('Texte', 'Anzeige enthält Angaben und markiert Lücken', async () => {
+    const text = KAApp.listingText({ name: 'Hemd weiß', marke: 'Replay', farbe: 'weiß', farbe2: 'blau', preis: '15' });
+    ['Hemd weiß', 'Marke: Replay', 'Farbe: weiß / blau', 'Preis: 15 €', 'Größe: [bitte ergänzen]'].forEach(part =>
+      check(text.includes(part), `fehlt: ${part}`));
+  });
+  test('Texte', 'Datum wird als Abstand angezeigt', async () => {
+    const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
+    equal([0, 1, 12].map(n => KAApp.relativeDay(ago(n))), ['heute', 'gestern', 'vor 12 Tagen']);
+  });
+
+  // ─── Ausführen ───
+  (async () => {
+    const summary = document.getElementById('summary');
+    const results = document.getElementById('results');
+    if (!(localStorage instanceof TestStorage)) {
+      summary.className = 'fail';
+      summary.textContent = 'Abgebrochen: Der Testspeicher ist nicht aktiv, echte Daten wären gefährdet.';
+      return;
+    }
+    const failed = [];
+    let list, group;
+    for (const t of tests) {
+      if (t.group !== group) {
+        group = t.group;
+        results.append(Object.assign(document.createElement('h2'), { textContent: group }));
+        results.append(list = document.createElement('ul'));
+      }
+      const row = list.appendChild(document.createElement('li'));
+      row.textContent = t.name;
+      localStorage.clear();
+      try {
+        KAData.saveProfile({ stil: 'casual', lieblingsfarben: [] });
+        await t.run();
+        row.className = 'ok';
+      } catch (e) {
+        row.className = 'fail';
+        row.textContent += ` – ${e.message}`;
+        failed.push(t.name);
+      }
+    }
+    summary.className = failed.length ? 'fail' : 'ok';
+    summary.textContent = `${tests.length - failed.length} von ${tests.length} Tests bestanden`;
+    window.testResult = { total: tests.length, failed };
+  })();
+</script>
+</body>
+</html>

@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Dein smarter Kleiderschrank: Outfits, Wetter, Verkaufen">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KlAIderschrank">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#1A2342">
   <title>KlAIderschrank</title>
@@ -17,14 +20,23 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
 </head>
-<body>
+<body class="is-loading">
   <div id="app">
     <!-- Header -->
     <header class="app-header">
       <div class="logo">
         <span class="logo-kl">Kl</span><span class="logo-ai">AI</span><span class="logo-rest">derschrank</span>
       </div>
+      <button type="button" class="icon-btn header-btn" id="btn-style" aria-label="Stil und Lieblingsfarben anpassen" title="Stil anpassen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      </button>
     </header>
+
+    <div class="pull-indicator" id="pull-indicator" role="status" hidden></div>
+    <div class="loading" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      Dein Kleiderschrank wird geladen…
+    </div>
 
     <!-- Page Container -->
     <main id="page-container">
@@ -37,7 +49,7 @@
               <span class="weather-temp" id="weather-temp">--°</span>
             </div>
             <div class="context-occasion">
-              <select id="occasion-select" class="occasion-picker">
+              <select id="occasion-select" aria-label="Anlass" class="occasion-picker">
                 <option value="buero">Büro</option>
                 <option value="homeoffice">Homeoffice</option>
                 <option value="freizeit">Freizeit</option>
@@ -49,13 +61,20 @@
 
           <div class="outfit-card" id="main-outfit">
             <h2 class="section-title">Dein Look für heute</h2>
-            <div class="outfit-collage" id="outfit-collage">
-              <p class="empty-state">Lade Kleidungskatalog…</p>
+            <div class="outfit-layout" id="outfit-layout" hidden>
+              <div class="outfit-collage" id="outfit-collage"></div>
+              <div class="outfit-info">
+                <p class="outfit-items" id="outfit-items"></p>
+                <p class="outfit-reason" id="outfit-reason"></p>
+                <div class="outfit-actions">
+                  <button type="button" class="btn btn-primary" id="btn-wear">Das ziehe ich an</button>
+                  <button type="button" class="btn btn-secondary" id="btn-next">Nächster Vorschlag</button>
+                </div>
+              </div>
             </div>
-            <div class="outfit-reason" id="outfit-reason"></div>
-            <div class="outfit-actions">
-              <button class="btn btn-primary" id="btn-wear">Das ziehe ich an</button>
-              <button class="btn btn-secondary" id="btn-next">Nächster Vorschlag</button>
+            <div class="empty-state" id="outfit-empty" hidden>
+              <p id="outfit-empty-text"></p>
+              <button type="button" class="btn btn-primary">Zum Schrank</button>
             </div>
           </div>
 
@@ -68,9 +87,12 @@
 
       <!-- Schrank -->
       <section id="page-schrank" class="page">
-        <div class="page-content">
+        <div class="page-content page-content-wide">
           <div class="search-bar">
-            <input type="search" id="schrank-search" placeholder="Suchen…" class="search-input">
+            <input type="search" id="schrank-search" placeholder="Suchen…" aria-label="Schrank durchsuchen" class="search-input">
+            <button type="button" class="icon-btn" id="btn-export" aria-label="Daten als JSON-Datei exportieren" title="Daten exportieren">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5l5 5 5-5M4 20h16"/></svg>
+            </button>
           </div>
           <div class="filter-row" id="filter-row">
             <button class="filter-chip active" data-filter="alle">Alle</button>
@@ -84,7 +106,6 @@
             <button class="filter-chip" data-filter="zubehoer">Zubehör</button>
           </div>
           <div class="garment-grid" id="garment-grid">
-            <p class="empty-state">Keine Kleidungsstücke geladen.</p>
           </div>
         </div>
       </section>
@@ -94,14 +115,13 @@
         <div class="page-content">
           <h2 class="section-title">Kann das weg?</h2>
           <div class="sell-list" id="sell-list">
-            <p class="empty-state">Noch keine Teile zum Verkaufen markiert.</p>
           </div>
         </div>
       </section>
     </main>
 
     <!-- Bottom Nav -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Hauptnavigation">
       <button class="nav-item active" data-page="heute">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
@@ -125,29 +145,27 @@
 
   <!-- Detail Modal -->
   <div class="modal" id="detail-modal">
-    <div class="modal-content">
-      <button class="modal-close" id="modal-close">&times;</button>
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Schließen">&times;</button>
       <div class="detail-body" id="detail-content"></div>
     </div>
   </div>
 
   <!-- Anamnese Overlay -->
   <div class="anamnese-overlay" id="anamnese-overlay">
-    <div class="anamnese-card">
+    <form class="anamnese-card" id="anamnese-form">
       <h2>Willkommen bei KlAIderschrank!</h2>
-      <p>Damit ich dir passende Outfits vorschlagen kann, erzähl mir kurz etwas über dich.</p>
-      <div class="anamnese-step active" data-step="1">
-        <label for="profil-style">Wie ist dein Style?</label>
-        <select id="profil-style" data-profile-key="style">
-          <option value="casual">Eher lässig</option>
-          <option value="smart_casual" selected>Smart Casual</option>
-          <option value="business">Business</option>
-        </select>
-        <label for="profil-farben">Lieblingsfarben?</label>
-        <input id="profil-farben" type="text" data-profile-key="lieblingsfarben" placeholder="z.B. blau, grau, schwarz">
-        <button class="btn btn-primary anamnese-next">Fertig</button>
-      </div>
-    </div>
+      <p>Mit deinem Stil und deinen Lieblingsfarben werden die Vorschläge passender. Du kannst beides später oben rechts ändern.</p>
+      <fieldset>
+        <legend>Wie ist dein Stil?</legend>
+        <div class="choice-chips" id="style-chips"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Deine Lieblingsfarben</legend>
+        <div class="swatches" id="color-swatches"></div>
+      </fieldset>
+      <button type="submit" class="btn btn-primary">Fertig</button>
+    </form>
   </div>
 
   <script src="js/data.js"></script>
