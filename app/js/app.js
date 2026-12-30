@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.9';
+  const VERSION = 'App-Version 1.8.10';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -123,6 +123,11 @@ const KAApp = (() => {
   async function loadAll(forceWeather = false) {
     const [count] = await Promise.all([KAData.load(), KAWeather.fetch(forceWeather)]);
     console.log(`${count} Kleidungsstücke geladen`);
+    if (location.protocol === 'https:' && navigator.serviceWorker && navigator.onLine && !navigator.connection?.saveData) {
+      navigator.serviceWorker.ready.then(({ active }) => {
+        active?.postMessage({ type: 'photos', paths: KAData.getAll().map(g => g.bild) });
+      });
+    }
     renderWeather();
     generateOutfits();
     renderPage();
