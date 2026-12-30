@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.3';
+  const VERSION = 'App-Version 1.8.4';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -1517,6 +1517,19 @@ const KAApp = (() => {
 
   // ─── Verkaufen ────────────────────────────
 
+  function saleSummary(items) {
+    const active = items.filter(item => item.status !== 'verkauft');
+    let cents = 0, missing = 0;
+    for (const item of active) {
+      const match = String(item.preis || '').trim().match(/^(\d+)(?:[,.](\d{1,2}))?\s*(?:€|EUR)?\s*(?:VB)?$/i);
+      if (match) cents += Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+      else missing++;
+    }
+    const value = (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+    return `${active.length} offen · ${items.length - active.length} verkauft · Geschätzter Gesamtwert der offenen Teile ${value}`
+      + (missing ? ` (${missing} ohne auswertbaren Preis)` : '');
+  }
+
   function setupVerkaufen() {
     const list = byId('sell-list');
     list.addEventListener('click', e => {
@@ -1531,12 +1544,18 @@ const KAApp = (() => {
     });
     list.addEventListener('change', e => {
       if (e.target.matches('.price-input')) KAData.update(e.target.dataset.id, { preis: e.target.value.trim() });
+      if (e.target.matches('.sale-stage')) {
+        KAData.update(e.target.dataset.id, { status: e.target.value });
+        refreshOutfits();
+      }
+      byId('sale-summary').textContent = saleSummary(KAData.getSellCandidates());
     });
   }
 
   function renderVerkaufen() {
     const candidates = KAData.getSellCandidates();
 
+    byId('sale-summary').textContent = saleSummary(candidates);
     byId('sell-list').innerHTML = candidates.length
       ? candidates.map(item => {
         const id = escapeHtml(item.id);
@@ -1547,6 +1566,12 @@ const KAApp = (() => {
           <div class="sell-item-info">
             <div class="sell-item-name">${escapeHtml(item.name)}</div>
             <div class="sell-item-hint">${item.marke ? escapeHtml(item.marke) + ' · ' : ''}${worn}</div>
+            <label>Status
+              <select class="sale-stage" data-id="${id}">
+                ${['verkaufen', 'inseriert', 'verkauft'].map(stage =>
+                  `<option value="${stage}" ${item.status === stage ? 'selected' : ''}>${statusLabel(stage)}</option>`).join('')}
+              </select>
+            </label>
             <label class="sell-item-price">Preisvorschlag
               <input type="text" class="price-input" data-id="${id}" value="${escapeHtml(item.preis)}" placeholder="z.B. 15 € VB" maxlength="40">
             </label>
@@ -1768,7 +1793,7 @@ const KAApp = (() => {
   }
 
   function statusLabel(status) {
-    return { waesche: 'Wäsche', weg: 'Aussortiert', verkaufen: 'Aussortiert' }[status] || status;
+    return { waesche: 'Wäsche', weg: 'Aussortiert', verkaufen: 'Markiert', inseriert: 'Inseriert', verkauft: 'Verkauft' }[status] || status;
   }
 
   function statusCssClass(status) {
@@ -1801,5 +1826,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { imageSources, retryImage, sortedGarments, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { imageSources, retryImage, sortedGarments, saleSummary, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();

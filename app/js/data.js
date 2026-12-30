@@ -1,4 +1,4 @@
-/* App-Version 1.8.3 */
+/* App-Version 1.8.4 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -29,7 +29,7 @@ const KAData = (() => {
   const BACKUP_PREFIX = 'kleiderschrank-backup-';
   const MAX_BACKUPS = 3;
 
-  const STATUSES = ['verfuegbar', 'waesche', 'weg', 'verkaufen'];
+  const STATUSES = ['verfuegbar', 'waesche', 'weg', 'verkaufen', 'inseriert', 'verkauft'];
 
   const OCCASIONS = ['buero', 'homeoffice', 'freizeit', 'ausgehen', 'sport'];
   const LOOK_SLOTS = ['oberteil', 'hose', 'schuh', 'jacke', 'krawatte'];
@@ -849,7 +849,7 @@ const KAData = (() => {
   /** Aussortierte und mit einem Stern bewertete Teile, am längsten nicht getragene zuerst. */
   function getSellCandidates() {
     return garments
-      .filter(g => ['weg', 'verkaufen'].includes(g.status) || g.bewertung === 1)
+      .filter(g => ['weg', 'verkaufen', 'inseriert', 'verkauft'].includes(g.status) || g.bewertung === 1)
       .sort((a, b) =>
         (a.zuletzt_getragen || '').localeCompare(b.zuletzt_getragen || '') ||
         a.name.localeCompare(b.name, 'de'));

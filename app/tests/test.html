@@ -781,6 +781,20 @@
     equal(KAData.getPreference('sort'), 'farbe');
   });
 
+  test('App', 'Verkaufsstatus übersteht Import, verkaufte Teile zählen nicht zum Wert', async () => {
+    const items = wardrobe().slice(0, 3);
+    await load(items);
+    const stages = ['verkaufen', 'inseriert', 'verkauft'];
+    items.forEach((g, i) => KAData.update(g.id, { status: stages[i], preis: '15,50 € VB' }));
+    const saved = KAData.exportState();
+    localStorage.clear();
+    await load(items);
+    KAData.importState(KAData.readExport(saved));
+    equal(items.map(g => KAData.getById(g.id).status), stages);
+    equal(KAData.getAvailable().length, 0);
+    check(KAApp.saleSummary(KAData.getSellCandidates()).includes('31,00'), 'Summe');
+  });
+
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
     const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
     const sw = await read('sw.js');
