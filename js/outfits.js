@@ -1,4 +1,4 @@
-/* App-Version 1.2.2 */
+/* App-Version 1.3.0 */
 /**
  * KlAIderschrank – Outfit-Vorschläge (regelbasiert)
  *
@@ -21,13 +21,32 @@ const KAOutfits = (() => {
     freizeit: 1,
     ausgehen: 3,
     sport: 1,
+    schick: 3,
+    festlich: 4,
+    trauer: 4,
   };
 
-  // Für Sport zählt die Art des Teils, nicht nur die Förmlichkeit
+  // Hier zählt die Art des Teils, nicht nur die Förmlichkeit
+  const FESTIVE_CATEGORIES = ['hemd', 'hose', 'schuh', 'sakko', 'krawatte'];
+  const DRESSY_CATEGORIES = [...FESTIVE_CATEGORIES, 'chino'];
   const OCCASION_CATEGORIES = {
+    schick: DRESSY_CATEGORIES,
+    festlich: FESTIVE_CATEGORIES,
+    trauer: FESTIVE_CATEGORIES,
     sport: ['tshirt', 'longsleeve', 'hoodie', 'sweatshirt', 'fleece',
             'shorts', 'jogginghose', 'sneaker', 'softshell', 'regenjacke', 'jacke'],
   };
+
+  // Besondere Anlässe: immer mit Sakko, je nach Anlass mit Krawatte und bevorzugten Farben
+  const DARK = ['schwarz', 'navy', 'dunkelblau', 'dunkelgrau', 'anthrazit'];
+  const DRESS_CODES = {
+    schick:   { krawatte: false, farben: {} },
+    festlich: { krawatte: true, farben: { oberteil: ['weiß', 'hellblau'], hose: [...DARK, 'grau'] } },
+    trauer:   { krawatte: true, farben: { oberteil: ['weiß'], hose: DARK, jacke: DARK, schuh: ['schwarz'], krawatte: DARK } },
+  };
+
+  // Im Katalog stehen sie als normale Hose oder normaler Schuh, fürs Büro und für Feiern taugen sie nicht
+  const NEVER_DRESSY = /skihose|lederhose|cargo|tracht/i;
 
   // Unter dieser Temperatur keine kurzen Hosen und offenen Schuhe
   const MIN_TEMP_KURZ = 15;
@@ -39,6 +58,7 @@ const KAOutfits = (() => {
     hose:     ['hose', 'jeans', 'chino', 'shorts', 'jogginghose', 'lederhose'],
     schuh:    ['schuh', 'sneaker', 'stiefel', 'slipper', 'boot', 'sandale'],
     jacke:    ['jacke', 'mantel', 'sakko', 'blazer', 'parka', 'anorak', 'weste', 'tracht_weste', 'softshell', 'regenjacke'],
+    krawatte: ['krawatte'], // nur bei besonderen Anlässen
   };
 
   // Stil aus der Anamnese → bevorzugte Förmlichkeit (von, bis)
@@ -46,7 +66,7 @@ const KAOutfits = (() => {
   const FAVOURITE_COLOR_FACTOR = 1.2;
 
   // Die Farbe eines Teils wird mit diesem anderen Teil abgestimmt
-  const COLOR_PARTNER = { oberteil: 'hose', hose: 'oberteil', schuh: 'hose', jacke: 'oberteil' };
+  const COLOR_PARTNER = { oberteil: 'hose', hose: 'oberteil', schuh: 'hose', jacke: 'oberteil', krawatte: 'jacke' };
   const REQUIRED_SLOTS = ['oberteil', 'hose'];
 
   // Abstufungen zählen bei der Farbharmonie wie ihre Grundfarbe
@@ -71,10 +91,11 @@ const KAOutfits = (() => {
   /**
    * Generiert bis zu `count` Outfit-Vorschläge. Passt ein Look mit
    * „Gefällt mir“ zu Wetter und Anlass, ist einer davon dabei.
+   * Teile in `avoid` (ids) kommen nur vor, wenn sonst nichts passt.
    */
-  function suggest(occasion, weather, count = 3) {
-    const condition = weather || KAWeather.getCondition();
-    const bySlot = candidates(occasion, condition);
+  function suggest(occasion, weather, count = 3, avoid = new Set()) {
+    const condition = forOccasion(weather, occasion);
+    const bySlot = candidates(occasion, condition, avoid);
     if (REQUIRED_SLOTS.some(slot => !bySlot[slot].length)) return [];
 
     const outfits = [];
@@ -96,8 +117,20 @@ const KAOutfits = (() => {
     return outfits.sort((a, b) => b.score - a.score);
   }
 
+  /** Zum besonderen Anlass gehört das Sakko bei jedem Wetter. Gegen Regen hilft dann Mantel oder Schirm. */
+  function forOccasion(weather, occasion) {
+    const condition = weather || KAWeather.getCondition();
+    return DRESS_CODES[occasion] ? { ...condition, regen: false, sakko: true } : condition;
+  }
+
+  function needsJacket(condition) {
+    return condition.kalt || condition.regen || condition.sakko;
+  }
+
   /** Verfügbare Teile je Slot, die zu Wetter und Anlass passen. */
-  function candidates(occasion, condition) {
+  function candidates(occasion, condition, avoid = new Set()) {
+    const code = DRESS_CODES[occasion];
+    const colors = (code && code.farben) || {};
     const available = KAData.getAvailable();
     const bySlot = {};
     for (const [slot, cats] of Object.entries(OUTFIT_SLOTS)) {
@@ -107,7 +140,11 @@ const KAOutfits = (() => {
         g => !condition.warm || g.waerme <= 2,
         g => !OCCASION_CATEGORIES[occasion] || OCCASION_CATEGORIES[occasion].includes(g.kategorie),
         g => occasion !== 'sport' || g.foermlichkeit <= 2,
+        g => minFormality(occasion) < 3 || !NEVER_DRESSY.test(g.name),
         g => g.foermlichkeit >= minFormality(occasion),
+        g => !colors[slot] || colors[slot].includes((g.farbe || '').toLowerCase()),
+        g => !code || !code.krawatte || slot !== 'oberteil' || !g.muster || g.muster === 'uni',
+        g => !avoid.has(g.id),
       ]);
     }
     return bySlot;
@@ -139,7 +176,8 @@ const KAOutfits = (() => {
   /** Stellt ein Outfit zusammen. Teile in `fixed` sind vorgegeben. */
   function buildOutfit(bySlot, occasion, condition, fixed = {}) {
     const order = ['oberteil', 'hose', 'schuh'];
-    if (condition.kalt || condition.regen) order.push('jacke');
+    if (needsJacket(condition)) order.push('jacke');
+    if (DRESS_CODES[occasion] && DRESS_CODES[occasion].krawatte) order.push('krawatte');
 
     const slots = {};
     let score = 0;
@@ -191,7 +229,7 @@ const KAOutfits = (() => {
    * werden ausgelassen. Ohne Alternative ist das Ergebnis null.
    */
   function swap(outfit, slot, occasion, weather, seen = []) {
-    const condition = weather || KAWeather.getCondition();
+    const condition = forOccasion(weather, occasion);
     const current = outfit.slots[slot];
     const options = candidates(occasion, condition)[slot]
       .filter(g => g.id !== current.id && !seen.includes(g.id));
@@ -201,10 +239,11 @@ const KAOutfits = (() => {
 
   /**
    * Ersetzt Teile, die nicht mehr verfügbar sind oder nach einer Korrektur
-   * nicht mehr passen. Ohne Oberteil oder Hose ist das Ergebnis null.
+   * nicht mehr passen, und ergänzt eine Jacke, wenn es kalt oder nass geworden ist.
+   * Ohne Oberteil oder Hose ist das Ergebnis null.
    */
   function repair(outfit, occasion, weather) {
-    const condition = weather || KAWeather.getCondition();
+    const condition = forOccasion(weather, occasion);
     const bySlot = candidates(occasion, condition);
     const fits = (slot, item) => bySlot[slot].includes(item)
       && (slot !== 'jacke' || !condition.regen || item.regenfest);
@@ -220,6 +259,10 @@ const KAOutfits = (() => {
         const { [slot]: gone, ...rest } = slots;
         slots = rest;
       }
+    }
+    if (needsJacket(condition) && !slots.jacke) {
+      const choice = pickWeighted(rank('jacke', bySlot.jacke, slots, occasion, condition));
+      if (choice) slots = { ...slots, jacke: choice.item };
     }
     return describe(slots, outfit.score, condition);
   }

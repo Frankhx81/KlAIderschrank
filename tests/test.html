@@ -241,7 +241,7 @@
 
   // ─── Wetter ───
   const weatherOffline = async age => {
-    localStorage.setItem('klaiderschrank_weather', JSON.stringify({ temp: 7, icon: 'x', rain: true, daily: null, time: Date.now() - age * 60000 }));
+    localStorage.setItem('klaiderschrank_weather', JSON.stringify({ temp: 7, icon: 'x', rain: true, tage: [], time: Date.now() - age * 60000 }));
     window.fetch = async () => { throw new Error('offline'); };
     try { return await KAWeather.fetch(); } finally { window.fetch = realFetch; }
   };
@@ -249,6 +249,94 @@
     const recent = await weatherOffline(100);
     equal([recent.temp, recent.stale, KAWeather.getCondition().regen], [7, true, true]);
     equal([(await weatherOffline(200)).error, KAWeather.getCondition().unknown], [true, true]);
+  });
+
+  test('Wetter', 'jeder Tag hat seine eigene Vorhersage', async () => {
+    const days = [0, 1, 2].map(n => KAData.today(n));
+    window.fetch = async () => new Response(JSON.stringify({
+      current: { temperature_2m: 9, weather_code: 3, wind_speed_10m: 5, precipitation: 0 },
+      daily: { time: days, temperature_2m_max: [12, 4, 24], temperature_2m_min: [6, -2, 15], precipitation_sum: [0, 5, 0], weather_code: [3, 63, 0] },
+    }));
+    try { await KAWeather.fetch(); } finally { window.fetch = realFetch; }
+    const short = date => { const c = KAWeather.getCondition(date); return [c.temp, c.kalt, c.warm, c.regen, c.unknown]; };
+    equal([undefined, ...days].map(short), [[9, true, false, false, false], [9, true, false, false, false], [4, true, false, true, false], [24, false, true, false, false]]);
+    equal([KAWeather.getDay(days[1]).min, short(KAData.today(9))], [-2, [null, false, false, false, true]]);
+  });
+
+  // ─── Planung ───
+  const dressy = () => [
+    ...wardrobe(), garment('schuh', 5, 2, { farbe: 'schwarz' }), garment('sakko', 4, 3, { farbe: 'navy' }), garment('hose', 3, 2, { farbe: 'schwarz' }),
+    garment('hose', 5, 2, { name: 'Skihose schwarz', farbe: 'schwarz' }), garment('krawatte', 5, 0, { farbe: 'navy' }), garment('krawatte', 5, 0, { farbe: 'rosa' }),
+  ];
+  test('Planung', 'eingeplante Teile kommen nur vor, wenn sonst nichts passt', async () => {
+    const data = [garment('hemd', 4, 2), garment('hemd', 4, 2), garment('chino', 3, 2)];
+    const [a, b, x] = data.map(g => g.id);
+    await load(data);
+    const looks = Array.from({ length: 30 }, () => KAOutfits.suggest('buero', WEATHER.herbst, 1, new Set([a, x]))[0].slots);
+    check(looks.every(s => s.oberteil.id === b && s.hose.id === x), 'falsche Auswahl');
+  });
+  test('Planung', 'festlich heißt Hemd, Sakko, Krawatte und Lederschuh bei jedem Wetter', async () => {
+    await load(dressy());
+    for (const weather of Object.keys(WEATHER)) {
+      many('festlich', weather).forEach(o => {
+        equal(Object.keys(o.slots).sort(), ['hose', 'jacke', 'krawatte', 'oberteil', 'schuh'], weather);
+        equal([o.slots.oberteil.kategorie, o.slots.jacke.kategorie, o.slots.schuh.kategorie, o.slots.hose.name.startsWith('Ski')], ['hemd', 'sakko', 'schuh', false], weather);
+      });
+      many('schick', weather).forEach(o => check(!o.slots.krawatte && o.slots.jacke.kategorie === 'sakko', 'schick mit Krawatte oder ohne Sakko'));
+    }
+  });
+  test('Planung', 'Trauerfeier bleibt dunkel, normale Anlässe ohne Krawatte', async () => {
+    await load(dressy());
+    many('trauer', 'herbst').forEach(o => equal([o.slots.oberteil, o.slots.hose, o.slots.jacke, o.slots.schuh, o.slots.krawatte].map(g => g.farbe), ['weiß', 'schwarz', 'navy', 'schwarz', 'navy']));
+    Object.keys(FORMAL).forEach(occasion => check(!many(occasion, 'winterregen').some(o => o.slots.krawatte), `Krawatte bei ${occasion}`));
+    check(!many('buero', 'herbst').some(o => o.slots.hose.name.startsWith('Ski')), 'Skihose im Büro');
+  });
+  test('Planung', 'wird es kalt oder nass, kommt eine Jacke dazu', async () => {
+    await load(wardrobe());
+    const outfit = KAOutfits.suggest('buero', WEATHER.herbst, 1)[0];
+    const fixed = KAOutfits.repair(outfit, 'buero', WEATHER.winterregen);
+    check(!outfit.slots.jacke && fixed.slots.jacke && fixed.slots.jacke.regenfest, 'regenfeste Jacke fehlt');
+  });
+  test('Planung', 'bleibt nach Neuladen und Export erhalten, Vergangenes und Ungültiges nicht', async () => {
+    const data = [garment('hemd', 4, 2), garment('chino', 3, 2)];
+    const look = { oberteil: data[0].id, hose: data[1].id };
+    const event = { id: 'e1', art: 'hochzeit', name: 'Anna', datum: KAData.today(30), look };
+    const tomorrow = { [KAData.today(1)]: { anlass: 'buero', look } };
+    const expected = { plan: tomorrow, events: [event] };
+    await load(data);
+    KAData.setPlanung({
+      plan: { ...tomorrow, [KAData.today(-1)]: { anlass: 'buero', look }, morgen: { anlass: 'buero', look }, [KAData.today(2)]: { anlass: 'mond', look } },
+      events: [{ ...event, look: { ...look, hut: 'x' } }, { id: 'e2', datum: 'bald' }, null],
+    });
+    equal(KAData.getPlanung(), expected);
+    await load(data);
+    equal(KAData.getPlanung(), expected, 'nach dem Neuladen');
+    const saved = KAData.exportState();
+    KAData.setPlanung({ plan: {}, events: [] });
+    KAData.importState(KAData.readExport(saved));
+    equal(KAData.getPlanung(), expected, 'nach dem Einlesen');
+  });
+  test('Planung', 'Tage heißen Heute und Morgen', async () => {
+    const labels = [0, 1, 2].map(n => KAApp.dayLabel(KAData.today(n)));
+    equal([labels[0].startsWith('Heute, '), labels[1].startsWith('Morgen, '), /Heute|Morgen/.test(labels[2])], [true, true, false]);
+  });
+  test('Nutzerstand', 'gesperrter Speicher wird gemeldet', async () => {
+    await load([garment('hemd', 4, 2)]);
+    const working = localStorage;
+    let reported = 0;
+    const count = () => { reported++; };
+    document.addEventListener('speicherfehler', count);
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('gesperrt'); }, configurable: true });
+    let since;
+    try {
+      since = KAData.storedSince();
+      KAData.saveProfile({ stil: 'casual', lieblingsfarben: [] });
+      KAData.setAppFeedback('x');
+    } finally {
+      Object.defineProperty(window, 'localStorage', { value: working, configurable: true });
+      document.removeEventListener('speicherfehler', count);
+    }
+    equal([since, reported], [null, 2]);
   });
 
   // ─── Export und Import ───
