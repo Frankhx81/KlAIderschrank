@@ -49,6 +49,11 @@
 - Danach app/tests/test.html öffnen. Ein Test meldet vergessene Versionsnummern.
 - Die Version steht in der App unten im Feedback-Fenster.
 
+## App – Version 1.2.2 (30.12.2026, Issue 13)
+- Kommt die App nach einer Pause wieder in den Vordergrund, holt sie frisches Wetter. Am selben Tag bleibt der Look, an einem neuen Tag gibt es einen neuen.
+- Die alte Adresse /app/ leitet ohne 404-Fehler weiter (app/app/index.html).
+- Offline erscheinen nur Bilder, die mit der aktuellen Version schon einmal geladen wurden. Für andere steht ein Symbol.
+
 ## Offene Aufgaben
 - Alte Gruppen-Duplikate aufräumen (cleanup_old_groups.py liegt bereit)
 - Kleidungsprofil-Katalog erstellen (Kategorie, Farbe, Material, Saison pro Teil)
