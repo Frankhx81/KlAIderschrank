@@ -1,4 +1,4 @@
-/* App-Version 1.6.0 */
+/* App-Version 1.6.1 */
 /**
  * KlAIderschrank – Outfit-Vorschläge (regelbasiert)
  *
@@ -214,7 +214,7 @@ const KAOutfits = (() => {
     if (!item.stil) return bonus;
     bonus += item.stil.einsatz.some(use => (OCCASION_USES[occasion] || []).includes(use)) ? 5 : -5;
     if (condition.reise && item.stil.einsatz.includes('reise')) bonus += 3;
-    if (eye(item) && others.some(eye)) bonus -= 8;
+    if (eye(item) && others.some(eye)) bonus -= 14;
     return bonus + KAData.getLiking(item);
   }
 

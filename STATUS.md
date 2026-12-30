@@ -95,7 +95,7 @@
 - cleanup_old_groups.py: Entfernt 7×4 alte Gruppen-Ausgaben
 - Verarbeitungsprotokoll: CSV mit Status, Zeiten, SHA-256
 
-## App – Version 1.6 (30.12.2026, noch nicht veröffentlicht)
+## App – Version 1.6.1 (30.12.2026, noch nicht veröffentlicht)
 - Stilprofile: Eine Vorschlagsdatei kann je Teil Einsatz, Saison, Rolle und einen Kommentar mitbringen (Feld `stil`). Sie steuern nur die Vorschläge und sind in der Detailansicht als Einschätzung beschriftet. Ohne `stil` läuft die App wie bisher.
 - Teile nur für Tracht, Weihnachten, Verein, Nacht oder große Abendanlässe kommen nicht mehr in normale Looks.
 - Ein Anzug bringt seine Hose mit und belegt im Look den Platz der Hose. Darüber passt nur ein Mantel oder eine Jacke.
@@ -108,4 +108,4 @@
 - Ergebnis: Die Notizen der Codex-Prüfung sind meist brauchbar, die Konfidenz ist es nicht. Auch bei hoher Konfidenz sind Bilder halb durchsichtig oder beschnitten.
 - Ursache der meisten Fehler: Beurteilt wurde das freigestellte Bild auf dunklem Grund, nicht das Original. Kopfstehende Hosen wurden als Rückansicht gedeutet.
 - Für weitere Prüfungen: immer das Original ansehen, `verified` nicht aus dem Katalog füllen, `silhouette_complete` am Original messen, Fremdteile nie mit Rechtecken ausschneiden, Prüfsummen nach jeder Bildänderung erneuern.
-- Ein versionierter Inventarvorschlag mit Konsistenzprüfung, Sicherung und Rücknahme liegt lokal bereit. `kleidung.json` ist unverändert, die Freigabe durch Frank steht aus.
+- Ein versionierter Inventarvorschlag mit Konsistenzprüfung, Sicherung und Rücknahme liegt lokal bereit. Frank hat ihn freigegeben, er gilt auf seinem PC. `app/kleidung.json` im Repository ist unverändert.
