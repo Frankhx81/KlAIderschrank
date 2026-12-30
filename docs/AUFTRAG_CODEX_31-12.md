@@ -6,6 +6,12 @@ Dieser Auftrag geht den Issues #12, #14 und #15 bis #21 vor, wo sie sich widersp
 **Ziel:** Jedes der 209 Teile hat ein sehr gutes Foto: vollständig, aufrecht, scharf, ohne Fremdteile, echte Farbe.
 **Reihenfolge:** Erst Teil A (Fotos) von oben nach unten, dann Teil B (App), dann Teil C. Aufgaben einzeln abhaken und nach jeder committen. Bei einem Problem die Aufgabe mit Grund als offen markieren und mit der nächsten weitermachen.
 
+## Wer macht was (Frank, 30.12.2026, 23:30 Uhr)
+
+- **Lauf auf Franks PC: nur Teil A (Fotos) und Teil C. Teil B überspringen,** auch wenn der Starttext das nicht erwähnt.
+- **Cloud (ChatGPT/Codex): nur Teil B (App).** Ergebnis ist Pull Request #22. Fotos gehen dort nicht, weil die Originale nur auf dem PC liegen.
+- Claude prüft Pull Request #22. Keiner führt ihn vorher zusammen.
+
 ## Regeln
 
 1. Originale in `F:\KI\Projekte\KlAIderschrank\Frank Fotos\Original` nur lesen. Vor und nach dem Lauf SHA-256 aller 254 Dateien vergleichen.
