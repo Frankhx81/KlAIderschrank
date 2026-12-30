@@ -24,9 +24,16 @@ except ImportError:
     print("Pillow nicht installiert. Bitte: pip install Pillow")
     sys.exit(1)
 
+try:
+    from rembg import remove, new_session
+except ImportError:
+    print("rembg nicht installiert. Bitte: pip install rembg[cpu]")
+    sys.exit(1)
+
 # Konfiguration
 CANVAS_SIZE = 800
 OUTPUT_DIR = Path("output/step1_fixed")
+ORIGINALS_DIR = Path(r"F:\KI\Projekte\KlAIderschrank\Frank Fotos\Original")
 
 # Testbilder (10 verschiedene Kategorien)
 TEST_IMAGES = [
@@ -104,9 +111,27 @@ def should_rotate(img: Image.Image, kategorie: str) -> bool:
     return False
 
 
-def fix_image(img_path: Path, kategorie: str, output_path: Path) -> dict:
+def find_original(img_path: Path) -> Path | None:
+    """Findet das unveränderte JPG mit demselben IMG-Stamm."""
+    for ext in (".JPG", ".jpg", ".JPEG", ".jpeg"):
+        candidate = ORIGINALS_DIR / f"{img_path.stem}{ext}"
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def fix_image(img_path: Path, kategorie: str, output_path: Path, session) -> dict:
     """Ein Bild bereinigen und als 800x800 Canvas speichern."""
-    img = Image.open(img_path).convert("RGBA")
+    original_path = find_original(img_path)
+    if original_path is None:
+        return {"file": img_path.name, "kategorie": kategorie,
+                "problems": [f"FEHLER: Original nicht gefunden für {img_path.stem}"]}
+
+    # Freistellung immer neu aus dem unveränderten JPG erzeugen.
+    with Image.open(original_path) as source:
+        source = source.convert("RGBA")
+        cutout = remove(source, session=session)
+        img = cutout.convert("RGBA")
     original_size = img.size
 
     result = {
@@ -121,7 +146,7 @@ def fix_image(img_path: Path, kategorie: str, output_path: Path) -> dict:
     if should_rotate(img, kategorie):
         img = img.rotate(-90, expand=True)
         result["rotated"] = True
-        result["problems"].append("Querformat → Hochformat gedreht")
+        result["problems"].append("Querformat -> Hochformat gedreht")
 
     # 2. Bounding Box des Inhalts finden
     bbox = get_content_bbox(img)
@@ -229,6 +254,9 @@ def main():
     print(f"Ausgabe: {output_dir}")
     print("-" * 70)
 
+    print("Lade rembg-Modell isnet-general-use (beim ersten Lauf ggf. Download)...")
+    session = new_session("isnet-general-use")
+
     results = []
     for img_path in files:
         if not img_path.exists():
@@ -238,12 +266,12 @@ def main():
         kategorie = kategorie_lookup.get(img_path.name, "unknown")
         output_path = output_dir / img_path.name
 
-        result = fix_image(img_path, kategorie, output_path)
+        result = fix_image(img_path, kategorie, output_path, session)
         results.append(result)
 
-        status = "✓" if "OK" in result["problems"] else "⚠"
+        status = "OK" if "OK" in result["problems"] else "WARN"
         print(f"  {status} {result['file']:25s} ({kategorie:12s}) "
-              f"{result['original_size']:>9s} → {result.get('output_size', 'FEHLER'):>9s} "
+              f"{result['original_size']:>9s} -> {result.get('output_size', 'FEHLER'):>9s} "
               f"{'GEDREHT ' if result['rotated'] else ''}"
               f"{', '.join(result['problems'])}")
 
