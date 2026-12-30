@@ -98,14 +98,20 @@ const KAApp = (() => {
     const el = document.getElementById('weather-info');
     if (!el) return;
 
+    const iconEl = el.querySelector('.weather-icon');
+    const tempEl = el.querySelector('.weather-temp');
+
     const w = KAWeather.getCurrent();
     if (!w || w.error) {
-      el.textContent = '🌡️ Wetter nicht verfügbar';
+      if (iconEl) iconEl.textContent = '🌡️';
+      if (tempEl) tempEl.textContent = 'n/a';
       return;
     }
-    el.textContent = `${w.icon} ${w.temp}°C`;
-    if (w.daily) {
-      el.textContent += ` · ${w.daily.min}–${w.daily.max}°C`;
+    if (iconEl) iconEl.textContent = w.icon;
+    if (tempEl) {
+      let text = `${w.temp}°C`;
+      if (w.daily) text += ` · ${w.daily.min}–${w.daily.max}°C`;
+      tempEl.textContent = text;
     }
   }
 
@@ -221,9 +227,9 @@ const KAApp = (() => {
         <div class="garment-img">
           <img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}"
                onerror="this.parentElement.innerHTML='<span style=font-size:2rem>'+KAApp.categoryEmoji('${item.kategorie}')+'</span>'">
-          ${item.status !== 'verfuegbar' ? `<span class="status-badge ${item.status}">${statusLabel(item.status)}</span>` : ''}
+          ${item.status !== 'verfuegbar' ? `<span class="status-badge ${statusCssClass(item.status)}">${statusLabel(item.status)}</span>` : ''}
         </div>
-        <div class="garment-name">${escapeHtml(item.name)}</div>
+        <div class="tile-label">${escapeHtml(item.name)}</div>
       </div>
     `).join('');
 
@@ -299,15 +305,13 @@ const KAApp = (() => {
 
     list.innerHTML = candidates.map(item => `
       <div class="sell-item">
-        <div class="sell-img">
-          <img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}"
-               onerror="this.style.display='none'">
+        <img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}"
+             onerror="this.style.display='none'">
+        <div class="sell-item-info">
+          <div class="sell-item-name">${escapeHtml(item.name)}</div>
+          <div class="sell-item-hint">${escapeHtml(item.marke || item.kategorie)} · ${escapeHtml(item.farbe)}</div>
         </div>
-        <div class="sell-info">
-          <strong>${escapeHtml(item.name)}</strong>
-          <span>${escapeHtml(item.marke || item.kategorie)} · ${escapeHtml(item.farbe)}</span>
-        </div>
-        <button class="btn btn-secondary btn-sm" onclick="KAApp.undoSell('${item.id}')">↩</button>
+        <button class="btn btn-secondary btn-small" onclick="KAApp.undoSell('${item.id}')">↩</button>
       </div>
     `).join('');
   }
@@ -383,6 +387,13 @@ const KAApp = (() => {
   function statusLabel(status) {
     const map = {
       verfuegbar: '', waesche: 'Wäsche', weg: 'Aussortiert',
+    };
+    return map[status] || status;
+  }
+
+  function statusCssClass(status) {
+    const map = {
+      waesche: 'laundry', weg: 'dislike', verfuegbar: 'available',
     };
     return map[status] || status;
   }
