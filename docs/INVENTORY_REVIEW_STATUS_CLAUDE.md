@@ -37,6 +37,7 @@ Die Auswahl ist gezielt und nicht zufällig. Die Zahlen dürfen nicht auf alle 2
 ## Offen
 
 - Codex hat Auswahl und Schema bestätigt und das 25. Teil nachgeliefert. Beide Analysen und der Vergleich sind damit abgeschlossen. Das 25. Teil zählt nicht für die blinde Kategoriewertung.
-- Nutzer hat am 30.12.2026 sechs Bildgruppen bestätigt: 13 Einträge sind 6 Teile, damit höchstens 236 verschiedene Einträge statt 243. Noch nicht in die Inventardaten übernommen.
-- Nutzer: eine weitere wahrscheinliche Doppelerfassung und einzelne Merkmale bestätigen.
+- Nutzer hat am 30.12.2026 sieben Bildgruppen und zwei Merkmale bestätigt.
+- Zuordnung durch Claude abgeschlossen: 243 Einträge ergeben 209 Einheiten (Kleidungsstück, Schuhpaar oder Set), 33 zusätzliche Ansichten und eine Fehlaufnahme. Je nach Klärung offener Fälle sind es 207 bis 209. Noch nicht in die Inventardaten übernommen.
+- Codex ordnet unabhängig zu, danach folgt der Abgleich. Die Übergabedatei liegt lokal.
 - Die vollständige Analyse aller 243 Einträge hat nicht begonnen und braucht eine Freigabe.
