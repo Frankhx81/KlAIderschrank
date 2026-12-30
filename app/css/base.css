@@ -3,21 +3,22 @@
 
 :root {
   --color-dark: #1A2342;
-  --color-accent: #F2B632;
-  --color-bg: #E4EBF3;
-  --color-muted: #4C587A;
-  --color-card: #FFFFFF;
-  --color-border: #D0D8E4;
+  --color-accent: #B98A35;
+  --color-bg: #F7F5F1;
+  --color-muted: #545963;
+  --color-card: #EEECE7;
+  --color-border: #D8D4CC;
   --color-success: #2D8F5E;
   --color-danger: #C0392B;
   --color-on-dark: #FFFFFF;
-  --color-star: #C98A00;
+  --color-star: #B98A35;
   --color-overlay: rgba(0, 0, 0, 0.5);
   --color-success-bg: #E8F5E9;
   --color-warning: #B34700;
   --color-warning-bg: #FFF3E0;
   --color-danger-bg: #FFEBEE;
-  --color-accent-bg: #FFF8E7;
+  --color-accent-bg: #F5EFE3;
+  --color-text-secondary: #545963;
 
   /* Farbkreise der Anamnese */
   --swatch-schwarz: #1B1B1D;
