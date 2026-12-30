@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.7';
+  const VERSION = 'App-Version 1.8.8';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },

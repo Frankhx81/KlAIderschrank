@@ -817,6 +817,11 @@
     equal(KAApp.offerInstall('iPhone', false), false);
   });
 
+  test('App', 'Seitenwechsel und Ladeplatzhalter respektieren reduzierte Bewegung', async () => {
+    const css = await (await realFetch('../css/base.css')).text();
+    check(['enter-page', '.skeleton', 'prefers-reduced-motion: reduce', 'animation: none !important'].every(s => css.includes(s)), 'Bewegung');
+  });
+
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
     const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
     const sw = await read('sw.js');
