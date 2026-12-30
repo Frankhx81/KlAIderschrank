@@ -38,6 +38,6 @@ Die Auswahl ist gezielt und nicht zufällig. Die Zahlen dürfen nicht auf alle 2
 
 - Codex hat Auswahl und Schema bestätigt und das 25. Teil nachgeliefert. Beide Analysen und der Vergleich sind damit abgeschlossen. Das 25. Teil zählt nicht für die blinde Kategoriewertung.
 - Nutzer hat am 30.12.2026 sieben Bildgruppen und zwei Merkmale bestätigt.
-- Zuordnung durch Claude abgeschlossen: 243 Einträge ergeben 209 Einheiten (Kleidungsstück, Schuhpaar oder Set), 33 zusätzliche Ansichten und eine Fehlaufnahme. Ein möglicher Doppelfall wurde vom Nutzer als zwei Teile bestätigt. Je nach Klärung des letzten offenen Falls sind es 208 oder 209. Noch nicht in die Inventardaten übernommen.
+- Zuordnung durch Claude abgeschlossen: 243 Einträge ergeben 209 Einheiten (Kleidungsstück, Schuhpaar oder Set), 33 zusätzliche Ansichten und eine Fehlaufnahme. Zwei mögliche Doppelfälle hat der Nutzer als verschiedene Teile bestätigt, die Zahl bleibt damit bei 209. Noch nicht in die Inventardaten übernommen.
 - Codex ordnet unabhängig zu, danach folgt der Abgleich. Die Übergabedatei liegt lokal.
 - Die vollständige Analyse aller 243 Einträge hat nicht begonnen und braucht eine Freigabe.
