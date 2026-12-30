@@ -1,6 +1,1763 @@
 {
-  "art": "klaiderschrank-vorschlaege",
-  "stand": "",
-  "teile": {},
-  "bilder": {}
+ "art": "klaiderschrank-vorschlaege",
+ "stand": "2026-12-30",
+ "teile": {
+  "IMG_4580_01": {
+   "werte": {
+    "name": "Zehentrenner gelb-blau",
+    "farbe": "gelb",
+    "farbe2": "blau"
+   },
+   "unsicher": []
+  },
+  "IMG_4580_03": {
+   "werte": {
+    "name": "Lederschuh schwarz",
+    "kategorie": "schuh",
+    "foermlichkeit": 5,
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4580_04": {
+   "werte": {
+    "name": "Schnürschuh Veloursleder graublau",
+    "kategorie": "schuh",
+    "farbe": "graublau",
+    "foermlichkeit": 3,
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4580_05": {
+   "werte": {
+    "name": "Lederschuh schwarz",
+    "kategorie": "schuh",
+    "foermlichkeit": 5,
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4580_06": {
+   "werte": {
+    "name": "Lederschuh dunkelblau",
+    "farbe": "dunkelblau"
+   },
+   "unsicher": []
+  },
+  "IMG_4582_01": {
+   "werte": {
+    "name": "Winterstiefel braun gefüttert",
+    "kategorie": "boot",
+    "farbe2": "schwarz",
+    "foermlichkeit": 1,
+    "waerme": 5
+   },
+   "unsicher": []
+  },
+  "IMG_4582_02": {
+   "werte": {
+    "name": "Sneaker rot-weiß",
+    "kategorie": "sneaker",
+    "farbe": "weiß",
+    "farbe2": "rot",
+    "foermlichkeit": 1,
+    "waerme": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4582_03": {
+   "werte": {
+    "name": "Sneaker hellblau",
+    "kategorie": "sneaker",
+    "farbe": "hellblau",
+    "farbe2": "weiß",
+    "foermlichkeit": 1,
+    "waerme": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4582_04": {
+   "werte": {
+    "name": "Schnürschuh braun",
+    "kategorie": "schuh",
+    "farbe": "braun",
+    "foermlichkeit": 3,
+    "waerme": 2,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4582_05": {
+   "werte": {
+    "name": "Veloursleder-Stiefelette cognac",
+    "kategorie": "boot",
+    "farbe": "cognac",
+    "foermlichkeit": 3,
+    "waerme": 3,
+    "marke": ""
+   },
+   "unsicher": []
+  },
+  "IMG_4582_06": {
+   "werte": {
+    "name": "Ledersneaker cognac",
+    "farbe": "cognac",
+    "farbe2": "weiß"
+   },
+   "unsicher": []
+  },
+  "IMG_4582_08": {
+   "werte": {
+    "name": "Sneaker weiß Strick",
+    "farbe": "weiß",
+    "farbe2": "grün"
+   },
+   "unsicher": []
+  },
+  "IMG_4582_09": {
+   "werte": {
+    "name": "Schnürstiefel braun",
+    "kategorie": "boot",
+    "farbe": "braun",
+    "farbe2": "",
+    "foermlichkeit": 2,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4584_01": {
+   "werte": {
+    "name": "Sneaker grau-weiß-orange",
+    "farbe": "weiß",
+    "farbe2": "orange"
+   },
+   "unsicher": []
+  },
+  "IMG_4584_02": {
+   "werte": {
+    "name": "Sneaker dunkelblau",
+    "farbe": "dunkelblau",
+    "farbe2": "rot"
+   },
+   "unsicher": []
+  },
+  "IMG_4584_03": {
+   "werte": {
+    "name": "Sneaker grau-türkis",
+    "kategorie": "sneaker",
+    "farbe": "grau",
+    "farbe2": "blau",
+    "foermlichkeit": 1,
+    "waerme": 1,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4586_01": {
+   "werte": {
+    "name": "Beanie hellgrau",
+    "kategorie": "muetze",
+    "farbe": "hellgrau",
+    "foermlichkeit": 1,
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4586_03": {
+   "werte": {
+    "name": "Weihnachtsmütze",
+    "farbe2": "weiß",
+    "muster": "uni"
+   },
+   "unsicher": []
+  },
+  "IMG_4586_07": {
+   "werte": {
+    "name": "Beanie BVB",
+    "muster": "bedruckt"
+   },
+   "unsicher": []
+  },
+  "IMG_4587": {
+   "werte": {
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4588": {
+   "werte": {
+    "ansicht_von": "IMG_4587"
+   },
+   "unsicher": []
+  },
+  "IMG_4590": {
+   "werte": {
+    "ansicht_von": "IMG_4589"
+   },
+   "unsicher": []
+  },
+  "IMG_4592": {
+   "werte": {
+    "ansicht_von": "IMG_4591"
+   },
+   "unsicher": []
+  },
+  "IMG_4593": {
+   "werte": {
+    "name": "Collegejacke grau",
+    "kategorie": "jacke",
+    "farbe": "grau",
+    "farbe2": "weiß",
+    "waerme": 2,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4594": {
+   "werte": {
+    "ansicht_von": "IMG_4593"
+   },
+   "unsicher": []
+  },
+  "IMG_4595": {
+   "werte": {
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4596": {
+   "werte": {
+    "ansicht_von": "IMG_4595"
+   },
+   "unsicher": []
+  },
+  "IMG_4598": {
+   "werte": {
+    "ansicht_von": "IMG_4597"
+   },
+   "unsicher": []
+  },
+  "IMG_4599": {
+   "werte": {
+    "name": "Kapuzenjacke mit Futter dunkelblau",
+    "kategorie": "jacke",
+    "farbe": "dunkelblau",
+    "foermlichkeit": 2,
+    "waerme": 4
+   },
+   "unsicher": []
+  },
+  "IMG_4600": {
+   "werte": {
+    "ansicht_von": "IMG_4599"
+   },
+   "unsicher": []
+  },
+  "IMG_4601": {
+   "werte": {
+    "name": "Funktionsjacke mit Kapuze dunkelblau",
+    "kategorie": "regenjacke",
+    "farbe": "dunkelblau",
+    "farbe2": "",
+    "foermlichkeit": 1,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4602": {
+   "werte": {
+    "ansicht_von": "IMG_4601"
+   },
+   "unsicher": []
+  },
+  "IMG_4603": {
+   "werte": {
+    "name": "Kurzmantel anthrazit",
+    "farbe": "dunkelgrau",
+    "farbe2": "schwarz"
+   },
+   "unsicher": []
+  },
+  "IMG_4604": {
+   "werte": {
+    "ansicht_von": "IMG_4603"
+   },
+   "unsicher": []
+  },
+  "IMG_4605": {
+   "werte": {
+    "name": "Sakko dunkelblau meliert",
+    "kategorie": "sakko",
+    "farbe": "dunkelblau",
+    "foermlichkeit": 4,
+    "waerme": 3,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4606": {
+   "werte": {
+    "ansicht_von": "IMG_4605"
+   },
+   "unsicher": []
+  },
+  "IMG_4607": {
+   "werte": {
+    "name": "Lederjacke schwarz",
+    "kategorie": "jacke",
+    "farbe": "schwarz",
+    "foermlichkeit": 2,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4608": {
+   "werte": {
+    "ansicht_von": "IMG_4607"
+   },
+   "unsicher": []
+  },
+  "IMG_4609": {
+   "werte": {
+    "name": "Trenchcoat dunkelgrau",
+    "kategorie": "mantel",
+    "farbe": "dunkelgrau",
+    "foermlichkeit": 4,
+    "waerme": 3,
+    "regenfest": false
+   },
+   "unsicher": [
+    "farbe"
+   ]
+  },
+  "IMG_4610": {
+   "werte": {
+    "ansicht_von": "IMG_4609"
+   },
+   "unsicher": []
+  },
+  "IMG_4611": {
+   "werte": {
+    "name": "Hemd weiß",
+    "farbe": "weiß"
+   },
+   "unsicher": []
+  },
+  "IMG_4613": {
+   "werte": {
+    "name": "Hemd weiß",
+    "kategorie": "hemd",
+    "farbe": "weiß",
+    "foermlichkeit": 5,
+    "waerme": 2,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4614": {
+   "werte": {
+    "name": "Smoking schwarz",
+    "kategorie": "sakko",
+    "farbe": "schwarz",
+    "foermlichkeit": 5
+   },
+   "unsicher": []
+  },
+  "IMG_4615": {
+   "werte": {
+    "ansicht_von": "IMG_4614"
+   },
+   "unsicher": []
+  },
+  "IMG_4616": {
+   "werte": {
+    "ansicht_von": "IMG_4614"
+   },
+   "unsicher": []
+  },
+  "IMG_4617": {
+   "werte": {
+    "ansicht_von": "IMG_4614"
+   },
+   "unsicher": []
+  },
+  "IMG_4618": {
+   "werte": {
+    "foermlichkeit": 5,
+    "waerme": 2,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4619": {
+   "werte": {
+    "name": "Anzug dunkelblau",
+    "kategorie": "sakko",
+    "farbe": "dunkelblau",
+    "foermlichkeit": 5,
+    "waerme": 2,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4620": {
+   "werte": {
+    "ansicht_von": "IMG_4619"
+   },
+   "unsicher": []
+  },
+  "IMG_4621": {
+   "werte": {
+    "ansicht_von": "IMG_4619"
+   },
+   "unsicher": []
+  },
+  "IMG_4622": {
+   "werte": {
+    "name": "Anzug dunkelgrau",
+    "farbe": "dunkelgrau"
+   },
+   "unsicher": []
+  },
+  "IMG_4623": {
+   "werte": {
+    "name": "Anzug anthrazit",
+    "farbe": "dunkelgrau"
+   },
+   "unsicher": [
+    "farbe"
+   ]
+  },
+  "IMG_4624": {
+   "werte": {
+    "ansicht_von": "IMG_4623"
+   },
+   "unsicher": []
+  },
+  "IMG_4625": {
+   "werte": {
+    "name": "Sakko schwarz",
+    "farbe": "schwarz"
+   },
+   "unsicher": [
+    "farbe"
+   ]
+  },
+  "IMG_4626": {
+   "werte": {
+    "name": "Anzug schwarz",
+    "farbe": "schwarz"
+   },
+   "unsicher": [
+    "farbe"
+   ]
+  },
+  "IMG_4627": {
+   "werte": {
+    "ansicht_von": "IMG_4626"
+   },
+   "unsicher": []
+  },
+  "IMG_4629": {
+   "werte": {
+    "ansicht_von": "IMG_4628"
+   },
+   "unsicher": []
+  },
+  "IMG_4630": {
+   "werte": {
+    "name": "Hemd weiß",
+    "farbe": "weiß"
+   },
+   "unsicher": [
+    "farbe"
+   ]
+  },
+  "IMG_4631": {
+   "werte": {
+    "name": "Kurzarmhemd schwarz",
+    "farbe": "schwarz"
+   },
+   "unsicher": []
+  },
+  "IMG_4634": {
+   "werte": {
+    "name": "Hemd hellblau",
+    "farbe": "hellblau"
+   },
+   "unsicher": []
+  },
+  "IMG_4636": {
+   "werte": {
+    "name": "Hemd dunkelblau gemustert",
+    "farbe": "dunkelblau",
+    "muster": "gemustert"
+   },
+   "unsicher": []
+  },
+  "IMG_4637": {
+   "werte": {
+    "ansicht_von": "IMG_4636"
+   },
+   "unsicher": []
+  },
+  "IMG_4638": {
+   "werte": {
+    "name": "Hemd weiß",
+    "farbe": "weiß"
+   },
+   "unsicher": [
+    "farbe"
+   ]
+  },
+  "IMG_4639": {
+   "werte": {
+    "name": "Hemd hellblau",
+    "farbe": "hellblau"
+   },
+   "unsicher": []
+  },
+  "IMG_4640": {
+   "werte": {
+    "ansicht_von": "IMG_4639"
+   },
+   "unsicher": []
+  },
+  "IMG_4641": {
+   "werte": {
+    "name": "Hemd blau-weiß gestreift",
+    "farbe": "blau",
+    "farbe2": "weiß",
+    "muster": "gestreift"
+   },
+   "unsicher": []
+  },
+  "IMG_4643": {
+   "werte": {
+    "name": "Hemd rosa",
+    "farbe": "rosa"
+   },
+   "unsicher": []
+  },
+  "IMG_4644": {
+   "werte": {
+    "name": "Hemd dunkelblau",
+    "farbe": "dunkelblau"
+   },
+   "unsicher": []
+  },
+  "IMG_4645": {
+   "werte": {
+    "name": "Hemd dunkelgrau",
+    "farbe": "dunkelgrau"
+   },
+   "unsicher": [
+    "farbe"
+   ]
+  },
+  "IMG_4646": {
+   "werte": {
+    "name": "Hemd dunkelbraun",
+    "farbe": "dunkelbraun",
+    "farbe2": "",
+    "muster": "uni"
+   },
+   "unsicher": [
+    "farbe"
+   ]
+  },
+  "IMG_4647": {
+   "werte": {
+    "name": "Jeanshemd hellblau",
+    "farbe": "hellblau",
+    "farbe2": "",
+    "muster": "uni",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4648": {
+   "werte": {
+    "name": "Jeanshemd blau",
+    "farbe": "blau",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4649": {
+   "werte": {
+    "name": "Hemd graublau",
+    "farbe": "graublau"
+   },
+   "unsicher": []
+  },
+  "IMG_4650": {
+   "werte": {
+    "name": "Hemd mit Blumenmuster",
+    "farbe": "weiß",
+    "farbe2": "blau"
+   },
+   "unsicher": []
+  },
+  "IMG_4651": {
+   "werte": {
+    "name": "Hemd lachs",
+    "farbe": "lachs"
+   },
+   "unsicher": []
+  },
+  "IMG_4652": {
+   "werte": {
+    "name": "Trachtenhemd blau-weiß kariert",
+    "farbe": "blau",
+    "farbe2": "weiß",
+    "muster": "kariert",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4653": {
+   "werte": {
+    "name": "Hemd blau-weiß gestreift",
+    "farbe2": "weiß",
+    "muster": "gestreift"
+   },
+   "unsicher": []
+  },
+  "IMG_4655": {
+   "werte": {
+    "name": "Hoodie hellblau",
+    "farbe": "hellblau"
+   },
+   "unsicher": []
+  },
+  "IMG_4656": {
+   "werte": {
+    "ansicht_von": "IMG_4655"
+   },
+   "unsicher": []
+  },
+  "IMG_4657": {
+   "werte": {
+    "name": "Sweatshirt PAPA grau",
+    "kategorie": "sweatshirt",
+    "farbe": "grau",
+    "farbe2": "schwarz",
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4658": {
+   "werte": {
+    "name": "Zopfstrickpullover grau",
+    "muster": "gemustert"
+   },
+   "unsicher": []
+  },
+  "IMG_4661": {
+   "werte": {
+    "name": "Hoodie schwarz mit orangem Druck",
+    "kategorie": "hoodie",
+    "farbe2": "orange",
+    "muster": "bedruckt",
+    "foermlichkeit": 1,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4662": {
+   "werte": {
+    "ansicht_von": "IMG_4663"
+   },
+   "unsicher": []
+  },
+  "IMG_4663": {
+   "werte": {
+    "name": "Kapuzenjacke dunkelgrau, zweites Foto",
+    "kategorie": "hoodie",
+    "farbe": "dunkelgrau",
+    "muster": "uni",
+    "foermlichkeit": 1,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4664": {
+   "werte": {
+    "name": "Hoodie weiß Jordan",
+    "kategorie": "hoodie",
+    "farbe": "weiß",
+    "farbe2": "blau",
+    "muster": "bedruckt",
+    "foermlichkeit": 1,
+    "waerme": 3,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4665": {
+   "werte": {
+    "name": "Hoodie weiß mit Druck",
+    "kategorie": "hoodie",
+    "farbe": "weiß",
+    "farbe2": "schwarz",
+    "muster": "bedruckt",
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4666": {
+   "werte": {
+    "name": "Kapuzenjacke dunkelblau",
+    "kategorie": "hoodie",
+    "farbe": "dunkelblau",
+    "farbe2": "hellblau",
+    "muster": "bedruckt",
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4667": {
+   "werte": {
+    "ansicht_von": "IMG_4666"
+   },
+   "unsicher": []
+  },
+  "IMG_4668": {
+   "werte": {
+    "ansicht_von": "IMG_4666"
+   },
+   "unsicher": []
+  },
+  "IMG_4669": {
+   "werte": {
+    "name": "Sweatshirt grau mit Brusttasche",
+    "kategorie": "sweatshirt",
+    "farbe": "grau",
+    "foermlichkeit": 2,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4670": {
+   "werte": {
+    "name": "Pullover hellgrau",
+    "kategorie": "pullover",
+    "farbe": "hellgrau",
+    "foermlichkeit": 3,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4671": {
+   "werte": {
+    "name": "Pullover hellgrau",
+    "kategorie": "pullover",
+    "farbe": "hellgrau",
+    "foermlichkeit": 3,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4672": {
+   "werte": {
+    "name": "Rippstrickpullover dunkelgrau",
+    "kategorie": "pullover",
+    "farbe": "dunkelgrau",
+    "muster": "ripp",
+    "foermlichkeit": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4673": {
+   "werte": {
+    "name": "Strickpullover dunkelgrau",
+    "kategorie": "pullover",
+    "farbe": "dunkelgrau",
+    "foermlichkeit": 2,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4674": {
+   "werte": {
+    "name": "Pullover dunkelgrau",
+    "kategorie": "pullover",
+    "farbe": "dunkelgrau",
+    "foermlichkeit": 3,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4675": {
+   "werte": {
+    "name": "V-Pullover blau",
+    "kategorie": "pullover",
+    "farbe": "blau",
+    "foermlichkeit": 3,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4676": {
+   "werte": {
+    "name": "Pullover blau mit weißem Rand",
+    "kategorie": "pullover",
+    "farbe": "blau",
+    "farbe2": "weiß",
+    "foermlichkeit": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4677": {
+   "werte": {
+    "name": "Pullover beige",
+    "kategorie": "pullover",
+    "farbe": "beige",
+    "foermlichkeit": 3,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4678": {
+   "werte": {
+    "name": "Pullover hellblau",
+    "kategorie": "pullover",
+    "farbe": "hellblau",
+    "foermlichkeit": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4679": {
+   "werte": {
+    "name": "Pullover rot",
+    "kategorie": "pullover",
+    "farbe": "rot",
+    "foermlichkeit": 3,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4680": {
+   "werte": {
+    "name": "Langarmshirt dunkelgrau",
+    "farbe": "dunkelgrau"
+   },
+   "unsicher": []
+  },
+  "IMG_4681": {
+   "werte": {
+    "name": "Rollkragenpullover oliv",
+    "kategorie": "pullover",
+    "foermlichkeit": 3,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4682": {
+   "werte": {
+    "name": "Langarmshirt grau",
+    "kategorie": "longsleeve",
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4683": {
+   "werte": {
+    "name": "Langarmshirt weiß",
+    "kategorie": "longsleeve",
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4685": {
+   "werte": {
+    "name": "Strickpolo dunkelblau",
+    "kategorie": "polo",
+    "farbe": "dunkelblau",
+    "foermlichkeit": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4686": {
+   "werte": {
+    "name": "Polo hellgrün",
+    "kategorie": "polo",
+    "farbe": "grün",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4687": {
+   "werte": {
+    "name": "Strickpolo salbeigrün",
+    "kategorie": "polo",
+    "farbe": "grün",
+    "foermlichkeit": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4689": {
+   "werte": {
+    "name": "Strickpolo graublau",
+    "kategorie": "polo",
+    "farbe": "graublau",
+    "foermlichkeit": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4690": {
+   "werte": {
+    "name": "Polo mintgrün",
+    "kategorie": "polo",
+    "farbe": "grün",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4691": {
+   "werte": {
+    "name": "Polo dunkelgrau",
+    "kategorie": "polo",
+    "farbe": "dunkelgrau",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4692": {
+   "werte": {
+    "name": "Polo türkisblau",
+    "kategorie": "polo",
+    "farbe": "blau",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4693": {
+   "werte": {
+    "name": "Polo mit Tropenmuster",
+    "kategorie": "polo",
+    "farbe": "grün",
+    "farbe2": "weiß",
+    "muster": "blumenmuster"
+   },
+   "unsicher": []
+  },
+  "IMG_4694": {
+   "werte": {
+    "name": "Polo dunkelblau",
+    "kategorie": "polo",
+    "farbe2": "rot",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4695": {
+   "werte": {
+    "name": "Polo lachs gemustert",
+    "kategorie": "polo",
+    "farbe": "lachs",
+    "muster": "gemustert",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4696": {
+   "werte": {
+    "name": "Polo dunkelblau",
+    "kategorie": "polo",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4697": {
+   "werte": {
+    "name": "Polo hellgrau gemustert",
+    "kategorie": "polo",
+    "farbe": "hellgrau",
+    "muster": "gemustert",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4698": {
+   "werte": {
+    "name": "Polo grün",
+    "kategorie": "polo",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4702": {
+   "werte": {
+    "name": "T-Shirt hellgrau",
+    "farbe": "hellgrau"
+   },
+   "unsicher": []
+  },
+  "IMG_4703": {
+   "werte": {
+    "name": "T-Shirt grau",
+    "farbe": "grau",
+    "muster": "uni"
+   },
+   "unsicher": []
+  },
+  "IMG_4704": {
+   "werte": {
+    "name": "T-Shirt hell mit Sonnendruck",
+    "farbe": "weiß",
+    "farbe2": "rot",
+    "muster": "bedruckt"
+   },
+   "unsicher": []
+  },
+  "IMG_4705": {
+   "werte": {
+    "name": "T-Shirt helles Graugrün",
+    "farbe": "hellgrau",
+    "muster": "uni"
+   },
+   "unsicher": []
+  },
+  "IMG_4706": {
+   "werte": {
+    "name": "T-Shirt weiß mit Fotodruck",
+    "farbe": "weiß",
+    "farbe2": "schwarz",
+    "marke": ""
+   },
+   "unsicher": []
+  },
+  "IMG_4707": {
+   "werte": {
+    "name": "T-Shirt orange mit Schriftzug",
+    "farbe": "orange",
+    "farbe2": "blau"
+   },
+   "unsicher": []
+  },
+  "IMG_4708": {
+   "werte": {
+    "name": "T-Shirt hellgrau REPLAY",
+    "farbe": "hellgrau",
+    "farbe2": "gelb",
+    "muster": "bedruckt",
+    "marke": "Replay"
+   },
+   "unsicher": []
+  },
+  "IMG_4709": {
+   "werte": {
+    "ansicht_von": "IMG_4710"
+   },
+   "unsicher": []
+  },
+  "IMG_4710": {
+   "werte": {
+    "name": "T-Shirt weiß mit Rückendruck",
+    "farbe": "weiß",
+    "farbe2": "rot",
+    "muster": "bedruckt"
+   },
+   "unsicher": []
+  },
+  "IMG_4712": {
+   "werte": {
+    "name": "T-Shirt hellgrau Paris 2024",
+    "kategorie": "tshirt",
+    "farbe": "hellgrau",
+    "farbe2": "gold",
+    "muster": "bedruckt",
+    "foermlichkeit": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4713": {
+   "werte": {
+    "name": "T-Shirt blau",
+    "farbe": "blau"
+   },
+   "unsicher": []
+  },
+  "IMG_4715": {
+   "werte": {
+    "name": "Shorts graublau",
+    "farbe": "graublau"
+   },
+   "unsicher": []
+  },
+  "IMG_4717": {
+   "werte": {
+    "name": "Shorts oliv",
+    "farbe": "oliv"
+   },
+   "unsicher": []
+  },
+  "IMG_4721": {
+   "werte": {
+    "ansicht_von": "IMG_4722"
+   },
+   "unsicher": []
+  },
+  "IMG_4722": {
+   "werte": {
+    "name": "Shorts korallrot, zweites Foto",
+    "farbe": "coral"
+   },
+   "unsicher": []
+  },
+  "IMG_4723": {
+   "werte": {
+    "name": "Shorts grau",
+    "farbe": "grau"
+   },
+   "unsicher": []
+  },
+  "IMG_4724": {
+   "werte": {
+    "name": "Cargoshorts beige",
+    "farbe": "beige"
+   },
+   "unsicher": []
+  },
+  "IMG_4725": {
+   "werte": {
+    "name": "Wendeshorts, graue Seite",
+    "farbe": "hellgrau",
+    "farbe2": "dunkelblau",
+    "muster": "uni"
+   },
+   "unsicher": []
+  },
+  "IMG_4726": {
+   "werte": {
+    "ansicht_von": "IMG_4725"
+   },
+   "unsicher": []
+  },
+  "IMG_4727": {
+   "werte": {
+    "name": "Shorts gelb",
+    "kategorie": "shorts",
+    "farbe": "gelb",
+    "muster": "uni",
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4728_01": {
+   "werte": {
+    "name": "Gürtel cognac",
+    "farbe": "cognac"
+   },
+   "unsicher": []
+  },
+  "IMG_4728_05": {
+   "werte": {
+    "name": "Stoffgürtel beige gestreift",
+    "farbe": "beige",
+    "farbe2": "dunkelblau",
+    "muster": "gestreift",
+    "foermlichkeit": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4728_06": {
+   "werte": {
+    "name": "Gürtel schwarz",
+    "farbe": "schwarz"
+   },
+   "unsicher": []
+  },
+  "IMG_4728_07": {
+   "werte": {
+    "name": "Gürtel dunkelbraun",
+    "farbe": "dunkelbraun"
+   },
+   "unsicher": []
+  },
+  "IMG_4728_09": {
+   "werte": {
+    "name": "Gürtel weiß",
+    "farbe": "weiß",
+    "farbe2": "",
+    "foermlichkeit": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4728_10": {
+   "werte": {
+    "foermlichkeit": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4729_03": {
+   "werte": {
+    "name": "Krawatte weiß gestreift",
+    "farbe": "weiß",
+    "farbe2": "dunkelblau"
+   },
+   "unsicher": []
+  },
+  "IMG_4729_06": {
+   "werte": {
+    "name": "Krawatte schwarz gestreift",
+    "farbe": "schwarz",
+    "farbe2": "weiß",
+    "muster": "gestreift"
+   },
+   "unsicher": []
+  },
+  "IMG_4729_07": {
+   "werte": {
+    "name": "Strickkrawatte dunkelgrau",
+    "farbe": "dunkelgrau",
+    "muster": "gemustert"
+   },
+   "unsicher": []
+  },
+  "IMG_4733": {
+   "werte": {
+    "name": "Jeans hellgrau",
+    "kategorie": "jeans",
+    "farbe": "hellgrau",
+    "muster": "uni",
+    "foermlichkeit": 2,
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4737": {
+   "werte": {
+    "name": "Jeans blau",
+    "kategorie": "jeans",
+    "farbe": "blau",
+    "foermlichkeit": 2,
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4738": {
+   "werte": {
+    "name": "Chino braun",
+    "kategorie": "chino",
+    "farbe": "braun",
+    "farbe2": ""
+   },
+   "unsicher": []
+  },
+  "IMG_4740": {
+   "werte": {
+    "name": "Chino grau",
+    "kategorie": "chino"
+   },
+   "unsicher": []
+  },
+  "IMG_4741": {
+   "werte": {
+    "ansicht_von": "IMG_4740"
+   },
+   "unsicher": []
+  },
+  "IMG_4742": {
+   "werte": {
+    "name": "Chino schwarz",
+    "kategorie": "chino"
+   },
+   "unsicher": []
+  },
+  "IMG_4744": {
+   "werte": {
+    "name": "Hose hellgrau Leinenoptik",
+    "kategorie": "hose",
+    "foermlichkeit": 2,
+    "waerme": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4745": {
+   "werte": {
+    "name": "Hose dunkelgrau meliert",
+    "farbe": "dunkelgrau",
+    "farbe2": ""
+   },
+   "unsicher": []
+  },
+  "IMG_4746": {
+   "werte": {
+    "name": "Fünf-Taschen-Hose cognac",
+    "kategorie": "hose",
+    "foermlichkeit": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4747": {
+   "werte": {
+    "name": "Chino hellblau",
+    "kategorie": "chino",
+    "farbe": "hellblau",
+    "foermlichkeit": 2,
+    "waerme": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4748": {
+   "werte": {
+    "name": "Fünf-Taschen-Hose weiß",
+    "kategorie": "jeans",
+    "farbe": "weiß",
+    "foermlichkeit": 2,
+    "waerme": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4752": {
+   "werte": {
+    "name": "Strickpullover mit Kapuze grau",
+    "kategorie": "pullover",
+    "farbe2": "weiß",
+    "muster": "gemustert",
+    "foermlichkeit": 1,
+    "waerme": 4
+   },
+   "unsicher": []
+  },
+  "IMG_4753": {
+   "werte": {
+    "name": "Kapuzenjacke orange",
+    "kategorie": "hoodie",
+    "farbe2": "weiß",
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4754": {
+   "werte": {
+    "name": "Troyer oliv Woolrich",
+    "farbe": "oliv",
+    "farbe2": "weiß",
+    "muster": "bedruckt"
+   },
+   "unsicher": []
+  },
+  "IMG_4755": {
+   "werte": {
+    "name": "Norwegerpullover dunkelblau",
+    "farbe": "dunkelblau",
+    "farbe2": "weiß"
+   },
+   "unsicher": []
+  },
+  "IMG_4756": {
+   "werte": {
+    "ansicht_von": "IMG_4753"
+   },
+   "unsicher": []
+  },
+  "IMG_4758": {
+   "werte": {
+    "name": "Hoodie rot Basketball",
+    "kategorie": "hoodie",
+    "farbe2": "weiß",
+    "muster": "bedruckt"
+   },
+   "unsicher": []
+  },
+  "IMG_4759": {
+   "werte": {
+    "name": "Hoodie rot Basketball",
+    "kategorie": "hoodie",
+    "farbe2": "weiß",
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4760": {
+   "werte": {
+    "name": "Hoodie rot Basketball",
+    "kategorie": "hoodie",
+    "farbe2": "weiß"
+   },
+   "unsicher": []
+  },
+  "IMG_4761": {
+   "werte": {
+    "name": "Hoodie hellgrau New Work",
+    "farbe": "hellgrau",
+    "muster": "bedruckt"
+   },
+   "unsicher": []
+  },
+  "IMG_4762": {
+   "werte": {
+    "ansicht_von": "IMG_4761"
+   },
+   "unsicher": []
+  },
+  "IMG_4764": {
+   "werte": {
+    "name": "Kapuzenjacke blau",
+    "kategorie": "hoodie",
+    "farbe2": "weiß",
+    "muster": "bedruckt",
+    "foermlichkeit": 1,
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4765": {
+   "werte": {
+    "ansicht_von": "IMG_4764"
+   },
+   "unsicher": []
+  },
+  "IMG_4771": {
+   "werte": {
+    "name": "Hoodie dunkelgrau Rip Curl",
+    "kategorie": "hoodie",
+    "farbe": "dunkelgrau",
+    "farbe2": "blau",
+    "muster": "bedruckt"
+   },
+   "unsicher": []
+  },
+  "IMG_4772": {
+   "werte": {
+    "name": "Basketballshorts hellgrau-orange",
+    "farbe": "hellgrau",
+    "farbe2": "orange",
+    "muster": "bedruckt"
+   },
+   "unsicher": []
+  },
+  "IMG_4775": {
+   "werte": {
+    "name": "Trachtenlederhose braun",
+    "muster": "gemustert"
+   },
+   "unsicher": []
+  },
+  "IMG_4776": {
+   "werte": {
+    "name": "Trachtenhut grau",
+    "kategorie": "muetze",
+    "farbe": "grau",
+    "farbe2": "blau",
+    "foermlichkeit": 1,
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4777": {
+   "werte": {
+    "name": "Lederhose hell mit Trägern",
+    "kategorie": "lederhose",
+    "farbe": "beige",
+    "farbe2": "grün",
+    "muster": "gemustert",
+    "foermlichkeit": 1,
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4779": {
+   "werte": {
+    "name": "Trachtensocken grau",
+    "kategorie": "socken",
+    "farbe": "grau",
+    "muster": "gemustert",
+    "waerme": 3
+   },
+   "unsicher": []
+  },
+  "IMG_4780": {
+   "werte": {
+    "name": "Sweatjacke dunkelblau",
+    "kategorie": "sweatshirt",
+    "foermlichkeit": 1,
+    "waerme": 3,
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4781": {
+   "werte": {
+    "name": "Jogginghose dunkelblau",
+    "kategorie": "jogginghose",
+    "foermlichkeit": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4783": {
+   "werte": {
+    "name": "Schlafanzug dunkelblau-rot kariert",
+    "kategorie": "schlafanzug",
+    "farbe": "dunkelblau",
+    "farbe2": "rot",
+    "foermlichkeit": 1
+   },
+   "unsicher": []
+  },
+  "IMG_4784": {
+   "werte": {
+    "name": "Schlafanzug dunkelblau-grau",
+    "kategorie": "schlafanzug",
+    "regenfest": false
+   },
+   "unsicher": []
+  },
+  "IMG_4785": {
+   "werte": {
+    "name": "T-Shirt schwarz",
+    "farbe": "schwarz"
+   },
+   "unsicher": []
+  }
+ },
+ "bilder": {
+  "IMG_4580_01": "bilder-neu/IMG_4580_01.webp",
+  "IMG_4580_02": "bilder-neu/IMG_4580_02.webp",
+  "IMG_4580_03": "bilder-neu/IMG_4580_03.webp",
+  "IMG_4580_04": "bilder-neu/IMG_4580_04.webp",
+  "IMG_4580_05": "bilder-neu/IMG_4580_05.webp",
+  "IMG_4580_06": "bilder-neu/IMG_4580_06.webp",
+  "IMG_4582_01": "bilder-neu/IMG_4582_01.webp",
+  "IMG_4582_02": "bilder-neu/IMG_4582_02.webp",
+  "IMG_4582_03": "bilder-neu/IMG_4582_03.webp",
+  "IMG_4582_04": "bilder-neu/IMG_4582_04.webp",
+  "IMG_4582_05": "bilder-neu/IMG_4582_05.webp",
+  "IMG_4582_06": "bilder-neu/IMG_4582_06.webp",
+  "IMG_4582_07": "bilder-neu/IMG_4582_07.webp",
+  "IMG_4582_08": "bilder-neu/IMG_4582_08.webp",
+  "IMG_4582_09": "bilder-neu/IMG_4582_09.webp",
+  "IMG_4584_01": "bilder-neu/IMG_4584_01.webp",
+  "IMG_4584_02": "bilder-neu/IMG_4584_02.webp",
+  "IMG_4584_03": "bilder-neu/IMG_4584_03.webp",
+  "IMG_4586_01": "bilder-neu/IMG_4586_01.webp",
+  "IMG_4586_02": "bilder-neu/IMG_4586_02.webp",
+  "IMG_4586_03": "bilder-neu/IMG_4586_03.webp",
+  "IMG_4586_04": "bilder-neu/IMG_4586_04.webp",
+  "IMG_4586_05": "bilder-neu/IMG_4586_05.webp",
+  "IMG_4586_06": "bilder-neu/IMG_4586_06.webp",
+  "IMG_4586_07": "bilder-neu/IMG_4586_07.webp",
+  "IMG_4586_08": "bilder-neu/IMG_4586_08.webp",
+  "IMG_4587": "bilder-neu/IMG_4587.webp",
+  "IMG_4588": "bilder-neu/IMG_4588.webp",
+  "IMG_4589": "bilder-neu/IMG_4589.webp",
+  "IMG_4590": "bilder-neu/IMG_4590.webp",
+  "IMG_4591": "bilder-neu/IMG_4591.webp",
+  "IMG_4592": "bilder-neu/IMG_4592.webp",
+  "IMG_4593": "bilder-neu/IMG_4593.webp",
+  "IMG_4594": "bilder-neu/IMG_4594.webp",
+  "IMG_4595": "bilder-neu/IMG_4595.webp",
+  "IMG_4596": "bilder-neu/IMG_4596.webp",
+  "IMG_4597": "bilder-neu/IMG_4597.webp",
+  "IMG_4598": "bilder-neu/IMG_4598.webp",
+  "IMG_4599": "bilder-neu/IMG_4599.webp",
+  "IMG_4600": "bilder-neu/IMG_4600.webp",
+  "IMG_4601": "bilder-neu/IMG_4601.webp",
+  "IMG_4602": "bilder-neu/IMG_4602.webp",
+  "IMG_4603": "bilder-neu/IMG_4603.webp",
+  "IMG_4604": "bilder-neu/IMG_4604.webp",
+  "IMG_4605": "bilder-neu/IMG_4605.webp",
+  "IMG_4606": "bilder-neu/IMG_4606.webp",
+  "IMG_4607": "bilder-neu/IMG_4607.webp",
+  "IMG_4608": "bilder-neu/IMG_4608.webp",
+  "IMG_4609": "bilder-neu/IMG_4609.webp",
+  "IMG_4610": "bilder-neu/IMG_4610.webp",
+  "IMG_4611": "bilder-neu/IMG_4611.webp",
+  "IMG_4613": "bilder-neu/IMG_4613.webp",
+  "IMG_4614": "bilder-neu/IMG_4614.webp",
+  "IMG_4615": "bilder-neu/IMG_4615.webp",
+  "IMG_4616": "bilder-neu/IMG_4616.webp",
+  "IMG_4617": "bilder-neu/IMG_4617.webp",
+  "IMG_4618": "bilder-neu/IMG_4618.webp",
+  "IMG_4619": "bilder-neu/IMG_4619.webp",
+  "IMG_4620": "bilder-neu/IMG_4620.webp",
+  "IMG_4621": "bilder-neu/IMG_4621.webp",
+  "IMG_4622": "bilder-neu/IMG_4622.webp",
+  "IMG_4623": "bilder-neu/IMG_4623.webp",
+  "IMG_4624": "bilder-neu/IMG_4624.webp",
+  "IMG_4625": "bilder-neu/IMG_4625.webp",
+  "IMG_4626": "bilder-neu/IMG_4626.webp",
+  "IMG_4627": "bilder-neu/IMG_4627.webp",
+  "IMG_4628": "bilder-neu/IMG_4628.webp",
+  "IMG_4629": "bilder-neu/IMG_4629.webp",
+  "IMG_4630": "bilder-neu/IMG_4630.webp",
+  "IMG_4631": "bilder-neu/IMG_4631.webp",
+  "IMG_4632": "bilder-neu/IMG_4632.webp",
+  "IMG_4633": "bilder-neu/IMG_4633.webp",
+  "IMG_4634": "bilder-neu/IMG_4634.webp",
+  "IMG_4635": "bilder-neu/IMG_4635.webp",
+  "IMG_4636": "bilder-neu/IMG_4636.webp",
+  "IMG_4637": "bilder-neu/IMG_4637.webp",
+  "IMG_4638": "bilder-neu/IMG_4638.webp",
+  "IMG_4639": "bilder-neu/IMG_4639.webp",
+  "IMG_4640": "bilder-neu/IMG_4640.webp",
+  "IMG_4641": "bilder-neu/IMG_4641.webp",
+  "IMG_4642": "bilder-neu/IMG_4642.webp",
+  "IMG_4643": "bilder-neu/IMG_4643.webp",
+  "IMG_4644": "bilder-neu/IMG_4644.webp",
+  "IMG_4645": "bilder-neu/IMG_4645.webp",
+  "IMG_4646": "bilder-neu/IMG_4646.webp",
+  "IMG_4647": "bilder-neu/IMG_4647.webp",
+  "IMG_4648": "bilder-neu/IMG_4648.webp",
+  "IMG_4649": "bilder-neu/IMG_4649.webp",
+  "IMG_4650": "bilder-neu/IMG_4650.webp",
+  "IMG_4651": "bilder-neu/IMG_4651.webp",
+  "IMG_4652": "bilder-neu/IMG_4652.webp",
+  "IMG_4653": "bilder-neu/IMG_4653.webp",
+  "IMG_4654": "bilder-neu/IMG_4654.webp",
+  "IMG_4655": "bilder-neu/IMG_4655.webp",
+  "IMG_4656": "bilder-neu/IMG_4656.webp",
+  "IMG_4657": "bilder-neu/IMG_4657.webp",
+  "IMG_4658": "bilder-neu/IMG_4658.webp",
+  "IMG_4659": "bilder-neu/IMG_4659.webp",
+  "IMG_4660": "bilder-neu/IMG_4660.webp",
+  "IMG_4661": "bilder-neu/IMG_4661.webp",
+  "IMG_4662": "bilder-neu/IMG_4662.webp",
+  "IMG_4663": "bilder-neu/IMG_4663.webp",
+  "IMG_4664": "bilder-neu/IMG_4664.webp",
+  "IMG_4665": "bilder-neu/IMG_4665.webp",
+  "IMG_4666": "bilder-neu/IMG_4666.webp",
+  "IMG_4667": "bilder-neu/IMG_4667.webp",
+  "IMG_4668": "bilder-neu/IMG_4668.webp",
+  "IMG_4669": "bilder-neu/IMG_4669.webp",
+  "IMG_4670": "bilder-neu/IMG_4670.webp",
+  "IMG_4671": "bilder-neu/IMG_4671.webp",
+  "IMG_4672": "bilder-neu/IMG_4672.webp",
+  "IMG_4673": "bilder-neu/IMG_4673.webp",
+  "IMG_4674": "bilder-neu/IMG_4674.webp",
+  "IMG_4675": "bilder-neu/IMG_4675.webp",
+  "IMG_4676": "bilder-neu/IMG_4676.webp",
+  "IMG_4677": "bilder-neu/IMG_4677.webp",
+  "IMG_4678": "bilder-neu/IMG_4678.webp",
+  "IMG_4679": "bilder-neu/IMG_4679.webp",
+  "IMG_4680": "bilder-neu/IMG_4680.webp",
+  "IMG_4681": "bilder-neu/IMG_4681.webp",
+  "IMG_4682": "bilder-neu/IMG_4682.webp",
+  "IMG_4683": "bilder-neu/IMG_4683.webp",
+  "IMG_4684": "bilder-neu/IMG_4684.webp",
+  "IMG_4685": "bilder-neu/IMG_4685.webp",
+  "IMG_4686": "bilder-neu/IMG_4686.webp",
+  "IMG_4687": "bilder-neu/IMG_4687.webp",
+  "IMG_4688": "bilder-neu/IMG_4688.webp",
+  "IMG_4689": "bilder-neu/IMG_4689.webp",
+  "IMG_4690": "bilder-neu/IMG_4690.webp",
+  "IMG_4691": "bilder-neu/IMG_4691.webp",
+  "IMG_4692": "bilder-neu/IMG_4692.webp",
+  "IMG_4693": "bilder-neu/IMG_4693.webp",
+  "IMG_4694": "bilder-neu/IMG_4694.webp",
+  "IMG_4695": "bilder-neu/IMG_4695.webp",
+  "IMG_4696": "bilder-neu/IMG_4696.webp",
+  "IMG_4697": "bilder-neu/IMG_4697.webp",
+  "IMG_4698": "bilder-neu/IMG_4698.webp",
+  "IMG_4699": "bilder-neu/IMG_4699.webp",
+  "IMG_4700": "bilder-neu/IMG_4700.webp",
+  "IMG_4701": "bilder-neu/IMG_4701.webp",
+  "IMG_4702": "bilder-neu/IMG_4702.webp",
+  "IMG_4703": "bilder-neu/IMG_4703.webp",
+  "IMG_4704": "bilder-neu/IMG_4704.webp",
+  "IMG_4705": "bilder-neu/IMG_4705.webp",
+  "IMG_4706": "bilder-neu/IMG_4706.webp",
+  "IMG_4707": "bilder-neu/IMG_4707.webp",
+  "IMG_4708": "bilder-neu/IMG_4708.webp",
+  "IMG_4709": "bilder-neu/IMG_4709.webp",
+  "IMG_4710": "bilder-neu/IMG_4710.webp",
+  "IMG_4711": "bilder-neu/IMG_4711.webp",
+  "IMG_4712": "bilder-neu/IMG_4712.webp",
+  "IMG_4713": "bilder-neu/IMG_4713.webp",
+  "IMG_4714": "bilder-neu/IMG_4714.webp",
+  "IMG_4715": "bilder-neu/IMG_4715.webp",
+  "IMG_4716": "bilder-neu/IMG_4716.webp",
+  "IMG_4717": "bilder-neu/IMG_4717.webp",
+  "IMG_4718": "bilder-neu/IMG_4718.webp",
+  "IMG_4719": "bilder-neu/IMG_4719.webp",
+  "IMG_4720": "bilder-neu/IMG_4720.webp",
+  "IMG_4721": "bilder-neu/IMG_4721.webp",
+  "IMG_4722": "bilder-neu/IMG_4722.webp",
+  "IMG_4723": "bilder-neu/IMG_4723.webp",
+  "IMG_4724": "bilder-neu/IMG_4724.webp",
+  "IMG_4725": "bilder-neu/IMG_4725.webp",
+  "IMG_4726": "bilder-neu/IMG_4726.webp",
+  "IMG_4727": "bilder-neu/IMG_4727.webp",
+  "IMG_4728_01": "bilder-neu/IMG_4728_01.webp",
+  "IMG_4728_02": "bilder-neu/IMG_4728_02.webp",
+  "IMG_4728_03": "bilder-neu/IMG_4728_03.webp",
+  "IMG_4728_04": "bilder-neu/IMG_4728_04.webp",
+  "IMG_4728_05": "bilder-neu/IMG_4728_05.webp",
+  "IMG_4728_06": "bilder-neu/IMG_4728_06.webp",
+  "IMG_4728_07": "bilder-neu/IMG_4728_07.webp",
+  "IMG_4728_08": "bilder-neu/IMG_4728_08.webp",
+  "IMG_4728_09": "bilder-neu/IMG_4728_09.webp",
+  "IMG_4728_10": "bilder-neu/IMG_4728_10.webp",
+  "IMG_4729_01": "bilder-neu/IMG_4729_01.webp",
+  "IMG_4729_02": "bilder-neu/IMG_4729_02.webp",
+  "IMG_4729_03": "bilder-neu/IMG_4729_03.webp",
+  "IMG_4729_04": "bilder-neu/IMG_4729_04.webp",
+  "IMG_4729_05": "bilder-neu/IMG_4729_05.webp",
+  "IMG_4729_06": "bilder-neu/IMG_4729_06.webp",
+  "IMG_4729_07": "bilder-neu/IMG_4729_07.webp",
+  "IMG_4729_08": "bilder-neu/IMG_4729_08.webp",
+  "IMG_4729_09": "bilder-neu/IMG_4729_09.webp",
+  "IMG_4729_10": "bilder-neu/IMG_4729_10.webp",
+  "IMG_4729_11": "bilder-neu/IMG_4729_11.webp",
+  "IMG_4729_12": "bilder-neu/IMG_4729_12.webp",
+  "IMG_4730": "bilder-neu/IMG_4730.webp",
+  "IMG_4731": "bilder-neu/IMG_4731.webp",
+  "IMG_4732": "bilder-neu/IMG_4732.webp",
+  "IMG_4733": "bilder-neu/IMG_4733.webp",
+  "IMG_4734": "bilder-neu/IMG_4734.webp",
+  "IMG_4735": "bilder-neu/IMG_4735.webp",
+  "IMG_4736": "bilder-neu/IMG_4736.webp",
+  "IMG_4737": "bilder-neu/IMG_4737.webp",
+  "IMG_4738": "bilder-neu/IMG_4738.webp",
+  "IMG_4739": "bilder-neu/IMG_4739.webp",
+  "IMG_4740": "bilder-neu/IMG_4740.webp",
+  "IMG_4741": "bilder-neu/IMG_4741.webp",
+  "IMG_4742": "bilder-neu/IMG_4742.webp",
+  "IMG_4743": "bilder-neu/IMG_4743.webp",
+  "IMG_4744": "bilder-neu/IMG_4744.webp",
+  "IMG_4745": "bilder-neu/IMG_4745.webp",
+  "IMG_4746": "bilder-neu/IMG_4746.webp",
+  "IMG_4747": "bilder-neu/IMG_4747.webp",
+  "IMG_4748": "bilder-neu/IMG_4748.webp",
+  "IMG_4749": "bilder-neu/IMG_4749.webp",
+  "IMG_4750": "bilder-neu/IMG_4750.webp",
+  "IMG_4752": "bilder-neu/IMG_4752.webp",
+  "IMG_4753": "bilder-neu/IMG_4753.webp",
+  "IMG_4754": "bilder-neu/IMG_4754.webp",
+  "IMG_4755": "bilder-neu/IMG_4755.webp",
+  "IMG_4756": "bilder-neu/IMG_4756.webp",
+  "IMG_4757": "bilder-neu/IMG_4757.webp",
+  "IMG_4758": "bilder-neu/IMG_4758.webp",
+  "IMG_4759": "bilder-neu/IMG_4759.webp",
+  "IMG_4760": "bilder-neu/IMG_4760.webp",
+  "IMG_4761": "bilder-neu/IMG_4761.webp",
+  "IMG_4762": "bilder-neu/IMG_4762.webp",
+  "IMG_4763": "bilder-neu/IMG_4763.webp",
+  "IMG_4764": "bilder-neu/IMG_4764.webp",
+  "IMG_4765": "bilder-neu/IMG_4765.webp",
+  "IMG_4766": "bilder-neu/IMG_4766.webp",
+  "IMG_4767": "bilder-neu/IMG_4767.webp",
+  "IMG_4768": "bilder-neu/IMG_4768.webp",
+  "IMG_4769": "bilder-neu/IMG_4769.webp",
+  "IMG_4770": "bilder-neu/IMG_4770.webp",
+  "IMG_4771": "bilder-neu/IMG_4771.webp",
+  "IMG_4772": "bilder-neu/IMG_4772.webp",
+  "IMG_4773": "bilder-neu/IMG_4773.webp",
+  "IMG_4774": "bilder-neu/IMG_4774.webp",
+  "IMG_4775": "bilder-neu/IMG_4775.webp",
+  "IMG_4776": "bilder-neu/IMG_4776.webp",
+  "IMG_4777": "bilder-neu/IMG_4777.webp",
+  "IMG_4778": "bilder-neu/IMG_4778.webp",
+  "IMG_4779": "bilder-neu/IMG_4779.webp",
+  "IMG_4780": "bilder-neu/IMG_4780.webp",
+  "IMG_4781": "bilder-neu/IMG_4781.webp",
+  "IMG_4783": "bilder-neu/IMG_4783.webp",
+  "IMG_4784": "bilder-neu/IMG_4784.webp",
+  "IMG_4785": "bilder-neu/IMG_4785.webp"
+ }
 }
