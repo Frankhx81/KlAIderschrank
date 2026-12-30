@@ -117,3 +117,8 @@
 - `app/bilder-neu` war gelöscht, `app/vorschlaege.json` verwies aber weiter darauf. Dadurch fehlten in 1.7.0 alle Fotos. Der Ordner ist auf Franks Entscheidung wieder da.
 - Gemessen: In `app/bilder` liegen 68 Teile quer und 95 berühren den Bildrand, in `app/bilder-neu` sind es 25 (meist Gürtel und Schuhe) und 0.
 - 91 Tests bestanden, Klickdurchlauf ohne Meldungen.
+
+## App – Version 1.8.13 (30.12.2026, Pull Request #22, noch nicht zusammengeführt oder veröffentlicht)
+- Neu: Zoom im Detail, Rückfall auf das Katalogfoto, Sortierung, Verkaufsstatus mit Gesamtwert, „Passt gut zu“, größere Kästchen, iPhone-Hinweis, sanfte Übergänge, dunkle Ansicht, eigener Fotospeicher für offline.
+- Bei der Abnahme behoben: fehlender heller Bildgrund im dunklen Schrank, leere Empfehlungen, falscher Status „Markiert“, Fotoübernahme von älteren Versionen als 1.7, abgeschnittene Namen.
+- 107 Tests und die Breitenprüfung bei 320, 375, 768 und 1280 Pixeln in Chrome bestanden. Echtes iPhone nicht geprüft.

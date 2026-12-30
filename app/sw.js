@@ -8,7 +8,7 @@
  * - nur Bilder geändert: BILDER_STAND um 1 erhöhen
  */
 
-const APP_VERSION = '1.8.12';
+const APP_VERSION = '1.8.13';
 const BILDER_STAND = 1;
 const CACHE = `klaiderschrank-${APP_VERSION}-${BILDER_STAND}`;
 
@@ -71,7 +71,7 @@ self.addEventListener('activate', event => {
     const names = await caches.keys();
     const photos = await caches.open(PHOTO_CACHE);
     // Einmalige Übernahme aus der bisherigen gemeinsamen Ablage.
-    for (const name of names.filter(n => /^klaiderschrank-1\.7\.\d+-\d+$/.test(n))) {
+    for (const name of names.filter(n => n !== CACHE && /^klaiderschrank-\d+(\.\d+)+-\d+$/.test(n))) {
       const previous = await caches.open(name);
       for (const key of await previous.keys()) {
         if (!key.url.startsWith(ROOT) || !PHOTO_PATH.test(key.url.slice(ROOT.length))) continue;

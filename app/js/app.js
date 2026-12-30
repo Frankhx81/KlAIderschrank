@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.12';
+  const VERSION = 'App-Version 1.8.13';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -1548,6 +1548,12 @@ const KAApp = (() => {
       + (missing ? ` (${missing} ohne auswertbaren Preis)` : '');
   }
 
+  /** Noch nicht markierte Teile zeigen zuerst ihren wirklichen Status. */
+  function saleStages(item) {
+    const stages = ['verkaufen', 'inseriert', 'verkauft'];
+    return stages.includes(item.status) ? stages : [item.status, ...stages];
+  }
+
   function setupVerkaufen() {
     const list = byId('sell-list');
     list.addEventListener('click', e => {
@@ -1586,7 +1592,7 @@ const KAApp = (() => {
             <div class="sell-item-hint">${item.marke ? escapeHtml(item.marke) + ' · ' : ''}${worn}</div>
             <label>Status
               <select class="sale-stage" data-id="${id}">
-                ${['verkaufen', 'inseriert', 'verkauft'].map(stage =>
+                ${saleStages(item).map(stage =>
                   `<option value="${stage}" ${item.status === stage ? 'selected' : ''}>${statusLabel(stage)}</option>`).join('')}
               </select>
             </label>
@@ -1812,7 +1818,7 @@ const KAApp = (() => {
   }
 
   function statusLabel(status) {
-    return { waesche: 'Wäsche', weg: 'Aussortiert', verkaufen: 'Markiert', inseriert: 'Inseriert', verkauft: 'Verkauft' }[status] || status;
+    return { verfuegbar: 'Im Schrank', waesche: 'Wäsche', weg: 'Aussortiert', verkaufen: 'Markiert', inseriert: 'Inseriert', verkauft: 'Verkauft' }[status] || status;
   }
 
   function statusCssClass(status) {
@@ -1845,5 +1851,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { saleStages, imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();

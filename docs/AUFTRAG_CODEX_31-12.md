@@ -178,7 +178,7 @@ Technik: kein Framework, kein Build, Farben nur über CSS-Variablen. Nutzerdaten
 - [x] **B9 Dunkler Modus** über die vorhandenen Variablen. Dunkle Kleidung muss darauf erkennbar bleiben, notfalls heller Bildgrund.
 - [x] **B10 Bilder offline:** nach und nach speichern, Obergrenze festlegen, bei neuer Version nur geänderte Bilder neu laden.
 - [x] **B11 Navigation mit vier Seiten nachprüfen** (seit 1.7.0): alle Inhalte von „Profil“ und „Entdecken“ erreichbar, Texte in der App nennen keine alten Seiten mehr.
-- [ ] **B12 Breiten 320, 375, 768 und 1280 Pixel:** kein Überlauf, keine verdeckten Knöpfe, keine Konsolenfehler. Offen – Browser hier nicht verfügbar. Stichprobe in app/tests/breiten.html vorbereitet.
+- [x] **B12 Breiten 320, 375, 768 und 1280 Pixel:** kein Überlauf, keine verdeckten Knöpfe, keine Konsolenfehler. Am 30.12. von Claude in Chrome geprüft. Echtes iPhone offen.
 
 Zurückgestellt: Wetter am Reiseziel. Der Ortsname ginge an einen fremden Dienst, das braucht erst Franks Ja.
 `app/preview-modern-atelier` nicht weiterbauen und vor einer Veröffentlichung klären: Der Ordner liegt in `app` und ginge mit online.

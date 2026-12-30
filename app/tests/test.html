@@ -805,6 +805,36 @@
     check(matches.every(g => g.status === 'verfuegbar' && g.kategorie !== 'tshirt'), 'Partner');
   });
 
+  test('App', 'Passende Teile gibt es auch, wenn der Anlass nicht zum Teil passt', async () => {
+    const items = wardrobe();
+    await load(items);
+    const slots = g => ['hose', 'jeans', 'chino', 'shorts', 'jogginghose'].includes(g.kategorie) ? 'hose' : g.kategorie;
+    const shirt = items.find(g => g.kategorie === 'tshirt');
+    const matches = KAOutfits.matchesFor(shirt, 'festlich', WEATHER.sommer);
+    check(matches.length > 0, 'keine Partner');
+    equal(matches.filter(g => slots(g) === 'hose').length <= 1, true);
+  });
+
+  test('App', 'Verkaufsstatus nennt noch nicht markierte Teile nicht markiert', async () => {
+    const stages = ['verkaufen', 'inseriert', 'verkauft'];
+    equal(KAApp.saleStages({ status: 'weg' }), ['weg', ...stages]);
+    equal(KAApp.saleStages({ status: 'verfuegbar' }), ['verfuegbar', ...stages]);
+    equal(KAApp.saleStages({ status: 'inseriert' }), stages);
+  });
+
+  test('App', 'Fotos aus jeder älteren App-Version werden übernommen', async () => {
+    const sw = await (await realFetch('../sw.js')).text();
+    const pattern = new RegExp(sw.match(/n !== CACHE && \/(.+?)\/\.test\(n\)/)[1]);
+    equal(['klaiderschrank-1.6.1-1', 'klaiderschrank-1.7.1-1', 'klaiderschrank-photos'].map(n => pattern.test(n)), [true, true, false]);
+  });
+
+  test('App', 'Heller Bildgrund auch im Schrank, bei Alternativen und beim Verkaufen', async () => {
+    const css = await (await realFetch('../css/components.css')).text();
+    for (const name of ['.garment-tile img', '.alt-card img', '.sell-item-img']) {
+      check(css.split('\n' + name + ' {')[1].split('}')[0].includes('var(--photo-bg)'), name);
+    }
+  });
+
   test('App', 'Packliste bietet 44 Pixel breite und hohe Kästchen', async () => {
     const css = await (await realFetch('../css/components.css')).text();
     check(/\.pack-list \.check input\s*\{[^}]*width: 44px;[^}]*height: 44px/.test(css), 'Tippfläche');

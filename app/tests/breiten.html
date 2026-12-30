@@ -24,9 +24,12 @@
   }
 
   async function run() {
+    // Volle Adressen, sonst sucht der Browser die Dateien vorab unter /tests/
+    const root = new URL('../', location.href).href;
     const source = (await (await fetch('../index.html')).text())
       .replace(/<link [^>]*https:\/\/fonts[^>]*>/g, '')
-      .replace('<head>', `<head><base href="../"><script>(${isolate.toString()})();<\/script>`);
+      .replace(/(href|src)="(?!\w+:|#)/g, `$1="${root}`)
+      .replace('<head>', `<head><base href="${root}"><script>(${isolate.toString()})();<\/script>`);
     for (const width of [320, 375, 768, 1280]) {
       const row = document.querySelector('#results').appendChild(document.createElement('li'));
       row.textContent = width + ' px – läuft';

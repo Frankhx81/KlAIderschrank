@@ -1,10 +1,11 @@
-/* App-Version 1.8.12 */
+/* App-Version 1.8.13 */
 /* KlAIderschrank – Basis-Styles */
 
 :root {
   --color-dark: #1A2342;
   --color-accent: #B98A35;
   --color-bg: #F7F5F1;
+  --photo-bg: var(--color-bg);
   --color-muted: #545963;
   --color-card: #EEECE7;
   --color-border: #D8D4CC;

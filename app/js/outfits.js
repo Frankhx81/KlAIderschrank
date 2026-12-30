@@ -1,4 +1,4 @@
-/* App-Version 1.8.12 */
+/* App-Version 1.8.13 */
 /**
  * KlAIderschrank – Outfit-Vorschläge (regelbasiert)
  *
@@ -388,19 +388,35 @@ const KAOutfits = (() => {
     });
   }
 
-  /** Bis zu drei passende Teile aus anderen Bereichen. */
+  /**
+   * Bis zu drei passende Teile aus verschiedenen Bereichen. Taugt das Teil nicht
+   * für den gewählten Anlass oder das Wetter, zählt der nächste passende Anlass.
+   */
   function matchesFor(item, occasion, weather) {
     const own = slotOf(item);
-    const condition = forOccasion(weather, occasion);
-    const pool = candidates(occasion, condition);
-    if (!own || !pool[own].some(g => g.id === item.id)) return [];
+    if (!own) return [];
+    const order = [occasion, ...MATCH_OCCASIONS.filter(o => o !== occasion)];
+    for (const base of [weather, ANY_WEATHER]) {
+      for (const name of order) {
+        const condition = forOccasion(base, name);
+        const pool = candidates(name, condition);
+        if (!pool[own].some(g => g.id === item.id)) continue;
+        const partners = partnersIn(pool, own, item, name, condition);
+        if (partners.length) return partners;
+      }
+    }
+    return [];
+  }
+
+  /** Aus jedem Bereich das beste Teil, davon die drei besten. */
+  function partnersIn(pool, own, item, occasion, condition) {
     return Object.entries(pool).flatMap(([slot, items]) => {
       if (slot === own) return [];
       const partners = items.filter(g => g.id !== item.id && inSeason(g, condition)
         && Math.abs(g.foermlichkeit - item.foermlichkeit) < 3
         && !(isSuit(item) && slot === 'jacke' && !OVER_SUIT.includes(g.kategorie))
         && !(isSuit(g) && own === 'jacke' && !OVER_SUIT.includes(item.kategorie)));
-      return rank(slot, partners, { [own]: item }, occasion, condition);
+      return rank(slot, partners, { [own]: item }, occasion, condition).slice(0, 1);
     }).sort((a, b) => b.score - a.score).slice(0, 3).map(entry => entry.item);
   }
 
@@ -412,6 +428,9 @@ const KAOutfits = (() => {
     if (!slot || REQUIRED_SLOTS.some(name => name !== slot && !bySlot[name].length)) return null;
     return buildOutfit(bySlot, occasion, slot === 'jacke' ? { ...condition, kalt: true } : condition, { [slot]: item });
   }
+
+  const MATCH_OCCASIONS = ['homeoffice', 'freizeit', 'ausgehen', 'buero', 'schick', 'sport'];
+  const ANY_WEATHER = { temp: null, kalt: false, warm: false, regen: false };
 
   function slotOf(item) {
     return Object.keys(OUTFIT_SLOTS).find(slot => fitsSlot(item, slot));
