@@ -28,7 +28,12 @@
   - outfits.js: OUTFIT_SLOTS um erweiterte Kategorien ergänzt
   - app.js: categoryEmoji für alle Kategorien, async load()
   - .gitignore: Schützt Fotos und kleidung.json vor Git-Upload
-  - setup_bilder.py: Verlinkt Inventar-Bilder per Hardlink in app/bilder/
+  - setup_bilder.py & cleanup_styling_verkauf.py: Von Frank ausgeführt (30.12.2026)
+- **8 Anzeige-Bugs behoben (30.12.2026 ~13:00):**
+  - index.html: Google Font "Outfit" eingebunden, Search-ID korrigiert, Detail-Modal und Anamnese-Overlay ergänzt
+  - app.js: Occasion-Handler auf Select umgestellt, Element-IDs korrigiert, categoryEmoji exponiert, Anamnese-CSS-Klasse korrigiert
+  - data.js: XMLHttpRequest-Fallback für file://-Protokoll
+  - Branch auf GitHub gepusht (Commit 4970972)
 - index.html: PWA-Shell mit Heute/Schrank/Verkaufen, Anamnese-Overlay
 - CSS: Design-System (#1A2342/#F2B632/#E4EBF3, Outfit-Font), Komponenten, responsive
 - weather.js: Open-Meteo Lüneburg (kein API-Key, 30-Min-Cache)
@@ -36,10 +41,9 @@
 - manifest.json: PWA-Manifest für iPhone-Homescreen
 
 ## Offene Aufgaben
-- **Frank muss ausführen:** `python setup_bilder.py` (verlinkt Inventar-Bilder in app/bilder/)
-- App lokal testen (index.html im Browser öffnen)
-- Styling/ und Verkauf/ Ordner bereinigen (alte Gruppen-Duplikate wie bei Inventar/)
+- App lokal testen: index.html direkt im Browser öffnen (file://-Fallback eingebaut)
 - Jobrunner-Sicherheitsfreigabe (Issue #9)
+- ChatGPT-Review der App-Architektur
 
 ## Werkzeuge
 - process_all.py: Batch-Freistellung (lokal, Python + rembg)
