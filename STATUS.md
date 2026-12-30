@@ -1,5 +1,7 @@
 # Status 30.12.2026
 
+> **Nächster Auftrag für Codex: [docs/AUFTRAG_CODEX_31-12.md](docs/AUFTRAG_CODEX_31-12.md).** Erst sehr gute Fotos, dann App. Er geht den Issues #12, #14 und #15 bis #21 vor.
+
 ## Bildverarbeitung — abgeschlossen
 - 206 Originalfotos vorhanden
 - 11 Gruppenfotos identifiziert und übersprungen (IMG_4580–4586, 4728, 4729, 4751, 4782)
@@ -109,3 +111,9 @@
 - Ursache der meisten Fehler: Beurteilt wurde das freigestellte Bild auf dunklem Grund, nicht das Original. Kopfstehende Hosen wurden als Rückansicht gedeutet.
 - Für weitere Prüfungen: immer das Original ansehen, `verified` nicht aus dem Katalog füllen, `silhouette_complete` am Original messen, Fremdteile nie mit Rechtecken ausschneiden, Prüfsummen nach jeder Bildänderung erneuern.
 - Ein versionierter Inventarvorschlag mit Konsistenzprüfung, Sicherung und Rücknahme liegt lokal bereit. Frank hat ihn freigegeben, er gilt auf seinem PC. `app/kleidung.json` im Repository ist unverändert.
+
+## App – Version 1.7.1 (30.12.2026, noch nicht veröffentlicht)
+- Seit 1.7.0 vier Seiten statt fünf: Heute, Schrank, Verkaufen, Stylist. Neue Farbpalette.
+- `app/bilder-neu` war gelöscht, `app/vorschlaege.json` verwies aber weiter darauf. Dadurch fehlten in 1.7.0 alle Fotos. Der Ordner ist auf Franks Entscheidung wieder da.
+- Gemessen: In `app/bilder` liegen 68 Teile quer und 95 berühren den Bildrand, in `app/bilder-neu` sind es 25 (meist Gürtel und Schuhe) und 0.
+- 91 Tests bestanden, Klickdurchlauf ohne Meldungen.

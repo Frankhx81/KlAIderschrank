@@ -9,11 +9,11 @@ Der Bericht umfasst die Arbeit dieser Claude-Code-Sitzung. Die Commits bis `4ed4
 
 | Issue | Titel | Stand |
 |---|---|---|
-| #13 | QA: App testen und Bugs fixen für V1 | bearbeitet, Kriterien am Desktop-Chrome erfüllt, Issue noch offen |
+| #13 | QA: App testen und Bugs fixen für V1 | bearbeitet, Kriterien am Desktop-Chrome erfüllt, um 20:35 geschlossen |
 | #3 | P1 – Bildpipeline und Qualitätsprüfung abschließen | nur Prüfanteil: Inventarstichprobe (Branch `claude/inventar-stichprobe`, `bdc6ed7`) und Inventarabnahme, Issue offen |
 | #5 | P2 – Inventar, App und Kontrollzentrum | App-Teil ohne eigenen Issue-Kommentar weiterentwickelt, Issue offen |
 
-Nicht bearbeitet: #1, #2, #4, #12, #14. In den Issues wurde nichts kommentiert oder geschlossen.
+Nicht bearbeitet: #1, #2, #4, #12, #14. Kommentare wurden in den Issues nicht geschrieben.
 
 ## 2. Erledigt
 
@@ -100,7 +100,7 @@ Nicht geprüft: echtes iPhone und Safari.
 
 ## 6. Offene Fragen und Blocker
 
-1. Kann #13 geschlossen werden, obwohl der iPhone-Test fehlt?
+1. Erledigt: #13 ist auf Franks Entscheidung geschlossen, der iPhone-Test steht noch aus.
 2. Sollen v2-Vorschläge und die 18 Bilder auch online gehen? Bisher nicht freigegeben.
 3. `app/preview-modern-atelier/` (`ad0b52a`) liegt im Ordner `app` und ginge bei der nächsten Veröffentlichung mit online. Ist das gewollt?
 4. #12 und #14: Die 242 Bilder aus `output/step1_fixed` sollten nicht ungeprüft nach `app/bilder/`, siehe Drehfehler in Abschnitt 4.
