@@ -168,7 +168,7 @@ Vieles aus #15 bis #20 gibt es schon. **Nicht neu bauen:** Collage, Teiletausch,
 Technik: kein Framework, kein Build, Farben nur über CSS-Variablen. Nutzerdaten nur über `KAData` speichern. Die in #17 genannten eigenen Schlüssel `verkauf_status_{id}` nicht verwenden, sie fehlen sonst in Export und Sicherung. Nach jeder Änderung `python scripts/version_setzen.py X.Y.Z` und `app/tests/test.html`: alle Tests grün, neue Funktion mit neuem Test. Heute sind es 91.
 
 - [x] **B1 Große Bilder in der Detailansicht:** Fassung `gross` laden, Tippen vergrößert. In der Liste bleibt `app`. Fehlt die Datei, die kleine zeigen. Bis zur Freigabe mit Testbildern arbeiten.
-- [ ] **B2 Kaputte Bilder abfangen:** Fehlt ein Bild aus `vorschlaege.json`, auf `bild` aus dem Katalog zurückfallen. Am 30.12. waren sonst alle Fotos weg. Test dazu.
+- [x] **B2 Kaputte Bilder abfangen:** Fehlt ein Bild aus `vorschlaege.json`, auf `bild` aus dem Katalog zurückfallen. Am 30.12. waren sonst alle Fotos weg. Test dazu.
 - [ ] **B3 Sortierung im Schrank:** Name, Farbe, wie oft getragen, zuletzt getragen. Auswahl merken.
 - [ ] **B4 Verkaufen:** Status markiert, inseriert, verkauft. Anzahl und geschätzter Gesamtwert. In Export und Import aufnehmen.
 - [ ] **B5 „Passt gut zu“** in der Detailansicht: drei Teile nach den Regeln in `outfits.js`, Tippen öffnet das Teil.

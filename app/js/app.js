@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.1';
+  const VERSION = 'App-Version 1.8.2';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -1713,7 +1713,7 @@ const KAApp = (() => {
 
   function imageSources(item, detail) {
     const large = detail && item.bild?.match(/^bilder(?:-neu)?\/([\w-]+\.webp)$/);
-    return [large && 'gross/' + large[1], item.bild].filter(Boolean);
+    return [...new Set([large && 'gross/' + large[1], item.bild, item.katalogBild].filter(Boolean))];
   }
 
   function imageTag(item, detail = false) {
@@ -1784,5 +1784,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { imageSources, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { imageSources, retryImage, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();

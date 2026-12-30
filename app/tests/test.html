@@ -761,6 +761,19 @@
     equal(KAApp.imageSources(item), [item.bild]);
   });
 
+  test('App', 'Defekter Bildvorschlag nutzt den Katalog genau einmal', async () => {
+    const item = garment('hemd', 3, 2);
+    const bilder = { [item.id]: 'bilder-neu/test.webp' };
+    window.fetch = async path => new Response(JSON.stringify(path === 'vorschlaege.json'
+      ? { art: 'klaiderschrank-vorschlaege', stand: '1', bilder } : [item]));
+    try { await KAData.load(); } finally { window.fetch = realFetch; }
+    const [src, ...paths] = KAApp.imageSources(KAData.getById(item.id));
+    equal(src, bilder[item.id]);
+    const img = { dataset: { fallback: JSON.stringify(paths) } };
+    KAApp.retryImage(img);
+    equal([img.src, img.dataset.fallback], [item.bild, '[]']);
+  });
+
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
     const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
     const sw = await read('sw.js');

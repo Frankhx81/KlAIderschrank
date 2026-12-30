@@ -1,4 +1,4 @@
-/* App-Version 1.8.1 */
+/* App-Version 1.8.2 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -147,7 +147,10 @@ const KAData = (() => {
   async function load(url) {
     const migrated = loadUserState();
     [garments, suggestions] = await Promise.all([loadCatalog(url || 'kleidung.json', migrated), loadSuggestions()]);
-    garments.forEach(g => { if (suggestions.bilder[g.id]) g.bild = suggestions.bilder[g.id]; });
+    garments.forEach(g => { if (suggestions.bilder[g.id]) {
+      g.katalogBild = g.bild;
+      g.bild = suggestions.bilder[g.id];
+    } });
     garments.forEach(setStyle);
     catalog = new Map(garments.map(g => [g.id, { ...g }]));
     applyUserState();
