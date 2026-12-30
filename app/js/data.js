@@ -1,4 +1,4 @@
-/* App-Version 1.8.2 */
+/* App-Version 1.8.3 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -863,6 +863,16 @@ const KAData = (() => {
     return update(id, changes);
   }
 
+  // Gerätebezogene Anzeigeoptionen bleiben unabhängig vom Stilprofil.
+  function getPreference(key) {
+    return readJson('klaiderschrank_ui_' + key);
+  }
+
+  function setPreference(key, value) {
+    try { localStorage.setItem('klaiderschrank_ui_' + key, JSON.stringify(value)); }
+    catch (e) { document.dispatchEvent(new Event('speicherfehler')); }
+  }
+
   // Profil (Anamnese)
   function getProfile() {
     if (!profile) profile = normalizeProfile(readJson(STORAGE_PROFILE));
@@ -950,6 +960,7 @@ const KAData = (() => {
     readExport,
     importState,
     restoreBackup,
+    getPreference, setPreference,
     getProfile,
     saveProfile,
     getDefaults,

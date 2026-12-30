@@ -1,4 +1,4 @@
-/* App-Version 1.8.2 */
+/* App-Version 1.8.3 */
 /**
  * KlAIderschrank – Outfit-Vorschläge (regelbasiert)
  *

@@ -169,7 +169,7 @@ Technik: kein Framework, kein Build, Farben nur über CSS-Variablen. Nutzerdaten
 
 - [x] **B1 Große Bilder in der Detailansicht:** Fassung `gross` laden, Tippen vergrößert. In der Liste bleibt `app`. Fehlt die Datei, die kleine zeigen. Bis zur Freigabe mit Testbildern arbeiten.
 - [x] **B2 Kaputte Bilder abfangen:** Fehlt ein Bild aus `vorschlaege.json`, auf `bild` aus dem Katalog zurückfallen. Am 30.12. waren sonst alle Fotos weg. Test dazu.
-- [ ] **B3 Sortierung im Schrank:** Name, Farbe, wie oft getragen, zuletzt getragen. Auswahl merken.
+- [x] **B3 Sortierung im Schrank:** Name, Farbe, wie oft getragen, zuletzt getragen. Auswahl merken.
 - [ ] **B4 Verkaufen:** Status markiert, inseriert, verkauft. Anzahl und geschätzter Gesamtwert. In Export und Import aufnehmen.
 - [ ] **B5 „Passt gut zu“** in der Detailansicht: drei Teile nach den Regeln in `outfits.js`, Tippen öffnet das Teil.
 - [ ] **B6 Größere Tippflächen:** Kästchen der Packliste sind 22 × 22 Pixel, Ziel 44 × 44.

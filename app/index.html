@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- App-Version 1.8.2 -->
+<!-- App-Version 1.8.3 -->
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -115,6 +115,14 @@
             <button class="filter-chip" data-filter="waesche">In der Wäsche</button>
           </div>
           <button type="button" class="btn btn-primary laundry-done" id="btn-laundry-done" hidden>Alles wieder sauber</button>
+          <label>Sortieren nach
+            <select id="sort-order">
+              <option value="name">Name</option>
+              <option value="farbe">Farbe</option>
+              <option value="anzahl">Am häufigsten getragen</option>
+              <option value="zuletzt">Zuletzt getragen</option>
+            </select>
+          </label>
           <p class="listing-hint" id="schrank-count"></p>
           <div class="garment-grid" id="garment-grid">
           </div>

@@ -774,6 +774,13 @@
     equal([img.src, img.dataset.fallback], [item.bild, '[]']);
   });
 
+  test('App', 'Vier Sortierungen und gespeicherte Auswahl', async () => {
+    const items = [{ name: 'B', farbe: 'blau', anzahl_getragen: 4 }, { name: 'A', farbe: 'rot', zuletzt_getragen: '2026-01-01' }];
+    equal(['name', 'farbe', 'anzahl', 'zuletzt'].map(k => KAApp.sortedGarments(items, k)[0].name), ['A', 'B', 'B', 'A']);
+    KAData.setPreference('sort', 'farbe');
+    equal(KAData.getPreference('sort'), 'farbe');
+  });
+
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
     const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
     const sw = await read('sw.js');

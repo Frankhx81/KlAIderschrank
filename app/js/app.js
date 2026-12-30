@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.2';
+  const VERSION = 'App-Version 1.8.3';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -898,7 +898,24 @@ const KAApp = (() => {
 
   // ─── Schrank ──────────────────────────────
 
+  function sortedGarments(items, key) {
+    return [...items].sort((a, b) => {
+      let diff = 0;
+      if (key === 'farbe') diff = (a.farbe || '').localeCompare(b.farbe || '', 'de');
+      if (key === 'anzahl') diff = (b.anzahl_getragen || 0) - (a.anzahl_getragen || 0);
+      if (key === 'zuletzt') diff = (b.zuletzt_getragen || '').localeCompare(a.zuletzt_getragen || '');
+      return diff || a.name.localeCompare(b.name, 'de');
+    });
+  }
+
   function setupSchrank() {
+    const order = byId('sort-order');
+    order.value = KAData.getPreference('sort') || 'name';
+    if (!order.value) order.value = 'name';
+    order.addEventListener('change', () => {
+      KAData.setPreference('sort', order.value);
+      renderSchrank();
+    });
     byId('schrank-search').addEventListener('input', renderSchrank);
     byId('btn-review').addEventListener('click', startReview);
     byId('btn-laundry-done').addEventListener('click', () => {
@@ -919,7 +936,7 @@ const KAApp = (() => {
 
   function renderSchrank() {
     const filter = document.querySelector('.filter-chip.active').dataset.filter;
-    const items = KAData.search(byId('schrank-search').value, KAData.getByFilter(filter));
+    const items = sortedGarments(KAData.search(byId('schrank-search').value, KAData.getByFilter(filter)), byId('sort-order').value);
     const open = KAData.getSuggestions().length;
     byId('btn-review').hidden = !open;
     byId('review-text').textContent = `${open} ${open === 1 ? 'Vorschlag' : 'Vorschläge'} zu deinen Angaben`;
@@ -1784,5 +1801,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { imageSources, retryImage, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { imageSources, retryImage, sortedGarments, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();
