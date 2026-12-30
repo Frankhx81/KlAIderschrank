@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.2.1';
+  const VERSION = 'App-Version 1.2.2';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -41,6 +41,7 @@ const KAApp = (() => {
   let currentOccasion = 'buero';
   let currentOutfits = [];
   let currentOutfitIndex = 0;
+  let outfitDay = null;
   let modalOpener = null;
   let noteUndo = null;
   let pendingImport = null;
@@ -62,6 +63,7 @@ const KAApp = (() => {
     setupAnamnese();
     byId('btn-feedback').addEventListener('click', openFeedback);
     setupPullToRefresh();
+    document.addEventListener('visibilitychange', refreshOnReturn);
     setupServiceWorker();
 
     // Fehlende Bilder durch ein Symbol ersetzen (error-Ereignisse steigen nicht auf)
@@ -160,6 +162,7 @@ const KAApp = (() => {
 
   function generateOutfits() {
     currentOutfits = KAOutfits.suggest(currentOccasion, KAWeather.getCondition(), 5);
+    outfitDay = KAData.today();
     showOutfit(0);
   }
 
@@ -797,6 +800,15 @@ const KAApp = (() => {
   }
 
   // ─── Aktualisieren und Offline-Betrieb ────
+
+  /** Auf dem Handy bleibt die App oft tagelang offen. Beim Zurückkehren gilt sonst das Wetter von gestern. */
+  async function refreshOnReturn() {
+    if (document.hidden || document.body.classList.contains('is-loading')) return;
+    await KAWeather.fetch();
+    renderWeather();
+    if (outfitDay !== KAData.today()) generateOutfits();
+    else refreshOutfits();
+  }
 
   /** Vom oberen Rand nach unten ziehen lädt Katalog und Wetter neu. */
   function setupPullToRefresh() {
