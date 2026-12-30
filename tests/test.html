@@ -155,6 +155,74 @@
     equal(KAData.getProfile(), { stil: 'elegant', lieblingsfarben: ['blau', 'gruen'] });
   });
 
+  test('Nutzerstand', 'versehentlicher Trageeintrag lässt sich zurücknehmen', async () => {
+    const data = [garment('hemd', 4, 2)];
+    const id = data[0].id;
+    await load(data);
+    KAData.markWorn(id, '2026-12-01');
+    KAData.markWorn(id);
+    KAData.unmarkWorn([id]);
+    await load(data);
+    equal([KAData.getById(id).anzahl_getragen, KAData.getWearDates(id)], [1, ['2026-12-01']]);
+  });
+  test('Nutzerstand', 'Wäsche: Teil fehlt in der Auswahl, alles sauber speichert nur einmal', async () => {
+    const data = [garment('hemd', 4, 2), garment('hemd', 4, 2), garment('hemd', 4, 2)];
+    const ids = data.map(g => g.id);
+    await load(data);
+    KAData.update(ids.slice(0, 2), { status: 'waesche' });
+    equal([KAData.getByFilter('waesche').length, KAData.getAvailable().length], [2, 1]);
+    const backups = () => Object.keys(localStorage).filter(k => k.startsWith('kleiderschrank-backup-')).length;
+    const before = backups();
+    KAData.update(ids, { status: 'verfuegbar' });
+    equal([KAData.getAvailable().length, backups() - before], [3, 1]);
+  });
+
+  // ─── Export und Import ───
+  const snapshot = ids => [ids.map(id => { const g = KAData.getById(id); return [g.status, g.bewertung, g.preis || '', g.anzahl_getragen]; }), KAData.getLikedLooks(), KAData.getProfile()];
+  test('Export und Import', 'Export lässt sich vollständig wieder einlesen', async () => {
+    const data = [garment('hemd', 4, 2, { bewertung: 3 }), garment('jeans', 2, 2, { bewertung: 3 })];
+    const ids = data.map(g => g.id);
+    await load(data);
+    KAData.update(ids[0], { bewertung: 0, status: 'waesche', preis: '15 €' });
+    KAData.markWorn(ids);
+    KAData.setLookFeedback(ids[0], ids[1], 1);
+    KAData.saveProfile({ stil: 'elegant', lieblingsfarben: ['navy'] });
+    const saved = KAData.exportState();
+    const expected = snapshot(ids);
+
+    localStorage.clear();
+    await load(data);
+    KAData.saveProfile({ stil: 'casual', lieblingsfarben: [] });
+    KAData.update(ids[1], { status: 'weg' });
+    KAData.importState(KAData.readExport(saved));
+    equal(snapshot(ids), expected, 'nach dem Einlesen');
+    await load(data);
+    equal(snapshot(ids), expected, 'nach dem Neuladen');
+  });
+  test('Export und Import', 'Export der Version 1.0 übernimmt nur eigene Angaben', async () => {
+    const data = [garment('hemd', 4, 2, { bewertung: 3 }), garment('jeans', 2, 2, { bewertung: 3 })];
+    await load(data);
+    const old = { version: 1, garments: [{ ...data[0], bewertung: 5 }, data[1]], profile: null, wearHistory: [] };
+    equal(KAData.readExport(JSON.stringify(old)).items, { [data[0].id]: { bewertung: 5 } });
+  });
+  test('Export und Import', 'fremde Dateien werden abgelehnt', async () => {
+    await load([garment('hemd', 4, 2)]);
+    for (const text of ['kein JSON', 'null', '[]', '{}', '{"version":1}', '{"version":2,"garments":[],"wearHistory":[]}']) {
+      let rejected = false;
+      try { KAData.readExport(text); } catch (e) { rejected = true; }
+      check(rejected, `angenommen: ${text}`);
+    }
+  });
+  test('Export und Import', 'ungültige Angaben werden ausgelassen', async () => {
+    await load([garment('hemd', 4, 2)]);
+    const state = KAData.readExport(JSON.stringify({
+      version: 1, garments: [], items: { a: { status: '<b>', bewertung: 99, preis: 5 }, b: null },
+      wearHistory: [null, { garmentId: 'a', date: 'gestern' }, { garmentId: 'a', date: '2026-12-01' }, { garmentId: 'a', date: '2026-12-01' }],
+      lookFeedback: { 'a|b': 1, 'a|c': 7, kaputt: 1 },
+    }));
+    equal([state.items, state.wearHistory.length, state.lookFeedback], [{ a: { bewertung: 5 } }, 1, { 'a|b': 1 }]);
+  });
+
   // ─── Vorschläge ───
   const FORMAL = { buero: 3, ausgehen: 3, homeoffice: 1, freizeit: 1, sport: 1 };
   for (const occasion of Object.keys(FORMAL)) {
@@ -187,6 +255,79 @@
   test('Vorschläge', 'ohne Hose gibt es keinen Vorschlag', async () => {
     await load([garment('hemd', 4, 2), garment('hemd', 4, 2), garment('schuh', 4, 2)]);
     equal(KAOutfits.suggest('buero', WEATHER.herbst, 3), []);
+  });
+
+  // ─── Tauschen und Feedback ───
+  test('Tauschen und Feedback', 'Tausch ändert nur ein Teil und hält Wetter und Anlass ein', async () => {
+    await load(wardrobe());
+    for (const occasion of Object.keys(FORMAL)) {
+      for (const weather of Object.keys(WEATHER)) {
+        const outfit = KAOutfits.suggest(occasion, WEATHER[weather], 1)[0];
+        for (const slot of Object.keys(outfit.slots)) {
+          const swapped = KAOutfits.swap(outfit, slot, occasion, WEATHER[weather]);
+          if (!swapped) continue;
+          const changed = Object.keys(outfit.slots).filter(s => outfit.slots[s].id !== swapped.slots[s].id);
+          equal(changed, [slot], `${occasion}/${weather}`);
+          const item = swapped.slots[slot];
+          check(item.foermlichkeit >= FORMAL[occasion], `zu leger: ${item.kategorie}`);
+          if (WEATHER[weather].regen && slot === 'jacke') check(item.regenfest, 'Jacke nicht regenfest');
+          if (WEATHER[weather].temp < 15 && WEATHER[weather].temp !== null) check(!['shorts', 'sandale'].includes(item.kategorie), 'zu kurz');
+        }
+      }
+    }
+  });
+  test('Tauschen und Feedback', 'Tausch zeigt jedes passende Teil einmal und meldet das Ende', async () => {
+    await load([garment('hemd', 4, 2), garment('hemd', 4, 2), garment('hemd', 4, 2), garment('chino', 3, 2)]);
+    let outfit = KAOutfits.suggest('buero', WEATHER.herbst, 1)[0];
+    const seen = [outfit.slots.oberteil.id];
+    for (let i = 0; i < 2; i++) {
+      outfit = KAOutfits.swap(outfit, 'oberteil', 'buero', WEATHER.herbst, seen);
+      seen.push(outfit.slots.oberteil.id);
+    }
+    equal(new Set(seen).size, 3, 'verschiedene Hemden');
+    equal(KAOutfits.swap(outfit, 'oberteil', 'buero', WEATHER.herbst, seen), null);
+    equal(KAOutfits.swap(outfit, 'hose', 'buero', WEATHER.herbst), null, 'einzige Hose');
+  });
+  test('Tauschen und Feedback', 'Teil in der Wäsche wird ersetzt, der Rest bleibt', async () => {
+    await load(wardrobe());
+    const outfit = KAOutfits.suggest('freizeit', WEATHER.herbst, 1)[0];
+    KAData.update(outfit.slots.oberteil.id, { status: 'waesche' });
+    const fixed = KAOutfits.repair(outfit, 'freizeit', WEATHER.herbst);
+    check(fixed.items.every(i => i.status === 'verfuegbar'), 'nicht verfügbares Teil im Look');
+    equal([fixed.slots.hose.id, fixed.slots.schuh.id], [outfit.slots.hose.id, outfit.slots.schuh.id]);
+  });
+  test('Tauschen und Feedback', 'ohne Ersatz fällt der Schuh weg, ohne Hose der ganze Look', async () => {
+    const data = [garment('hemd', 4, 2), garment('chino', 3, 2), garment('schuh', 4, 2)];
+    await load(data);
+    const outfit = KAOutfits.suggest('buero', WEATHER.herbst, 1)[0];
+    KAData.update(data[2].id, { status: 'waesche' });
+    equal(Object.keys(KAOutfits.repair(outfit, 'buero', WEATHER.herbst).slots), ['oberteil', 'hose']);
+    KAData.update(data[1].id, { status: 'waesche' });
+    equal(KAOutfits.repair(outfit, 'buero', WEATHER.herbst), null);
+  });
+  test('Tauschen und Feedback', '„Nicht mein Fall“ kommt nicht mehr, auch nicht durch Tausch', async () => {
+    const data = [garment('hemd', 4, 2), garment('hemd', 4, 2), garment('chino', 3, 2), garment('chino', 3, 2)];
+    const [a, b, x, y] = data.map(g => g.id);
+    await load(data);
+    KAData.setLookFeedback(a, x, -1);
+    await load(data);
+    const pairs = many('buero', 'herbst').map(o => `${o.slots.oberteil.id}|${o.slots.hose.id}`);
+    check(!pairs.includes(`${a}|${x}`), 'abgelehnte Kombination vorgeschlagen');
+    equal(new Set(pairs).size, 3, 'übrige Kombinationen');
+    const outfit = { slots: { oberteil: KAData.getById(b), hose: KAData.getById(x) }, score: 0 };
+    KAData.update(y, { status: 'weg' });
+    // Einziges anderes Hemd ist das abgelehnte: Es bleibt als letzte Möglichkeit erlaubt
+    equal(KAOutfits.swap(outfit, 'oberteil', 'buero', WEATHER.herbst).slots.oberteil.id, a);
+  });
+  test('Tauschen und Feedback', '„Gefällt mir“ ist dabei, wenn es passt und nicht gerade getragen wurde', async () => {
+    const data = [...Array.from({ length: 30 }, () => garment('hemd', 4, 2)), ...Array.from({ length: 20 }, () => garment('chino', 3, 2))];
+    const [top, pants] = [data[7].id, data[40].id];
+    await load(data);
+    KAData.setLookFeedback(top, pants, 1);
+    const has = () => KAOutfits.suggest('buero', WEATHER.herbst, 5).some(o => o.slots.oberteil.id === top && o.slots.hose.id === pants);
+    check(Array.from({ length: 20 }, has).every(Boolean), 'gemerkter Look fehlt');
+    KAData.markWorn(top);
+    check(Array.from({ length: 20 }, has).filter(Boolean).length < 5, 'heute getragener Look kommt trotzdem fest dazu');
   });
 
   // ─── Stil und Farben ───
