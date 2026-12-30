@@ -40,8 +40,18 @@ const KAOutfits = (() => {
     jacke:    ['jacke', 'mantel', 'sakko', 'blazer', 'parka', 'anorak', 'weste', 'tracht_weste', 'softshell', 'regenjacke'],
   };
 
+  // Stil aus der Anamnese → bevorzugte Förmlichkeit (von, bis)
+  const STYLE_FORMALITY = { sportlich: [1, 2], casual: [1, 3], elegant: [3, 5] };
+  const FAVOURITE_COLOR_FACTOR = 1.2;
+
+  // Abstufungen zählen bei der Farbharmonie wie ihre Grundfarbe
+  const BASE_COLOR = {
+    hellgrau: 'grau', dunkelgrau: 'grau', silber: 'grau', silbergrau: 'grau', anthrazit: 'grau',
+    hellbeige: 'beige', khaki: 'beige', dunkelbraun: 'braun', cognac: 'braun', graubraun: 'braun',
+  };
+
   // Farben, die zu fast allem passen
-  const NEUTRAL_COLORS = ['schwarz', 'weiß', 'grau', 'dunkelblau', 'navy', 'beige', 'braun', 'anthrazit'];
+  const NEUTRAL_COLORS = ['schwarz', 'weiß', 'grau', 'dunkelblau', 'navy', 'beige', 'braun'];
 
   // Farben, die gut zusammenpassen
   const COLOR_HARMONY = {
@@ -83,7 +93,7 @@ const KAOutfits = (() => {
     const usedCombos = new Set();
 
     for (let attempt = 0; attempt < count * 10 && outfits.length < count; attempt++) {
-      const outfit = buildOutfit(bySlot, minFormality, condition, usedCombos);
+      const outfit = buildOutfit(bySlot, minFormality, condition);
       if (outfit) {
         const key = outfit.items.map(i => i.id).sort().join(',');
         if (!usedCombos.has(key)) {
@@ -109,8 +119,8 @@ const KAOutfits = (() => {
     }, items);
   }
 
-  function buildOutfit(bySlot, minFormality, condition, usedCombos) {
-    const items = [];
+  function buildOutfit(bySlot, minFormality, condition) {
+    const slots = {};
     let score = 0;
     const reasons = [];
 
@@ -118,7 +128,7 @@ const KAOutfits = (() => {
     const tops = scoreItems(bySlot.oberteil, minFormality, condition);
     if (!tops.length) return null;
     const top = pickWeighted(tops);
-    items.push(top.item);
+    slots.oberteil = top.item;
     score += top.score;
 
     // 2. Hose wählen (Farbe zum Oberteil passend)
@@ -129,7 +139,7 @@ const KAOutfits = (() => {
       }));
     if (!pants.length) return null;
     const pant = pickWeighted(pants);
-    items.push(pant.item);
+    slots.hose = pant.item;
     score += pant.score;
 
     // 3. Schuhe
@@ -141,7 +151,7 @@ const KAOutfits = (() => {
         }));
       if (shoes.length) {
         const shoe = pickWeighted(shoes);
-        items.push(shoe.item);
+        slots.schuh = shoe.item;
         score += shoe.score;
       }
     }
@@ -157,7 +167,7 @@ const KAOutfits = (() => {
           }));
         if (jackets.length) {
           const jacket = pickWeighted(jackets);
-          items.push(jacket.item);
+          slots.jacke = jacket.item;
           score += jacket.score;
           if (condition.regen && jacket.item.regenfest) {
             reasons.push('Regenfeste Jacke');
@@ -166,16 +176,21 @@ const KAOutfits = (() => {
       }
     }
 
+    const items = Object.values(slots);
+
     // Begründung bauen
     if (condition.temp !== null) reasons.push(`Ausgewählt für ${condition.temp}°C`);
     reasons.push(formalityLabel(Math.min(...items.map(i => i.foermlichkeit))));
 
-    return { items, score, reason: reasons.join(' · ') };
+    return { items, slots, score, reason: reasons.join(' · ') };
   }
 
   function scoreItems(items, minFormality, condition) {
     const profile = KAData.getProfile() || {};
-    const favourites = (profile.lieblingsfarben || '').toLowerCase().split(/[,;\s]+/).filter(Boolean);
+    const [styleMin, styleMax] = STYLE_FORMALITY[profile.stil] || [0, 5];
+    const favourites = KAData.FAVOURITE_COLORS
+      .filter(c => (profile.lieblingsfarben || []).includes(c.key))
+      .flatMap(c => c.farben);
 
     return items
       .map(item => {
@@ -190,7 +205,7 @@ const KAOutfits = (() => {
 
         // Kürzlich getragen? Abwertung
         if (item.zuletzt_getragen) {
-          const days = daysSince(item.zuletzt_getragen);
+          const days = KAData.daysSince(item.zuletzt_getragen);
           if (days < 3) score -= 4;
           else if (days < 7) score -= 2;
         }
@@ -198,35 +213,30 @@ const KAOutfits = (() => {
         // Bewertung
         score += (item.bewertung || 3) - 3;
 
-        // Vorlieben aus der Anamnese
-        const colors = `${item.farbe || ''} ${item.farbe2 || ''}`.toLowerCase();
-        if (favourites.some(f => colors.includes(f))) score += 3;
-        if (profile.style === 'business' && item.foermlichkeit >= 4) score += 2;
-        if (profile.style === 'casual' && item.foermlichkeit <= 2) score += 2;
+        // Stil aus der Anamnese
+        score += item.foermlichkeit >= styleMin && item.foermlichkeit <= styleMax ? 2 : -2;
 
         // Regen
         if (condition.regen && item.regenfest) score += 2;
+
+        // Lieblingsfarben aus der Anamnese
+        if ([item.farbe, item.farbe2].some(f => f && favourites.includes(f.toLowerCase()))) {
+          score *= FAVOURITE_COLOR_FACTOR;
+        }
 
         return { item, score: Math.max(0, score) };
       })
       .filter(x => x.score > 0);
   }
 
+  /** 2 = harmoniert gut, 1 = eine neutrale Farbe ist dabei, 0 = gleich oder ohne Regel. */
   function colorBonus(color1, color2) {
     if (!color1 || !color2) return 0;
-    const c1 = color1.toLowerCase();
-    const c2 = color2.toLowerCase();
+    const [c1, c2] = [color1, color2].map(c => BASE_COLOR[c.toLowerCase()] || c.toLowerCase());
 
-    // Gleiche Farbe: neutral (nicht schlecht, nicht optimal)
     if (c1 === c2) return 0;
-
-    // Neutralfarben passen immer
+    if ((COLOR_HARMONY[c1] || []).includes(c2) || (COLOR_HARMONY[c2] || []).includes(c1)) return 2;
     if (NEUTRAL_COLORS.includes(c1) || NEUTRAL_COLORS.includes(c2)) return 1;
-
-    // Harmonische Paare
-    const harmonies = COLOR_HARMONY[c1];
-    if (harmonies && harmonies.includes(c2)) return 2;
-
     return 0;
   }
 
@@ -243,18 +253,11 @@ const KAOutfits = (() => {
     return scored[scored.length - 1];
   }
 
-  function daysSince(dateStr) {
-    if (!dateStr) return 999;
-    const d = new Date(dateStr);
-    const now = new Date();
-    return Math.floor((now - d) / (1000 * 60 * 60 * 24));
-  }
-
   function formalityLabel(level) {
     if (level >= 4) return 'Business-tauglich';
     if (level >= 3) return 'Smart Casual';
     return 'Lässig';
   }
 
-  return { suggest };
+  return { suggest, colorBonus, scoreItems };
 })();

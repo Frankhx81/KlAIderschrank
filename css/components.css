@@ -22,6 +22,11 @@
   transform: scale(0.97);
 }
 
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .btn-primary {
   background: var(--color-accent);
   color: var(--color-dark);
@@ -35,7 +40,7 @@
 
 .btn-danger {
   background: var(--color-danger);
-  color: white;
+  color: var(--color-on-dark);
 }
 
 .btn-small {
@@ -61,20 +66,71 @@
   margin-bottom: 16px;
 }
 
-.outfit-collage {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-  min-height: 200px;
+/* Handy: Collage über dem Text. Ab Tablet nebeneinander (pages.css) */
+.outfit-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.outfit-collage img {
+.outfit-collage {
+  display: grid;
+  grid-template: "jacke oberteil" minmax(0, 1fr) "hose schuh" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
   width: 100%;
-  aspect-ratio: 1;
-  object-fit: contain;
-  background: var(--color-bg);
+  max-width: min(300px, 32vh);
+  aspect-ratio: 3 / 4;
+  margin: 0 auto;
+  padding: 12px;
+  background: var(--color-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+
+.outfit-collage.ohne-jacke {
+  grid-template-areas: "oberteil oberteil" "hose schuh";
+}
+
+.outfit-collage.ohne-schuh {
+  grid-template-areas: "jacke oberteil" "hose hose";
+}
+
+.outfit-collage.ohne-jacke.ohne-schuh {
+  grid-template-areas: "oberteil oberteil" "hose hose";
+}
+
+.collage-jacke { grid-area: jacke; }
+.collage-oberteil { grid-area: oberteil; }
+.collage-hose { grid-area: hose; }
+.collage-schuh { grid-area: schuh; }
+
+.collage-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: none;
   border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.collage-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.img-fallback {
+  font-size: 2rem;
+}
+
+.outfit-items {
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .outfit-reason {
@@ -130,11 +186,15 @@
 
 /* Search */
 .search-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-bottom: 12px;
 }
 
 .search-input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 12px 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -183,7 +243,7 @@
 
 .filter-chip.active {
   background: var(--color-dark);
-  color: white;
+  color: var(--color-on-dark);
   border-color: var(--color-dark);
 }
 
@@ -194,7 +254,17 @@
   gap: 8px;
 }
 
+.garment-grid .empty-state {
+  grid-column: 1 / -1;
+}
+
 .garment-tile {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  font-family: var(--font-family);
+  text-align: left;
   background: var(--color-card);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -216,6 +286,7 @@
 }
 
 .garment-tile .tile-label {
+  display: block;
   padding: 6px 8px;
   font-size: 0.7rem;
   font-weight: 500;
@@ -235,17 +306,17 @@
 }
 
 .status-badge.available {
-  background: #E8F5E9;
+  background: var(--color-success-bg);
   color: var(--color-success);
 }
 
 .status-badge.laundry {
-  background: #FFF3E0;
-  color: #E65100;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 
 .status-badge.dislike {
-  background: #FFEBEE;
+  background: var(--color-danger-bg);
   color: var(--color-danger);
 }
 
@@ -288,7 +359,8 @@
 /* Sell list */
 .sell-item {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 12px;
   padding: 12px;
   background: var(--color-card);
@@ -297,16 +369,29 @@
   margin-bottom: 8px;
 }
 
-.sell-item img {
-  width: 60px;
-  height: 60px;
-  object-fit: contain;
+.sell-item-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  padding: 4px;
   background: var(--color-bg);
+  border: none;
   border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.sell-item-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .sell-item-info {
-  flex: 1;
+  flex: 1 1 180px;
+  min-width: 0;
 }
 
 .sell-item-name {
@@ -319,13 +404,56 @@
   color: var(--color-muted);
 }
 
+.sell-item-price {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.price-input,
+.listing-text {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  color: var(--color-dark);
+  font-family: var(--font-family);
+  font-size: 1rem;
+}
+
+.sell-item-actions {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.sell-item-actions .btn {
+  flex: 1;
+  min-height: 44px;
+}
+
+.listing-hint {
+  margin: 4px 0 12px;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.listing-text {
+  margin-bottom: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
 /* Modal */
 .modal {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
@@ -356,12 +484,12 @@
 
 .modal-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 12px;
+  right: 12px;
   background: var(--color-bg);
   border: none;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   font-size: 1.2rem;
   cursor: pointer;
@@ -382,20 +510,24 @@
   object-fit: contain;
 }
 
-.detail-info {
-  margin-bottom: 16px;
-}
-
-.detail-row {
+.stars {
   display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--color-border);
-  font-size: 0.85rem;
+  margin: 0 0 8px -8px;
 }
 
-.detail-row .label {
-  color: var(--color-muted);
+.star {
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  color: var(--color-border);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.star.on {
+  color: var(--color-star);
 }
 
 .detail-meta {
@@ -414,12 +546,18 @@
   color: var(--color-muted);
 }
 
-.detail-stats {
-  display: flex;
-  gap: 16px;
+.detail-history {
   margin-bottom: 16px;
   font-size: 0.85rem;
   color: var(--color-muted);
+}
+
+.detail-history ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  list-style: none;
 }
 
 .garment-img {
@@ -443,23 +581,6 @@
   position: absolute;
   top: 6px;
   right: 6px;
-}
-
-.collage-item {
-  text-align: center;
-}
-
-.collage-item img {
-  max-height: 140px;
-  max-width: 100%;
-  object-fit: contain;
-}
-
-.collage-item span {
-  display: block;
-  font-size: 0.7rem;
-  color: var(--color-muted);
-  margin-top: 4px;
 }
 
 .detail-actions {
