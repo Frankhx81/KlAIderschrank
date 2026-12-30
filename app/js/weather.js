@@ -86,13 +86,14 @@ const KAWeather = (() => {
    */
   function getCondition() {
     if (!current || current.error) {
-      return { kalt: false, warm: true, regen: false, wind: false };
+      return { kalt: false, warm: false, regen: false, wind: false, unknown: true, temp: null };
     }
     return {
       kalt: current.temp < 10,
       warm: current.temp >= 20,
       regen: current.rain || (current.daily && current.daily.rainSum > 2),
       wind: current.wind > 30,
+      unknown: false,
       temp: current.temp,
     };
   }

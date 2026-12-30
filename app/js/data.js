@@ -8,9 +8,12 @@
 const KAData = (() => {
   const STORAGE_KEY = 'klaiderschrank_data';
   const STORAGE_PROFILE = 'klaiderschrank_profile';
+  const STORAGE_HISTORY = 'klaiderschrank_history';
+  const STORAGE_BACKUP = 'klaiderschrank_backup';
 
   let garments = [];
   let profile = null;
+  let wearHistory = [];
 
   // Kategorien mit Standardwerten
   const CATEGORY_DEFAULTS = {
@@ -77,6 +80,7 @@ const KAData = (() => {
    * Gibt die Anzahl geladener Teile zurück.
    */
   async function load(url) {
+    loadWearHistory();
     // Standard: kleidung.json aus dem gleichen Verzeichnis
     const source = url || 'kleidung.json';
 
@@ -85,6 +89,7 @@ const KAData = (() => {
       const res = await fetch(source);
       if (res.ok) {
         garments = await res.json();
+        if (!Array.isArray(garments)) throw new Error('Katalog ist kein Array');
         save();
         return garments.length;
       }
@@ -107,6 +112,7 @@ const KAData = (() => {
         xhr.onerror = () => reject(new Error('XHR fehlgeschlagen'));
         xhr.send();
       });
+      if (!Array.isArray(data)) throw new Error('Katalog ist kein Array');
       garments = data;
       save();
       return garments.length;
@@ -119,6 +125,7 @@ const KAData = (() => {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         garments = JSON.parse(stored);
+        if (!Array.isArray(garments)) throw new Error('Gespeicherter Katalog ist ungültig');
         return garments.length;
       }
     } catch (e) {
@@ -132,6 +139,8 @@ const KAData = (() => {
 
   function save() {
     try {
+      const previous = localStorage.getItem(STORAGE_KEY);
+      if (previous) localStorage.setItem(STORAGE_BACKUP, previous);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(garments));
     } catch (e) {
       console.warn('Speichern fehlgeschlagen:', e);
@@ -176,11 +185,55 @@ const KAData = (() => {
   }
 
   function markWorn(id) {
+    const date = arguments[1] || new Date().toISOString().slice(0, 10);
+    const eventId = arguments[2] || `${date}:${id}`;
     const g = getById(id);
-    if (!g) return;
-    g.zuletzt_getragen = new Date().toISOString().slice(0, 10);
+    if (!g || wearHistory.some(event => event.id === eventId)) return false;
+    g.zuletzt_getragen = date;
     g.anzahl_getragen = (g.anzahl_getragen || 0) + 1;
+    wearHistory.push({ id: eventId, garmentId: id, date });
+    try { localStorage.setItem(STORAGE_HISTORY, JSON.stringify(wearHistory)); } catch (e) { console.warn('Tragehistorie konnte nicht gespeichert werden:', e); }
     save();
+    return true;
+  }
+
+  function loadWearHistory() {
+    try {
+      const stored = localStorage.getItem(STORAGE_HISTORY);
+      wearHistory = stored ? JSON.parse(stored) : [];
+      if (!Array.isArray(wearHistory)) wearHistory = [];
+    } catch (e) {
+      wearHistory = [];
+    }
+  }
+
+  function getWearHistory() {
+    return wearHistory.slice();
+  }
+
+  function exportState() {
+    return JSON.stringify({
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      garments,
+      profile,
+      wearHistory,
+    }, null, 2);
+  }
+
+  function restoreBackup() {
+    try {
+      const backup = localStorage.getItem(STORAGE_BACKUP);
+      if (!backup) return false;
+      const restored = JSON.parse(backup);
+      if (!Array.isArray(restored) || !restored.length) return false;
+      garments = restored;
+      save();
+      return true;
+    } catch (e) {
+      console.warn('Backup konnte nicht wiederhergestellt werden:', e);
+      return false;
+    }
   }
 
   function getSellCandidates() {
@@ -233,6 +286,9 @@ const KAData = (() => {
     update,
     markWorn,
     getSellCandidates,
+    getWearHistory,
+    exportState,
+    restoreBackup,
     getProfile,
     saveProfile,
     hasProfile,

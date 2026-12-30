@@ -6,6 +6,12 @@
 
 const KAApp = (() => {
 
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[character]));
+  }
+
   let currentPage = 'heute';
   let currentOccasion = 'buero';
   let currentOutfits = [];
@@ -107,6 +113,8 @@ const KAApp = (() => {
 
   function generateOutfits() {
     const weather = KAWeather.getCondition();
+    const weatherEl = document.getElementById('weather-info');
+    if (weatherEl && weather.unknown) weatherEl.title = 'Wetter unbekannt – Vorschlag ohne Wetterannahme';
     currentOutfits = KAOutfits.suggest(currentOccasion, weather, 5);
     currentOutfitIndex = 0;
     renderOutfit();
@@ -128,11 +136,11 @@ const KAApp = (() => {
 
     const outfit = currentOutfits[currentOutfitIndex];
     collage.innerHTML = outfit.items.map(item => `
-      <div class="collage-item" data-id="${item.id}">
-        <img src="${item.bild || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22/>'}"
-             alt="${item.name}"
+      <div class="collage-item" data-id="${escapeHtml(item.id)}">
+        <img src="${escapeHtml(item.bild)}"
+             alt="${escapeHtml(item.name)}"
              onerror="this.style.display='none'">
-        <span>${item.name}</span>
+        <span>${escapeHtml(item.name)}</span>
       </div>
     `).join('');
 
@@ -147,7 +155,7 @@ const KAApp = (() => {
           <div class="alt-card" data-index="${i}">
             <div class="alt-preview">
               ${alt.items.slice(0, 2).map(item =>
-                `<span>${item.name}</span>`
+                `<span>${escapeHtml(item.name)}</span>`
               ).join(' + ')}
             </div>
           </div>
@@ -159,9 +167,10 @@ const KAApp = (() => {
     if (!currentOutfits.length) return;
     const outfit = currentOutfits[currentOutfitIndex];
     const today = new Date().toISOString().slice(0, 10);
+    const eventId = `${today}:${outfit.items.map(item => item.id).sort().join(',')}`;
 
     outfit.items.forEach(item => {
-      KAData.markWorn(item.id, today);
+      KAData.markWorn(item.id, today, `${eventId}:${item.id}`);
     });
 
     // Feedback
@@ -208,13 +217,13 @@ const KAApp = (() => {
     }
 
     grid.innerHTML = items.map(item => `
-      <div class="garment-tile" data-id="${item.id}">
+      <div class="garment-tile" data-id="${escapeHtml(item.id)}">
         <div class="garment-img">
-          <img src="${item.bild || ''}" alt="${item.name}"
+          <img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}"
                onerror="this.parentElement.innerHTML='<span style=font-size:2rem>'+KAApp.categoryEmoji('${item.kategorie}')+'</span>'">
           ${item.status !== 'verfuegbar' ? `<span class="status-badge ${item.status}">${statusLabel(item.status)}</span>` : ''}
         </div>
-        <div class="garment-name">${item.name}</div>
+        <div class="garment-name">${escapeHtml(item.name)}</div>
       </div>
     `).join('');
 
@@ -233,14 +242,14 @@ const KAApp = (() => {
 
     content.innerHTML = `
       <div class="detail-image">
-        <img src="${item.bild || ''}" alt="${item.name}"
+        <img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}"
              onerror="this.style.display='none'">
       </div>
-      <h2>${item.name}</h2>
+      <h2>${escapeHtml(item.name)}</h2>
       <div class="detail-meta">
-        ${item.marke ? `<span>Marke: ${item.marke}</span>` : ''}
-        ${item.groesse ? `<span>Größe: ${item.groesse}</span>` : ''}
-        <span>Farbe: ${item.farbe}${item.farbe2 ? ' / ' + item.farbe2 : ''}</span>
+        ${item.marke ? `<span>Marke: ${escapeHtml(item.marke)}</span>` : ''}
+        ${item.groesse ? `<span>Größe: ${escapeHtml(item.groesse)}</span>` : ''}
+        <span>Farbe: ${escapeHtml(item.farbe)}${item.farbe2 ? ' / ' + escapeHtml(item.farbe2) : ''}</span>
         <span>Förmlichkeit: ${'★'.repeat(item.foermlichkeit)}${'☆'.repeat(5 - item.foermlichkeit)}</span>
         <span>Wärme: ${'★'.repeat(item.waerme)}${'☆'.repeat(5 - item.waerme)}</span>
         ${item.regenfest ? '<span>🌧️ Regenfest</span>' : ''}
@@ -291,12 +300,12 @@ const KAApp = (() => {
     list.innerHTML = candidates.map(item => `
       <div class="sell-item">
         <div class="sell-img">
-          <img src="${item.bild || ''}" alt="${item.name}"
+          <img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}"
                onerror="this.style.display='none'">
         </div>
         <div class="sell-info">
-          <strong>${item.name}</strong>
-          <span>${item.marke || item.kategorie} · ${item.farbe}</span>
+          <strong>${escapeHtml(item.name)}</strong>
+          <span>${escapeHtml(item.marke || item.kategorie)} · ${escapeHtml(item.farbe)}</span>
         </div>
         <button class="btn btn-secondary btn-sm" onclick="KAApp.undoSell('${item.id}')">↩</button>
       </div>
