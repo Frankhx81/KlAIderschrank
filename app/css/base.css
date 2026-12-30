@@ -1,4 +1,4 @@
-/* App-Version 1.8.8 */
+/* App-Version 1.8.9 */
 /* KlAIderschrank – Basis-Styles */
 
 :root {
@@ -296,4 +296,29 @@ body.no-scroll {
 ::-webkit-scrollbar-thumb {
   background: var(--color-border);
   border-radius: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-dark: #f2f1ed;
+    --color-on-dark: #151c2d;
+    --color-bg: #121725;
+    --color-card: #222b3d;
+    --color-border: #485268;
+    --color-muted: #c1c9d6;
+    --color-text-secondary: var(--color-muted);
+    --color-accent: #ecc374;
+    --color-star: var(--color-accent);
+    --color-accent-bg: #393023;
+    --color-success: #87e2af;
+    --color-success-bg: #173a32;
+    --color-warning: #ffbf81;
+    --color-warning-bg: #412e24;
+    --color-danger: #ffada6;
+    --color-danger-bg: #492832;
+    --photo-bg: #deddd9;
+  }
+  img[data-kategorie] { background-color: var(--photo-bg); border-radius: var(--radius-sm); }
+  .app-header { background: var(--color-card); color: var(--color-dark); }
 }

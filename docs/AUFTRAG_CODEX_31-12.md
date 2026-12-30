@@ -175,7 +175,7 @@ Technik: kein Framework, kein Build, Farben nur über CSS-Variablen. Nutzerdaten
 - [x] **B6 Größere Tippflächen:** Kästchen der Packliste sind 22 × 22 Pixel, Ziel 44 × 44.
 - [x] **B7 Hinweis zum Installieren** auf dem iPhone, einmalig und wegklickbar.
 - [x] **B8 Bewegung:** sanfter Seitenwechsel, Platzhalter beim Laden, Druckgefühl. Bei `prefers-reduced-motion` aus.
-- [ ] **B9 Dunkler Modus** über die vorhandenen Variablen. Dunkle Kleidung muss darauf erkennbar bleiben, notfalls heller Bildgrund.
+- [x] **B9 Dunkler Modus** über die vorhandenen Variablen. Dunkle Kleidung muss darauf erkennbar bleiben, notfalls heller Bildgrund.
 - [ ] **B10 Bilder offline:** nach und nach speichern, Obergrenze festlegen, bei neuer Version nur geänderte Bilder neu laden.
 - [ ] **B11 Navigation mit vier Seiten nachprüfen** (seit 1.7.0): alle Inhalte von „Profil“ und „Entdecken“ erreichbar, Texte in der App nennen keine alten Seiten mehr.
 - [ ] **B12 Breiten 320, 375, 768 und 1280 Pixel:** kein Überlauf, keine verdeckten Knöpfe, keine Konsolenfehler.
