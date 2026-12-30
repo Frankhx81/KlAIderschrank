@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.7.1';
+  const VERSION = 'App-Version 1.8.1';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -103,7 +103,7 @@ const KAApp = (() => {
 
     // Fehlende Bilder durch ein Symbol ersetzen (error-Ereignisse steigen nicht auf)
     document.addEventListener('error', e => {
-      if (e.target.matches && e.target.matches('img[data-kategorie]')) showEmoji(e.target);
+      if (e.target.matches && e.target.matches('img[data-kategorie]')) retryImage(e.target);
     }, true);
 
     await loadAll();
@@ -1097,7 +1097,7 @@ const KAApp = (() => {
     const suggested = KAData.getSuggestions().find(entry => entry.id === id);
 
     openModal(`
-      <div class="detail-image">${imageTag(item)}</div>
+      <button type="button" class="detail-image zoom" data-action="zoom" aria-pressed="false" aria-label="Foto vergrößern">${imageTag(item, true)}</button>
       ${views.length ? `<div class="detail-views">${views.map(view => `
         <button type="button" class="plan-part" data-action="detail" data-id="${escapeHtml(view.id)}" aria-label="Weiteres Foto ansehen">${imageTag(view)}</button>`).join('')}</div>` : ''}
       <h2 id="modal-title">${escapeHtml(item.name)}</h2>
@@ -1147,6 +1147,12 @@ const KAApp = (() => {
 
   function handleDetailAction(btn) {
     const { action, id, value } = btn.dataset;
+    if (action === 'zoom') {
+      const zoom = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(zoom));
+      btn.setAttribute('aria-label', zoom ? 'Foto verkleinern' : 'Foto vergrößern');
+      return;
+    }
     if (action === 'copy') return copyListing(btn);
     if (action === 'close' || action === 'discard') {
       formStart = null;
@@ -1705,8 +1711,21 @@ const KAApp = (() => {
 
   // ─── Hilfsfunktionen ──────────────────────
 
-  function imageTag(item) {
-    return `<img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}" loading="lazy" data-kategorie="${escapeHtml(item.kategorie)}">`;
+  function imageSources(item, detail) {
+    const large = detail && item.bild?.match(/^bilder(?:-neu)?\/([\w-]+\.webp)$/);
+    return [large && 'gross/' + large[1], item.bild].filter(Boolean);
+  }
+
+  function imageTag(item, detail = false) {
+    const [src, ...fallback] = imageSources(item, detail);
+    return `<img src="${escapeHtml(src)}" data-fallback="${escapeHtml(JSON.stringify(fallback))}" alt="${escapeHtml(item.name)}" loading="lazy" data-kategorie="${escapeHtml(item.kategorie)}">`;
+  }
+
+  function retryImage(img) {
+    const paths = JSON.parse(img.dataset.fallback || '[]');
+    if (!paths.length) return showEmoji(img);
+    img.src = paths.shift();
+    img.dataset.fallback = JSON.stringify(paths);
   }
 
   function showEmoji(img) {
@@ -1765,5 +1784,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { imageSources, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();

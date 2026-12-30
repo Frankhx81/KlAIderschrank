@@ -755,6 +755,12 @@
   });
 
   // ─── Version ───
+  test('App', 'Große Fassung nur im Detail mit kleiner Reserve', async () => {
+    const item = { bild: 'bilder/T1.webp' };
+    equal(KAApp.imageSources(item, true), ['gross/T1.webp', item.bild]);
+    equal(KAApp.imageSources(item), [item.bild]);
+  });
+
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
     const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
     const sw = await read('sw.js');
