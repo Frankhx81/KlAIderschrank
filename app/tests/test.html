@@ -809,6 +809,14 @@
     check(/\.pack-list \.check input\s*\{[^}]*width: 44px;[^}]*height: 44px/.test(css), 'Tippfläche');
   });
 
+  test('App', 'Hinweis nur im iPhone-Browser beim ersten Besuch', async () => {
+    equal(KAApp.offerInstall('iPhone', false), true);
+    equal(KAApp.offerInstall('iPhone', true), false);
+    equal(KAApp.offerInstall('Android', false), false);
+    KAData.setPreference('installSeen', true);
+    equal(KAApp.offerInstall('iPhone', false), false);
+  });
+
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
     const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
     const sw = await read('sw.js');

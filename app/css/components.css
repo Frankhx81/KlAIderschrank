@@ -1,4 +1,4 @@
-/* App-Version 1.8.6 */
+/* App-Version 1.8.7 */
 /* KlAIderschrank – Wiederverwendbare Komponenten */
 
 /* Buttons */
@@ -1187,3 +1187,5 @@
 .zoom[aria-pressed="true"] img { display: block; width: 200%; max-width: none; max-height: none; }
 
 .pack-list .check input { width: 44px; height: 44px; margin: 0; }
+
+#install-note { padding: 16px; background: var(--color-accent-bg); }

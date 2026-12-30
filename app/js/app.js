@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.6';
+  const VERSION = 'App-Version 1.8.7';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -85,7 +85,17 @@ const KAApp = (() => {
     }[character]));
   }
 
+  function offerInstall(agent, standalone) {
+    return /iPhone/i.test(agent) && !standalone && !KAData.getPreference('installSeen');
+  }
+
   async function init() {
+    if (offerInstall(navigator.userAgent, navigator.standalone || window.matchMedia('(display-mode: standalone)').matches)) {
+      const note = byId('install-note');
+      note.hidden = false;
+      KAData.setPreference('installSeen', true);
+      byId('dismiss-install').addEventListener('click', () => { note.hidden = true; });
+    }
     setupNavigation();
     setupHeute();
     setupStylist();
@@ -1829,5 +1839,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { imageSources, retryImage, sortedGarments, saleSummary, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();
