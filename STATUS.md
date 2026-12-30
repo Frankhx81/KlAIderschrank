@@ -1,2 +1,23 @@
-# Status 29.12.2026
-Quelle: vom Nutzer übermittelter lokaler Codex-Bestandsbericht, nicht unabhängig lokal geprüft. 206 Originalfotos, 10 vollständige Ausgabesets, 196 offen. Kein Python-Prozess bei Prüfung; letzter Startversuch 16:49. Manager erfasst vorhandene Sets erst nach Modellstart; Ursache des Startfehlers offen. IMG_4587 Bügelreste laut früherem Bericht. Kontaktübersicht, automatische QA und Bügelkorrektur fehlen. Kein strukturiertes Inventar, kein lokaler App-Code oder Git-Anbindung laut Bericht. Heutige Arbeiten und Tests stammen von ChatGPT/Codex. Originale Testartefakte noch lokal zu sichern; keine neuen Tests durchgeführt.
+# Status 30.12.2026
+
+## Bildverarbeitung — abgeschlossen
+- 206 Originalfotos vorhanden
+- 11 Gruppenfotos identifiziert und übersprungen (IMG_4580–4586, 4728, 4729, 4751, 4782)
+- 48 Crop-Dateien durch ChatGPT erstellt (Schuhe, Gürtel, Krawatten, Mützen)
+- Socken (IMG_4751): nicht gecroppt, Farbübersicht für Outfit-Kombination erfasst (~30 Paar, Farben: weiß, schwarz, navy, grau, braun, blau, rot, gemustert)
+- Unterwäsche (IMG_4782): übersprungen (irrelevant für Styling)
+- **245 Bilder freigestellt — 0 Fehler** (process_all.py, lokal auf Franks PC, 29.12.2026 21:56–22:41)
+- Ausgabeformate: Master (PNG, transparent), Inventar (800×800 WebP), Styling (1200×1200 WebP), Verkauf (2000×2000 JPG auf Weiß)
+- Stichprobe: Kleidung auf Bügel sauber freigestellt; flache Accessoires (Gürtel, Krawatten) haben leichte Hintergrund-Reste (rembg-Schwäche bei geringem Kontrast)
+- Verarbeitungsprotokoll: verarbeitungsprotokoll_claude.csv mit SHA-256-Hashes
+
+## Offene Aufgaben
+- Alte Gruppen-Duplikate aufräumen (cleanup_old_groups.py liegt bereit)
+- Kleidungsprofil-Katalog erstellen (Kategorie, Farbe, Material, Saison pro Teil)
+- App-Grundgerüst (HTML/CSS/JS, mobile-first) mit echten Daten
+- Jobrunner-Sicherheitsfreigabe (Issue #9)
+
+## Werkzeuge
+- process_all.py: Batch-Freistellung (lokal, Python + rembg)
+- cleanup_old_groups.py: Entfernt 7×4 alte Gruppen-Ausgaben
+- Verarbeitungsprotokoll: CSV mit Status, Zeiten, SHA-256
