@@ -18,6 +18,11 @@ import os
 import sys
 from pathlib import Path
 
+# Auf diesem Windows/CPU-Setup blockiert pymatting sonst bereits beim Import.
+# Die Freistellung selbst nutzt weiterhin das rembg-Modell; nur der optionale
+# JIT-Pfad von pymatting wird deaktiviert.
+os.environ.setdefault("NUMBA_DISABLE_JIT", "1")
+
 try:
     from PIL import Image
 except ImportError:
@@ -226,6 +231,7 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--test", action="store_true", help="10 Testbilder verarbeiten")
     group.add_argument("--all", action="store_true", help="Alle Bilder verarbeiten")
+    parser.add_argument("--resume", action="store_true", help="Vorhandene Ausgaben überspringen")
     group.add_argument("files", nargs="*", default=[], help="Einzelne Dateien")
     args = parser.parse_args()
 
@@ -266,6 +272,11 @@ def main():
         kategorie = kategorie_lookup.get(img_path.name, "unknown")
         output_path = output_dir / img_path.name
 
+        if args.resume and output_path.exists():
+            print(f"SKIP {img_path.name}: Ausgabe existiert bereits")
+            continue
+
+        print(f"START {img_path.name}", flush=True)
         result = fix_image(img_path, kategorie, output_path, session)
         results.append(result)
 
