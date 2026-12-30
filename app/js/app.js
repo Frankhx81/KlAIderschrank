@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.6.1';
+  const VERSION = 'App-Version 1.7.0';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -150,10 +150,9 @@ const KAApp = (() => {
 
   function renderPage() {
     if (currentPage === 'heute') renderHeute();
-    if (currentPage === 'stylist') renderPlanen();
-    if (currentPage === 'schrank') renderSchrank();
-    if (currentPage === 'entdecken') renderEntdecken();
-    if (currentPage === 'profil') renderProfil();
+    if (currentPage === 'stylist') { renderPlanen(); renderEntdecken(); }
+    if (currentPage === 'schrank') { renderSchrank(); renderProfil(); }
+    if (currentPage === 'verkaufen') renderVerkaufen();
   }
 
   // ─── Wetter ───────────────────────────────
@@ -1426,7 +1425,6 @@ const KAApp = (() => {
       `<li><strong>${GAP_OCCASIONS[gap.occasion]}, ${SLOT_LABELS[gap.slot]}:</strong> ${gapText(gap)}</li>`).join('');
 
     renderStyleDna();
-    renderVerkaufen();
   }
 
   /** Wofür der Schrank taugt und was davon gut ankommt. Ohne Stilprofile bleibt der Abschnitt weg. */
