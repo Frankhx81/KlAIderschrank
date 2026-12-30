@@ -36,7 +36,7 @@ Die Auswahl ist gezielt und nicht zufällig. Die Zahlen dürfen nicht auf alle 2
 
 ## Offen
 
-- Codex: das ergänzte 25. Teil blind prüfen sowie Auswahl und Schema bestätigen.
+- Codex hat Auswahl und Schema bestätigt und das 25. Teil nachgeliefert. Beide Analysen und der Vergleich sind damit abgeschlossen. Das 25. Teil zählt nicht für die blinde Kategoriewertung.
 - Nutzer hat am 30.12.2026 sechs Bildgruppen bestätigt: 13 Einträge sind 6 Teile, damit höchstens 236 verschiedene Einträge statt 243. Noch nicht in die Inventardaten übernommen.
 - Nutzer: eine weitere wahrscheinliche Doppelerfassung und einzelne Merkmale bestätigen.
 - Die vollständige Analyse aller 243 Einträge hat nicht begonnen und braucht eine Freigabe.
