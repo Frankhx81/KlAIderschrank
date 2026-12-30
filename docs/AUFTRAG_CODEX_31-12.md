@@ -10,7 +10,13 @@ Dieser Auftrag geht den Issues #12, #14 und #15 bis #21 vor, wo sie sich widersp
 
 - **Lauf auf Franks PC: nur Teil A (Fotos) und Teil C. Teil B überspringen,** auch wenn der Starttext das nicht erwähnt.
 - **Cloud (ChatGPT/Codex): nur Teil B (App).** Ergebnis ist Pull Request #22. Fotos gehen dort nicht, weil die Originale nur auf dem PC liegen.
-- Claude prüft Pull Request #22. Keiner führt ihn vorher zusammen.
+- **Stand 30.12., 23:50 Uhr:** Claude hat Pull Request #22 geprüft, fünf Fehler behoben (App 1.8.13) und B1 bis B12 in Chrome abgenommen. Der Prüfbericht steht im Pull Request. Zusammenführen und veröffentlichen erst nach Franks ausdrücklichem Ja.
+- **Teil B ist damit fertig. Nicht noch einmal bauen,** auch wenn die Kästchen unten bis zur Zusammenführung leer sind.
+- **Nacharbeit für die Cloud,** erst nach der Zusammenführung, eigener Branch und eigener Pull Request als Entwurf:
+  - [ ] N1: Fotos nicht ungefragt über Mobilfunk vorladen. Heute lädt die App alle 242 Fotos, rund 14 MB. Safari meldet die Verbindungsart nicht, deshalb eine Einstellung anbieten.
+  - [ ] N2: 29 von 242 Teilen haben bei „Passt gut zu“ keine Empfehlung. Ursache je Teil nennen, nur sinnvolle Fälle ergänzen.
+  - [ ] N3: Nicht vergebene Sterne sind im dunklen Modus zu blass (1,8 zu 1, Ziel 3 zu 1).
+- **Fotos bleiben das Wichtigste.** Die Detailansicht aus #22 erwartet die Fassung `gross` (A10) als `gross/<Dateiname>.webp` mit demselben Dateinamen wie in der Liste.
 
 ## Regeln
 
