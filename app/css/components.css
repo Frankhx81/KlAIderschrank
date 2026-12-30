@@ -1,4 +1,4 @@
-/* App-Version 1.3.0 */
+/* App-Version 1.4.0 */
 /* KlAIderschrank – Wiederverwendbare Komponenten */
 
 /* Buttons */
@@ -393,6 +393,60 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.plan-card h4 {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.pack-list {
+  margin: 4px 0 10px;
+}
+
+.pack-list .check {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pack-list input:checked ~ span {
+  opacity: 0.5;
+}
+
+.pack-img {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.pack-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.trip-looks {
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.trip-looks summary {
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trip-looks ol {
+  padding-left: 20px;
+}
+
+.form-error {
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  color: var(--color-danger);
 }
 
 /* Search */

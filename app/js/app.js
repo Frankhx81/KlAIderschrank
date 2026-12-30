@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.3.0';
+  const VERSION = 'App-Version 1.4.0';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -21,6 +21,20 @@ const KAApp = (() => {
     schick:       { label: 'Theater, gutes Essen, Einladung', regel: 'schick' },
     trauer:       { label: 'Trauerfeier', regel: 'trauer' },
   };
+  // Richtwerte für das Reisegepäck, Platz in Litern
+  const LUGGAGE = {
+    handgepaeck: { label: 'Handgepäck', liter: 40 },
+    koffer:      { label: 'Kleiner Koffer', liter: 65 },
+    auto:        { label: 'Auto', liter: 130 },
+  };
+  const TRIP_WEATHER = {
+    kalt: { label: 'kalt (unter 10°C)', condition: { kalt: true, warm: false, regen: false, temp: 4 } },
+    mild: { label: 'mild (10 bis 20°C)', condition: { kalt: false, warm: false, regen: false, temp: 15 } },
+    warm: { label: 'warm (über 20°C)', condition: { kalt: false, warm: true, regen: false, temp: 25 } },
+  };
+  const SPORT_SHARES = [[60, 'Ja, viel (Winter, 60 %)'], [50, 'Ja, etwa die Hälfte'], [40, 'Ja, wenig (Sommer, 40 %)'], [0, 'Nein']];
+  const MAX_TRIP_DAYS = 30;
+
   const COLLAGE_SLOTS = ['jacke', 'oberteil', 'hose', 'schuh'];
   const PULL_DISTANCE = 90; // Pixel bis zum Aktualisieren
   const MISSING = '[bitte ergänzen]';
@@ -363,9 +377,11 @@ const KAApp = (() => {
   function setupPlanen() {
     byId('btn-plan-week').addEventListener('click', planWeek);
     byId('btn-event').addEventListener('click', openEventForm);
+    byId('btn-trip').addEventListener('click', openTripForm);
     byId('btn-plan-undo').addEventListener('click', () => changePlanung(planUndo, null));
     byId('page-planen').addEventListener('change', e => {
       if (e.target.matches('.occasion-picker')) setDayOccasion(e.target.dataset.date, e.target.value);
+      if (e.target.matches('[data-pack]')) setPacked(e.target.dataset.trip, e.target.dataset.pack, e.target.checked);
     });
     byId('page-planen').addEventListener('click', e => {
       const btn = e.target.closest('[data-plan]');
@@ -375,6 +391,8 @@ const KAApp = (() => {
       if (plan === 'other-day') otherDayLook(key);
       if (plan === 'other-event') otherEventLook(key);
       if (plan === 'remove-event') removeEvent(key);
+      if (plan === 'other-trip') otherTripLooks(key);
+      if (plan === 'remove-trip') removeTrip(key);
     });
   }
 
@@ -397,7 +415,7 @@ const KAApp = (() => {
 
   const toIds = outfit => outfit && Object.fromEntries(Object.entries(outfit.slots).map(([slot, item]) => [slot, item.id]));
 
-  /** Teile, die schon an einem anderen Tag oder für einen Anlass in den nächsten 7 Tagen eingeplant sind. */
+  /** Teile, die schon an einem anderen Tag, für einen Anlass oder eine Reise in den nächsten 7 Tagen eingeplant sind. */
   function takenIds(planung, except) {
     const days = Object.entries(planung.plan)
       .filter(([date, day]) => date !== except && day.look)
@@ -405,7 +423,10 @@ const KAApp = (() => {
     const reserved = planung.events
       .filter(event => event.id !== except && event.look && event.datum >= KAData.today() && event.datum <= KAData.today(7))
       .flatMap(event => Object.values(event.look));
-    return new Set([...days, ...reserved]);
+    const luggage = planung.trips
+      .filter(trip => trip.id !== except && trip.bis >= KAData.today() && trip.von <= KAData.today(7))
+      .flatMap(trip => trip.looks.flatMap(look => Object.values(look)));
+    return new Set([...days, ...reserved, ...luggage]);
   }
 
   /** Neuer Look für einen Tag oder Anlass. `current` ist der bisherige, seine Teile werden möglichst vermieden. */
@@ -430,7 +451,7 @@ const KAApp = (() => {
     planung.plan = {};
     weekDates().forEach(date => {
       const { anlass = defaultOccasion(date), look = null } = old[date] || {};
-      planung.plan[date] = { anlass, look: newLook(planung, date, anlass, date, look) };
+      planung.plan[date] = { anlass, look: tripOn(planung, date) ? null : newLook(planung, date, anlass, date, look) };
     });
     changePlanung(planung, before);
   }
@@ -494,6 +515,197 @@ const KAApp = (() => {
     changePlanung(planung, before);
   }
 
+  // ─── Reisegepäck ───
+
+  const tripOn = (planung, date) => planung.trips.find(trip => trip.von <= date && date <= trip.bis);
+  const tripTitle = trip => trip.name || 'Reise';
+
+  function tripDays(trip) {
+    return Math.round((new Date(`${trip.bis}T12:00`) - new Date(`${trip.von}T12:00`)) / 86400000) + 1;
+  }
+
+  /** Vorauswahl nach Jahreszeit: im Winter viel Sportgepäck, im Sommer wenig. */
+  function tripSeason(date) {
+    const month = Number(date.slice(5, 7));
+    if (month >= 11 || month <= 3) return { wetter: 'kalt', sport: 60 };
+    if (month >= 6 && month <= 8) return { wetter: 'warm', sport: 40 };
+    return { wetter: 'mild', sport: 50 };
+  }
+
+  /** Platz für Kleidung: Gepäck ohne Sportsachen, Kulturbeutel und Wäsche. */
+  function tripSpace(trip) {
+    const { liter } = LUGGAGE[trip.groesse] || LUGGAGE.koffer;
+    return Math.max(0, Math.round(liter * (1 - trip.sport / 100) - 4 - Math.min(tripDays(trip), 7)));
+  }
+
+  function planTrip(planung, trip) {
+    const weather = (TRIP_WEATHER[trip.wetter] || TRIP_WEATHER.mild).condition;
+    const avoid = takenIds(planung, trip.id);
+    trip.looks.forEach(look => Object.values(look).forEach(id => avoid.add(id)));
+    return KAOutfits.pack(tripDays(trip), trip.anlass, weather, tripSpace(trip), avoid).map(toIds);
+  }
+
+  function openTripForm() {
+    const options = (list, chosen) => list.map(([key, label]) => `<option value="${key}"${key === chosen ? ' selected' : ''}>${label}</option>`).join('');
+    const labels = source => Object.entries(source).map(([key, { label }]) => [key, label]);
+    const season = tripSeason(KAData.today());
+    openModal(`
+      <h2 id="modal-title">Reise anlegen</h2>
+      <form id="trip-form">
+        <div class="form-grid">
+          <label class="field field-wide">Wohin? (freiwillig, bleibt auf diesem Gerät)
+            <input type="text" name="name" maxlength="60" placeholder="z.B. Skiurlaub"></label>
+          <label class="field">Von
+            <input type="date" name="von" min="${KAData.today()}" required></label>
+          <label class="field">Bis
+            <input type="date" name="bis" min="${KAData.today()}" required></label>
+          <label class="field field-wide">Womit reist du?
+            <select name="groesse">${options(labels(LUGGAGE), 'koffer')}</select></label>
+          <label class="field field-wide">Kommt Sportgepäck mit?
+            <select name="sport">${options(SPORT_SHARES, season.sport)}</select></label>
+          <label class="field field-wide">Wie wird das Wetter dort?
+            <select name="wetter">${options(labels(TRIP_WEATHER), season.wetter)}</select></label>
+          <label class="field field-wide">Überwiegend für
+            <select name="anlass">${options([['freizeit', 'Freizeit'], ['buero', 'Büro'], ['ausgehen', 'Ausgehen']], 'freizeit')}</select></label>
+        </div>
+        <p class="form-error" id="trip-error" role="alert" hidden></p>
+        <div class="detail-actions">
+          <button type="submit" class="btn btn-primary">Packliste erstellen</button>
+          <button type="button" class="btn btn-secondary" data-action="close">Abbrechen</button>
+        </div>
+      </form>`);
+
+    // Reisedatum bestimmt die Vorauswahl, bis der Nutzer selbst etwas anderes wählt
+    const { von, bis, sport, wetter } = byId('trip-form').elements;
+    [sport, wetter, bis].forEach(field => field.addEventListener('change', () => { field.dataset.own = '1'; }));
+    von.addEventListener('change', () => {
+      if (!von.value) return;
+      const suggestion = tripSeason(von.value);
+      if (!sport.dataset.own) sport.value = suggestion.sport;
+      if (!wetter.dataset.own) wetter.value = suggestion.wetter;
+      bis.min = von.value;
+      if (!bis.dataset.own || bis.value < von.value) bis.value = von.value;
+    });
+  }
+
+  function saveTrip(form) {
+    const values = Object.fromEntries(new FormData(form));
+    const trip = { ...values, id: `reise-${Date.now()}`, sport: Number(values.sport), looks: [], gepackt: [] };
+    const days = tripDays(trip);
+    const before = KAData.getPlanung();
+    const planung = KAData.getPlanung();
+    let error = '';
+    if (!(days >= 1)) error = 'Das Ende liegt vor dem Anfang.';
+    else if (days > MAX_TRIP_DAYS) error = `Bitte höchstens ${MAX_TRIP_DAYS} Tage angeben.`;
+    else {
+      trip.looks = planTrip(planung, trip);
+      if (!trip.looks.length) error = 'Dafür fehlt ein verfügbares Oberteil oder eine Hose. Sieh im Schrank nach.';
+    }
+    if (error) {
+      byId('trip-error').textContent = error;
+      byId('trip-error').hidden = false;
+      return;
+    }
+    planung.trips.push(trip);
+    // An Reisetagen braucht es zu Hause keinen Look
+    Object.keys(planung.plan).filter(date => trip.von <= date && date <= trip.bis).forEach(date => { planung.plan[date].look = null; });
+    closeModal();
+    changePlanung(planung, before);
+  }
+
+  function otherTripLooks(id) {
+    const before = KAData.getPlanung();
+    const planung = KAData.getPlanung();
+    const trip = planung.trips.find(t => t.id === id);
+    trip.looks = planTrip(planung, trip);
+    const parts = new Set(trip.looks.flatMap(look => Object.values(look)));
+    trip.gepackt = trip.gepackt.filter(key => parts.has(key) || key.startsWith('extra-'));
+    changePlanung(planung, before);
+  }
+
+  function removeTrip(id) {
+    const before = KAData.getPlanung();
+    changePlanung({ ...before, trips: before.trips.filter(trip => trip.id !== id) }, before);
+  }
+
+  function setPacked(id, key, packed) {
+    const planung = KAData.getPlanung();
+    const trip = planung.trips.find(t => t.id === id);
+    trip.gepackt = trip.gepackt.filter(k => k !== key);
+    if (packed) trip.gepackt.push(key);
+    KAData.setPlanung(planung);
+    // „Rückgängig“ würde sonst auch die Häkchen zurücknehmen
+    planUndo = null;
+    byId('btn-plan-undo').hidden = true;
+    byId('trip-list').querySelector(`[data-trip-count="${CSS.escape(id)}"]`).textContent = packedText(trip);
+  }
+
+  /** Alles, was in den Koffer kommt: Teile aus dem Schrank und das Übliche. */
+  function packingList(trip) {
+    const worn = Object.values(trip.looks[0] || {});
+    const ids = [...new Set(trip.looks.flatMap(look => Object.values(look)))].filter(id => !worn.includes(id));
+    const items = ids.map(KAData.getById).filter(Boolean);
+    const days = Math.min(tripDays(trip), 7);
+    const extras = [
+      ['extra-waesche', `Unterwäsche und Socken für ${days} ${days === 1 ? 'Tag' : 'Tage'}`],
+      ['extra-kultur', 'Kulturbeutel'],
+      ['extra-laden', 'Ladegerät'],
+      ...(trip.sport ? [['extra-sport', 'Sportgepäck']] : []),
+    ];
+    return { items, entries: [...items.map(item => [item.id, item.name]), ...extras] };
+  }
+
+  function packedText(trip) {
+    const { entries } = packingList(trip);
+    return `${entries.filter(([key]) => trip.gepackt.includes(key)).length} von ${entries.length} eingepackt`;
+  }
+
+  function tripHints(trip, items) {
+    const hints = [];
+    const tops = new Set(trip.looks.map(look => look.oberteil)).size;
+    const days = tripDays(trip);
+    if (tops < days) hints.push(`${tops} ${tops === 1 ? 'Oberteil' : 'Oberteile'} für ${days} Tage: Unterwegs einmal waschen oder etwas doppelt tragen.`);
+    const parts = [...Object.values(trip.looks[0] || {}).map(KAData.getById).filter(Boolean), ...items];
+    const missing = parts.filter(item => item.status !== 'verfuegbar').map(item => item.name);
+    if (missing.length) hints.push(`Gerade nicht verfügbar: ${missing.join(', ')}.`);
+    return hints;
+  }
+
+  function renderTrips(planung) {
+    byId('trip-list').innerHTML = [...planung.trips].sort((a, b) => a.von.localeCompare(b.von)).map(trip => {
+      const key = escapeHtml(trip.id);
+      const { items, entries } = packingList(trip);
+      const used = items.reduce((sum, item) => sum + KAOutfits.volume(item), 0);
+      const facts = [
+        `${formatDate(trip.von)} bis ${formatDate(trip.bis)}${trip.bis < KAData.today() ? ' (vorbei)' : ''}`,
+        (LUGGAGE[trip.groesse] || LUGGAGE.koffer).label,
+        trip.sport ? `Sportgepäck ${trip.sport} %` : 'ohne Sportgepäck',
+        (TRIP_WEATHER[trip.wetter] || TRIP_WEATHER.mild).label,
+      ];
+      return `
+        <div class="plan-card">
+          <h3>${escapeHtml(tripTitle(trip))}</h3>
+          <p class="plan-weather">${facts.join(' · ')}</p>
+          <h4>Am Reisetag anziehen</h4>
+          ${planLook(trip.looks[0])}
+          <h4>Einpacken</h4>
+          <p class="plan-weather"><span data-trip-count="${key}">${packedText(trip)}</span> · Kleidung etwa ${used} von ${tripSpace(trip)} Litern</p>
+          <div class="pack-list">${entries.map(([entry, label]) => `
+            <label class="check"><input type="checkbox" data-trip="${key}" data-pack="${escapeHtml(entry)}"${trip.gepackt.includes(entry) ? ' checked' : ''}>
+              ${KAData.getById(entry) ? `<span class="pack-img">${imageTag(KAData.getById(entry))}</span>` : ''}<span>${escapeHtml(label)}</span></label>`).join('')}
+          </div>
+          ${tripHints(trip, items).map(hint => `<p class="plan-hint">${escapeHtml(hint)}</p>`).join('')}
+          <details class="trip-looks"><summary>Looks je Tag</summary>
+            <ol>${trip.looks.map(look => `<li>${COLLAGE_SLOTS.map(slot => KAData.getById(look[slot])).filter(Boolean).map(item => escapeHtml(item.name)).join(' · ')}</li>`).join('')}</ol>
+          </details>
+          <div class="plan-actions">
+            ${trip.bis < KAData.today() ? '' : `<button type="button" class="btn btn-secondary btn-small" data-plan="other-trip" data-key="${key}">Andere Auswahl</button>`}
+            <button type="button" class="btn btn-secondary btn-small" data-plan="remove-trip" data-key="${key}">Entfernen</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
   /** Hält gespeicherte Looks aktuell, zum Beispiel bei neuer Vorhersage oder wenn ein Teil in der Wäsche ist. */
   function refreshPlanung() {
     const planung = KAData.getPlanung();
@@ -519,6 +731,7 @@ const KAApp = (() => {
     byId('week-list').innerHTML = weekDates().map(date => {
       const { anlass = defaultOccasion(date), look = null } = planung.plan[date] || {};
       const events = planung.events.filter(event => event.datum === date);
+      const trip = tripOn(planung, date);
       return `
         <div class="plan-card" data-date="${date}">
           <div class="plan-head">
@@ -527,8 +740,8 @@ const KAApp = (() => {
               `<option value="${option.value}"${option.value === anlass ? ' selected' : ''}>${option.textContent}</option>`).join('')}</select>
           </div>
           ${events.map(event => `<p class="plan-hint">An diesem Tag: ${escapeHtml(eventTitle(event))}, siehe unten</p>`).join('')}
-          ${planLook(look)}
-          ${look ? `<button type="button" class="btn btn-secondary btn-small" data-plan="other-day" data-key="${date}">Anderer Look</button>` : ''}
+          ${trip ? `<p class="plan-hint">Auf Reise: ${escapeHtml(tripTitle(trip))}, siehe unten</p>` : planLook(look)}
+          ${look && !trip ? `<button type="button" class="btn btn-secondary btn-small" data-plan="other-day" data-key="${date}">Anderer Look</button>` : ''}
         </div>`;
     }).join('');
 
@@ -547,6 +760,8 @@ const KAApp = (() => {
           </div>
         </div>`;
     }).join('');
+
+    renderTrips(planung);
   }
 
   function eventTitle(event) {
@@ -694,6 +909,7 @@ const KAApp = (() => {
       e.preventDefault();
       if (e.target.id === 'correct-form') saveCorrection(e.target);
       if (e.target.id === 'event-form') saveEvent(e.target);
+      if (e.target.id === 'trip-form') saveTrip(e.target);
       if (e.target.id === 'feedback-form') {
         KAData.setAppFeedback(new FormData(e.target).get('text'));
         closeModal();

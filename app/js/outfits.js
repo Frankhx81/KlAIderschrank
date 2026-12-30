@@ -1,4 +1,4 @@
-/* App-Version 1.3.0 */
+/* App-Version 1.4.0 */
 /**
  * KlAIderschrank – Outfit-Vorschläge (regelbasiert)
  *
@@ -267,6 +267,53 @@ const KAOutfits = (() => {
     return describe(slots, outfit.score, condition);
   }
 
+  /** Geschätzter Platzbedarf im Gepäck in Litern. */
+  function volume(item) {
+    if (OUTFIT_SLOTS.schuh.includes(item.kategorie)) return 6;
+    if (OUTFIT_SLOTS.jacke.includes(item.kategorie)) return 8;
+    if (OUTFIT_SLOTS.hose.includes(item.kategorie)) return 3;
+    return item.waerme >= 3 ? 4 : 2;
+  }
+
+  /**
+   * Looks für eine Reise mit möglichst wenigen Teilen. Der erste Look wird am
+   * Reisetag getragen und braucht keinen Platz, alles Weitere muss in `liter` passen.
+   * Reicht der Platz nicht oder dauert die Reise länger als eine Woche, wiederholen sich Teile.
+   */
+  function pack(days, occasion, weather, liter, avoid = new Set()) {
+    const condition = forOccasion(weather, occasion);
+    const first = suggest(occasion, condition, 1, avoid)[0];
+    if (!first) return [];
+
+    const bySlot = candidates(occasion, condition, avoid);
+    const chosen = Object.fromEntries(['oberteil', 'hose', 'schuh'].map(slot => [slot, first.slots[slot] ? [first.slots[slot]] : []]));
+    let left = liter;
+    const add = slot => {
+      const options = bySlot[slot].filter(item => !chosen[slot].includes(item) && volume(item) <= left);
+      const choice = pickWeighted(rank(slot, options, first.slots, occasion, condition));
+      if (!choice) return;
+      chosen[slot].push(choice.item);
+      left -= volume(choice.item);
+    };
+
+    // Oberteile zuerst, nach jedem zweiten eine Hose, Schuhe nur wenn dann noch Platz ist
+    for (let day = 1; day < Math.min(days, 7); day++) {
+      add('oberteil');
+      if (day % 3 === 2) add('hose');
+    }
+    if (days >= 3) add('schuh');
+
+    return Array.from({ length: days }, (_, day) => {
+      const turn = (list, step) => list[Math.floor(day / step) % list.length];
+      const slots = { ...first.slots, oberteil: turn(chosen.oberteil, 1), hose: turn(chosen.hose, 2) };
+      if (chosen.schuh.length) slots.schuh = turn(chosen.schuh, 1);
+      if (KAData.getLookFeedback(slots.oberteil.id, slots.hose.id) === -1) {
+        slots.hose = chosen.hose.find(item => KAData.getLookFeedback(slots.oberteil.id, item.id) !== -1) || slots.hose;
+      }
+      return describe(slots, first.score, condition);
+    });
+  }
+
   function scoreItems(items, minLevel, condition) {
     const profile = KAData.getProfile() || {};
     const [styleMin, styleMax] = STYLE_FORMALITY[profile.stil] || [0, 5];
@@ -341,5 +388,5 @@ const KAOutfits = (() => {
     return 'Lässig';
   }
 
-  return { suggest, swap, repair, colorBonus, scoreItems };
+  return { suggest, swap, repair, pack, volume, colorBonus, scoreItems };
 })();

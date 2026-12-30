@@ -1,40 +1,24 @@
-# Konzept: Reisegepäck
+# Reisegepäck
 
-Stand 30.12.2026. Noch nicht gebaut. Entscheidungen von Frank stehen unten offen.
+Stand 30.12.2026. Erste Fassung ab App-Version 1.4, Seite „Planen“.
 
-## Ziel
-Frank gibt Reiseziel, Zeitraum und Anlässe an. Die App schlägt eine Packliste mit möglichst wenigen Teilen vor, aus denen sich für jeden Tag ein Look ergibt.
+## Vorgaben von Frank
+- Typische Größen: Handgepäck, kleiner Koffer, Auto.
+- Meist kommt Sportgepäck mit, im Winter mehr, im Sommer weniger. Schnell ist die Hälfte des Koffers weg. Die App fragt bei jeder Reise danach.
 
-## Ablauf
-1. Reise anlegen auf der Seite „Planen“: Name, Ort, von, bis.
-2. Je Tag den Anlass wählen, zum Beispiel Freizeit, Büro, Ausgehen, Sport oder festlich.
-3. Gepäckgröße wählen: Handgepäck oder Koffer.
-4. Die App zeigt die Looks je Tag und daraus die Packliste.
-5. Beim Packen Teile abhaken. Nach der Reise alles Getragene mit einem Tippen in die Wäsche geben.
+## Gebaut
+- Reise anlegen: Name, von, bis, Größe, Sportgepäck, Wetter von Hand, überwiegender Anlass.
+- Richtwerte (geschätzt): Handgepäck 40 Liter, kleiner Koffer 65 Liter, Auto 130 Liter.
+- Sportgepäck: Vorauswahl nach Reisedatum. November bis März 60 %, Juni bis August 40 %, sonst 50 %. Auch „Nein“ ist möglich.
+- Vom Rest gehen Kulturbeutel und Wäsche ab. Was bleibt, wird mit Kleidung gefüllt: zuerst Oberteile, dann Hosen, zuletzt ein zweites Paar Schuhe.
+- Der Look vom Reisetag wird getragen und braucht keinen Platz. Die Jacke wird nicht doppelt mitgenommen.
+- Packliste zum Abhaken mit Unterwäsche, Kulturbeutel, Ladegerät und Sportgepäck. Looks je Tag.
+- Reicht der Platz nicht für jeden Tag, sagt die App das.
+- Reisetage zeigt die Wochengarderobe als „Auf Reise“. Eingeplante Teile bleiben in der Woche davor möglichst frei.
 
-## Regeln
-- Anders als in der Woche ist Wiederholung erwünscht: Hosen, Jacken und Schuhe mehrfach nutzen, Oberteile je Tag wechseln.
-- Zuerst Schuhe und Jacke festlegen, sie brauchen am meisten Platz. Richtwert Handgepäck: 2 Paar Schuhe und 1 Jacke einschließlich der am Reisetag getragenen.
-- Teile auf der Packliste sind während der Reise in der Wochengarderobe zu Hause nicht verfügbar.
-- Unterwäsche, Socken, Ladegerät und Ähnliches stehen nicht im Katalog. Dafür gibt es eine feste, anpassbare Zusatzliste mit Stückzahl nach Reisetagen.
-
-## Was schon vorhanden ist
-- `KAOutfits.suggest` mit `avoid` (Teile meiden) und die Kleiderregeln für besondere Anlässe
-- Planung je Datum im Nutzerstand samt Export
-- Vorhersage je Tag, bisher nur für Lüneburg
-
-## Was fehlt
-- Gegenstück zu `avoid`: bereits eingepackte Teile bevorzugen
-- Wetter am Reiseziel. Die Ortssuche von Open-Meteo ist kostenlos und braucht keinen Schlüssel. Übertragen wird dabei der Ortsname, das braucht Franks Zustimmung.
-- Vorhersagen reichen nur begrenzt voraus. Bei früher Planung fragt die App nach der erwarteten Temperatur und gleicht kurz vor der Abreise ab.
-
-## Reihenfolge
-1. Wochengarderobe im Alltag erproben
-2. Packliste ohne Wetterdienst, Temperatur von Hand
-3. Wetter am Reiseziel
-4. Zusatzliste und Abhaken
-
-## Offene Entscheidungen für Frank
-- Darf der Ortsname an Open-Meteo gehen?
-- Reist Frank meist mit Handgepäck oder mit Koffer?
-- Soll die Packliste auch für Familienmitglieder gelten?
+## Noch offen
+- Anlass je Reisetag, zum Beispiel ein festlicher Abend
+- Einzelne Teile der Packliste tauschen, Reise nachträglich ändern
+- Nach der Rückkehr alles Getragene mit einem Tippen in die Wäsche geben
+- Eigene Zusatzliste
+- Wetter am Reiseziel. Die Ortssuche von Open-Meteo ist kostenlos, dabei würde der Ortsname übertragen. Das braucht Franks Zustimmung.

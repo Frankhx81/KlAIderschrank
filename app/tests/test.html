@@ -302,19 +302,50 @@
     const look = { oberteil: data[0].id, hose: data[1].id };
     const event = { id: 'e1', art: 'hochzeit', name: 'Anna', datum: KAData.today(30), look };
     const tomorrow = { [KAData.today(1)]: { anlass: 'buero', look } };
-    const expected = { plan: tomorrow, events: [event] };
+    const trip = { id: 'r1', name: 'Ski', von: KAData.today(5), bis: KAData.today(7), groesse: 'koffer', sport: 60, wetter: 'kalt', anlass: 'freizeit', looks: [look], gepackt: ['extra-kultur'] };
+    const expected = { plan: tomorrow, events: [event], trips: [trip] };
     await load(data);
     KAData.setPlanung({
       plan: { ...tomorrow, [KAData.today(-1)]: { anlass: 'buero', look }, morgen: { anlass: 'buero', look }, [KAData.today(2)]: { anlass: 'mond', look } },
       events: [{ ...event, look: { ...look, hut: 'x' } }, { id: 'e2', datum: 'bald' }, null],
+      trips: [{ ...trip, fremd: 1 }, { ...trip, id: 'r2', bis: KAData.today(4) }, { id: 'r3' }, null],
     });
     equal(KAData.getPlanung(), expected);
     await load(data);
     equal(KAData.getPlanung(), expected, 'nach dem Neuladen');
     const saved = KAData.exportState();
-    KAData.setPlanung({ plan: {}, events: [] });
+    KAData.setPlanung({ plan: {}, events: [], trips: [] });
     KAData.importState(KAData.readExport(saved));
     equal(KAData.getPlanung(), expected, 'nach dem Einlesen');
+  });
+  const packed = looks => { const worn = looks[0].items; return [...new Set(looks.flatMap(o => o.items))].filter(i => !worn.includes(i)); };
+  const liters = looks => packed(looks).reduce((sum, item) => sum + KAOutfits.volume(item), 0);
+  const travelWardrobe = () => [
+    ...Array.from({ length: 12 }, () => garment('tshirt', 1, 1)), ...Array.from({ length: 6 }, () => garment('hoodie', 1, 3)),
+    ...Array.from({ length: 6 }, () => garment('jeans', 2, 2)), ...Array.from({ length: 4 }, () => garment('sneaker', 1, 1)), garment('jacke', 2, 4), garment('jacke', 2, 4),
+  ];
+  test('Planung', 'Reisegepäck passt in den Platz und deckt jeden Tag ab', async () => {
+    await load(travelWardrobe());
+    for (const space of [0, 5, 12, 30, 100]) {
+      for (const days of [1, 2, 5, 12]) {
+        for (let i = 0; i < 10; i++) {
+          const looks = KAOutfits.pack(days, 'freizeit', WEATHER.winterregen, space);
+          equal([looks.length, looks.every(o => o.slots.oberteil && o.slots.hose)], [days, true]);
+          check(liters(looks) <= space, `${liters(looks)} Liter in ${space}`);
+          check(new Set(looks.map(o => o.slots.jacke && o.slots.jacke.id)).size === 1, 'mehr als eine Jacke');
+        }
+      }
+    }
+  });
+  test('Planung', 'mehr Platz bringt mehr Abwechslung, ohne Platz bleibt es beim Reiselook', async () => {
+    await load(travelWardrobe());
+    const tops = space => new Set(KAOutfits.pack(5, 'freizeit', WEATHER.sommer, space).map(o => o.slots.oberteil.id)).size;
+    equal([tops(0), tops(100)], [1, 5]);
+    equal(packed(KAOutfits.pack(1, 'freizeit', WEATHER.sommer, 100)).length, 0, 'Tagesreise');
+  });
+  test('Planung', 'Reise ohne Hose im Schrank ergibt keine Packliste', async () => {
+    await load([garment('hemd', 4, 2)]);
+    equal(KAOutfits.pack(3, 'freizeit', WEATHER.herbst, 50), []);
   });
   test('Planung', 'Tage heißen Heute und Morgen', async () => {
     const labels = [0, 1, 2].map(n => KAApp.dayLabel(KAData.today(n)));

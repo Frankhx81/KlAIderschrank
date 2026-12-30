@@ -1,4 +1,4 @@
-/* App-Version 1.3.0 */
+/* App-Version 1.4.0 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -61,6 +61,7 @@ const KAData = (() => {
 
   let plan = {}; // { 'JJJJ-MM-TT': { anlass, look: { Slot: id } oder null } }
   let events = []; // besondere Anlässe: [{ id, art, name, datum, look }]
+  let trips = []; // Reisen: [{ id, name, von, bis, groesse, sport, wetter, anlass, looks, gepackt }]
 
   // Kategorien mit Standardwerten
   const CATEGORY_DEFAULTS = {
@@ -236,7 +237,7 @@ const KAData = (() => {
     wearHistory = state && Array.isArray(state.wearHistory) ? state.wearHistory : [];
     appFeedback = state && typeof state.appFeedback === 'string' ? state.appFeedback : '';
     lookFeedback = state && state.lookFeedback && typeof state.lookFeedback === 'object' ? state.lookFeedback : {};
-    ({ plan, events } = cleanPlanung(state));
+    ({ plan, events, trips } = cleanPlanung(state));
   }
 
   /** Liest den Nutzerstand. Gibt true zurück, wenn er aus dem alten Format übernommen wurde. */
@@ -289,7 +290,7 @@ const KAData = (() => {
   }
 
   function save() {
-    const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback, appFeedback, plan, events });
+    const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback, appFeedback, plan, events, trips });
     let previous;
     try {
       previous = localStorage.getItem(STORAGE_STATE);
@@ -493,7 +494,7 @@ const KAData = (() => {
     return Object.keys(lookFeedback).filter(key => lookFeedback[key] === 1).map(key => key.split('|'));
   }
 
-  /** Lässt nur gültige Einträge der Wochenplanung und der besonderen Anlässe übrig. */
+  /** Lässt nur gültige Einträge von Wochenplanung, besonderen Anlässen und Reisen übrig. */
   function cleanPlanung(raw) {
     const isDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
     const cleanLook = look => {
@@ -513,17 +514,31 @@ const KAData = (() => {
           datum: event.datum,
           look: cleanLook(event.look),
         })),
+      trips: (raw && Array.isArray(raw.trips) ? raw.trips : [])
+        .filter(trip => trip && typeof trip.id === 'string' && isDate(trip.von) && isDate(trip.bis) && trip.von <= trip.bis && OCCASIONS.includes(trip.anlass))
+        .map(trip => ({
+          id: trip.id,
+          name: String(trip.name || '').trim().slice(0, 60),
+          von: trip.von,
+          bis: trip.bis,
+          groesse: String(trip.groesse || ''),
+          sport: Number.isFinite(trip.sport) ? Math.max(0, Math.min(90, trip.sport)) : 0, // Anteil am Platz in Prozent
+          wetter: String(trip.wetter || ''),
+          anlass: trip.anlass,
+          looks: (Array.isArray(trip.looks) ? trip.looks : []).map(cleanLook).filter(Boolean),
+          gepackt: (Array.isArray(trip.gepackt) ? trip.gepackt : []).filter(key => typeof key === 'string'),
+        })),
     };
   }
 
-  /** Kopie von Wochenplan und Anlässen. Änderungen gelten erst mit setPlanung. */
+  /** Kopie von Wochenplan, Anlässen und Reisen. Änderungen gelten erst mit setPlanung. */
   function getPlanung() {
-    return cleanPlanung({ plan, events });
+    return cleanPlanung({ plan, events, trips });
   }
 
-  /** Speichert Wochenplan und Anlässe. Vergangene Tage fallen aus dem Wochenplan. */
+  /** Speichert Wochenplan, Anlässe und Reisen. Vergangene Tage fallen aus dem Wochenplan. */
   function setPlanung(planung) {
-    ({ plan, events } = cleanPlanung(planung));
+    ({ plan, events, trips } = cleanPlanung(planung));
     Object.keys(plan).filter(date => date < today()).forEach(date => delete plan[date]);
     save();
   }
@@ -554,6 +569,7 @@ const KAData = (() => {
       appFeedback,
       plan,
       events,
+      trips,
       korrekturen: getCorrections(), // zum Übernehmen in den Katalog
     }, null, 2);
   }
