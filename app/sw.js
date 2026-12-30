@@ -1,14 +1,14 @@
 /**
  * KlAIderschrank – Service Worker
  *
- * App-Dateien und Bilder: zuerst aus dem Cache. kleidung.json: zuerst aus dem Netz.
+ * App-Dateien und Bilder: zuerst aus dem Cache. Katalog und Vorschläge: zuerst aus dem Netz.
  *
  * Bei jeder Veröffentlichung, sonst sehen bestehende Nutzer weiter die alten Dateien:
  * - App-Dateien geändert: python scripts/version_setzen.py 1.3.0
  * - nur Bilder geändert: BILDER_STAND um 1 erhöhen
  */
 
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.5.0';
 const BILDER_STAND = 1;
 const CACHE = `klaiderschrank-${APP_VERSION}-${BILDER_STAND}`;
 
@@ -26,6 +26,7 @@ const APP_FILES = [
   'icons/icon-180.png',
   'icons/icon-192.png',
 ];
+const DATA_FILES = ['kleidung.json', 'vorschlaege.json'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const ROOT = new URL('./', self.location).href;
 
@@ -34,7 +35,7 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE);
     await Promise.all(APP_FILES.map(file => loadChecked(cache, file)));
     // Ohne Katalog startet die App trotzdem, deshalb darf dieser Abruf scheitern
-    await cache.add(new Request('kleidung.json', { cache: 'reload' })).catch(() => {});
+    await Promise.all(DATA_FILES.map(file => cache.add(new Request(file, { cache: 'reload' })).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -82,7 +83,7 @@ self.addEventListener('fetch', event => {
     if (path === '' || path === 'index.html') event.respondWith(cacheFirst(request, './'));
     return;
   }
-  event.respondWith(path === 'kleidung.json' ? networkFirst(request) : cacheFirst(request));
+  event.respondWith(DATA_FILES.includes(path) ? networkFirst(request, path) : cacheFirst(request));
 });
 
 async function cacheFirst(request, key = request) {
@@ -95,14 +96,14 @@ async function cacheFirst(request, key = request) {
   return response;
 }
 
-async function networkFirst(request) {
+async function networkFirst(request, key) {
   const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request);
-    if (response.ok) await store(cache, 'kleidung.json', response);
+    if (response.ok) await store(cache, key, response);
     return response;
   } catch (e) {
-    const cached = await cache.match('kleidung.json');
+    const cached = await cache.match(key);
     if (cached) return cached;
     throw e;
   }

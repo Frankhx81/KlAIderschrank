@@ -1,4 +1,4 @@
-/* App-Version 1.4.1 */
+/* App-Version 1.5.0 */
 /**
  * KlAIderschrank – Outfit-Vorschläge (regelbasiert)
  *
@@ -51,6 +51,7 @@ const KAOutfits = (() => {
   // Unter dieser Temperatur keine kurzen Hosen und offenen Schuhe
   const MIN_TEMP_KURZ = 15;
   const KURZE_TEILE = ['shorts', 'sandale'];
+  const VESTS = ['weste', 'tracht_weste']; // ersetzen bei Kälte keine Jacke
 
   // Slots, die ein Outfit braucht
   const OUTFIT_SLOTS = {
@@ -136,6 +137,7 @@ const KAOutfits = (() => {
     for (const [slot, cats] of Object.entries(OUTFIT_SLOTS)) {
       bySlot[slot] = narrow(available.filter(g => cats.includes(g.kategorie)), [
         g => slot !== 'jacke' || !condition.regen || g.regenfest,
+        g => slot !== 'jacke' || !condition.kalt || !VESTS.includes(g.kategorie),
         g => condition.temp === null || condition.temp >= MIN_TEMP_KURZ || !KURZE_TEILE.includes(g.kategorie),
         g => !condition.warm || g.waerme <= 2,
         g => !OCCASION_CATEGORIES[occasion] || OCCASION_CATEGORIES[occasion].includes(g.kategorie),
@@ -314,6 +316,47 @@ const KAOutfits = (() => {
     });
   }
 
+  /** Look um ein vorgegebenes Teil herum. Ohne passende Partner null. */
+  function around(item, occasion, weather) {
+    const condition = forOccasion(weather, occasion);
+    const slot = slotOf(item);
+    const bySlot = candidates(occasion, condition);
+    if (!slot || REQUIRED_SLOTS.some(name => name !== slot && !bySlot[name].length)) return null;
+    return buildOutfit(bySlot, occasion, slot === 'jacke' ? { ...condition, kalt: true } : condition, { [slot]: item });
+  }
+
+  function slotOf(item) {
+    return Object.keys(OUTFIT_SLOTS).find(slot => OUTFIT_SLOTS[slot].includes(item.kategorie));
+  }
+
+  /** Passende Teile, die am längsten nicht dran waren, aus jedem Bereich eines. */
+  function rediscover(occasion, weather) {
+    const condition = forOccasion(weather, occasion);
+    const bySlot = candidates(occasion, condition);
+    return ['oberteil', 'hose', 'schuh', ...(needsJacket(condition) ? ['jacke'] : [])]
+      .map(slot => {
+        const age = item => KAData.daysSince(item.zuletzt_getragen);
+        const oldest = Math.max(...bySlot[slot].map(age));
+        const options = bySlot[slot].filter(item => age(item) === oldest);
+        return options[Math.floor(Math.random() * options.length)];
+      })
+      .filter(Boolean);
+  }
+
+  /** Wo es für einen Anlass höchstens ein wirklich passendes Teil gibt. */
+  function gaps(occasions) {
+    const available = KAData.getAvailable();
+    return occasions.flatMap(occasion => ['oberteil', 'hose', 'schuh', 'jacke'].map(slot => ({
+      occasion,
+      slot,
+      items: available.filter(g => OUTFIT_SLOTS[slot].includes(g.kategorie)
+        && (!OCCASION_CATEGORIES[occasion] || OCCASION_CATEGORIES[occasion].includes(g.kategorie))
+        && g.foermlichkeit >= minFormality(occasion)
+        && (occasion !== 'sport' || g.foermlichkeit <= 2)
+        && (minFormality(occasion) < 3 || !NEVER_DRESSY.test(g.name))),
+    }))).filter(gap => gap.items.length <= 1);
+  }
+
   function scoreItems(items, minLevel, condition) {
     const profile = KAData.getProfile() || {};
     const [styleMin, styleMax] = STYLE_FORMALITY[profile.stil] || [0, 5];
@@ -388,5 +431,5 @@ const KAOutfits = (() => {
     return 'Lässig';
   }
 
-  return { suggest, swap, repair, pack, volume, colorBonus, scoreItems };
+  return { suggest, swap, repair, pack, around, rediscover, gaps, volume, colorBonus, scoreItems };
 })();

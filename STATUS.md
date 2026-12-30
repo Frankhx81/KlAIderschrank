@@ -67,6 +67,21 @@
 - Ab 1.4.1 lässt sich jedes Teil einzeln tauschen. Der Tausch gilt für alle Reisetage und achtet auf Wetter, Anlass und Platz.
 - Richtwerte stehen in LUGGAGE und SPORT_SHARES (app/js/app.js) und volume (app/js/outfits.js). Sie sind geschätzt und im Alltag zu prüfen.
 
+## App – Version 1.5 (30.12.2026)
+- Navigation nach dem genehmigten Konzept: Heute, Schrank, Stylist (Woche, Anlässe, Reisen), Entdecken, Profil. Am PC als Leiste links.
+- Angaben prüfen: Die App zeigt Vorschläge aus einer Bildprüfung einzeln mit Foto, altem und neuem Wert. Ohne Ja ändert sich nichts. Angenommenes liegt als Korrektur im Nutzerstand, kleidung.json bleibt unverändert.
+- Quelle der Vorschläge ist app/vorschlaege.json. Im Repository ist die Datei leer, der Inhalt liegt nur lokal. Sie lässt sich auch unter Profil einlesen. Ein neueres Feld „stand“ legt sie erneut vor.
+- Weitere Fotos desselben Teils (Feld ansicht_von) erscheinen beim Hauptteil und nicht mehr als eigenes Teil im Schrank oder im Look.
+- Entdecken: lange nicht Getragenes mit fertigem Look, Lücken je Anlass, Verkaufskandidaten.
+- 81 Tests in app/tests/test.html. Echtes iPhone noch nicht geprüft.
+
+## Bildprüfung aller Teile (30.12.2026, Claude, Kontaktansicht 250 Pixel, ohne vorher die Katalogangaben zu lesen)
+- 242 Einträge angesehen. 173 wichen in mindestens einer Angabe vom Katalog ab, am häufigsten Farbe und Kategorie. Wahrscheinliche Ursache: Namen und Bilder sind stellenweise gegeneinander verschoben (nicht bewiesen, deshalb nie pauschal verschieben).
+- 242 Einträge zeigen 209 Teile, 33 sind weitere Fotos.
+- 101 App-Bilder waren gedreht, 43 stark beschädigt. Korrigierte Fassungen liegen lokal und sind noch nicht veröffentlicht.
+- scripts/fix_originale.py dreht Querformat pauschal und beachtet die Kameradrehung nicht. Vor einem weiteren Lauf korrigieren.
+- output/visuelle_pruefung: Als geprüft gelten dürfen nur Einträge mit eigenem Befund (11). Der Status der ersten 20 wird vom Skript automatisch gesetzt.
+
 ## Offene Aufgaben
 - Alte Gruppen-Duplikate aufräumen (cleanup_old_groups.py liegt bereit)
 - Kleidungsprofil-Katalog erstellen (Kategorie, Farbe, Material, Saison pro Teil)

@@ -1,4 +1,4 @@
-/* App-Version 1.4.1 */
+/* App-Version 1.5.0 */
 /* KlAIderschrank – Seitenspezifische Styles */
 
 /* Anamnese-Overlay */
@@ -179,6 +179,60 @@
     left: 50%;
     transform: translateX(-50%);
     border-radius: var(--radius) var(--radius) 0 0;
+  }
+}
+
+/* PC: Navigation als Leiste links */
+@media (min-width: 1024px) {
+  #app {
+    padding-left: var(--sidebar-width);
+  }
+
+  #page-container {
+    padding-bottom: 24px;
+  }
+
+  .bottom-nav {
+    top: calc(var(--header-height) + var(--safe-top));
+    left: 0;
+    right: auto;
+    width: var(--sidebar-width);
+    max-width: none;
+    height: auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 4px;
+    padding: 16px 12px;
+    transform: none;
+    border-top: none;
+    border-right: 1px solid var(--color-border);
+    border-radius: 0;
+  }
+
+  .app-header {
+    margin-left: calc(-1 * var(--sidebar-width));
+  }
+
+  .nav-item {
+    flex: none;
+    flex-direction: row;
+    gap: 12px;
+    height: 48px;
+    padding: 0 14px;
+    border-bottom: none;
+    border-left: 4px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+  }
+
+  .nav-item.active {
+    border-left-color: var(--color-accent);
+    background: var(--color-bg);
+  }
+
+  .note {
+    scroll-margin-bottom: 24px;
   }
 }
 

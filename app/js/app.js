@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.4.1';
+  const VERSION = 'App-Version 1.5.0';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -48,14 +48,14 @@ const KAApp = (() => {
     jogginghose: 'Jogginghose', lederhose: 'Lederhose', badehose: 'Badehose', schuh: 'Schuh', sneaker: 'Sneaker',
     stiefel: 'Stiefel', sandale: 'Sandale', boot: 'Boot', guertel: 'Gürtel', krawatte: 'Krawatte', muetze: 'Mütze',
     schal: 'Schal', hut: 'Hut', hosentraeger: 'Hosenträger', manschettenknopf: 'Manschettenknöpfe',
-    einstecktuch: 'Einstecktuch', skitasche: 'Skitasche',
+    einstecktuch: 'Einstecktuch', skitasche: 'Skitasche', socken: 'Socken', schlafanzug: 'Schlafanzug',
   };
   const FORMALITY_LEVELS = [[1, 'sehr leger'], [2, 'leger'], [3, 'Smart Casual'], [4, 'Business'], [5, 'festlich']];
   const WARMTH_LEVELS = [[0, 'wärmt nicht'], [1, 'sehr leicht'], [2, 'leicht'], [3, 'mittel'], [4, 'warm'], [5, 'sehr warm']];
   const FIELD_LABELS = {
     name: 'Name', kategorie: 'Kategorie', farbe: 'Farbe', farbe2: 'Zweitfarbe', muster: 'Muster',
     foermlichkeit: 'Förmlichkeit', waerme: 'Wärme', regenfest: 'Regenfest', marke: 'Marke', groesse: 'Größe',
-    foto_falsch: 'Foto passt nicht', hinweis: 'Hinweis',
+    foto_falsch: 'Foto passt nicht', hinweis: 'Hinweis', ansicht_von: 'Weiteres Foto von',
   };
 
   const DETAIL_FIELDS = ['kategorie', 'marke', 'groesse', 'farbe', 'farbe2', 'muster', 'foermlichkeit', 'waerme', 'regenfest'];
@@ -69,6 +69,9 @@ const KAApp = (() => {
   let noteUndo = null;
   let pendingImport = null;
   let planUndo = null;
+  let reviewUndo = null; // Stand vor der letzten Entscheidung über Vorschläge
+  let reviewSkipped = []; // in dieser Sitzung auf später verschoben
+  let rediscovered = [];
   let tripNote = null; // Hinweis nach einem Tausch: { trip, part, text }
   const tripSeen = new Map(); // je Reise und Teil: was an dieser Stelle schon dran war
 
@@ -83,12 +86,13 @@ const KAApp = (() => {
   async function init() {
     setupNavigation();
     setupHeute();
-    setupPlanen();
+    setupStylist();
     setupSchrank();
+    setupEntdecken();
     setupVerkaufen();
+    setupProfil();
     setupModal();
     setupAnamnese();
-    byId('btn-feedback').addEventListener('click', openFeedback);
     setupPullToRefresh();
     setupStorage();
     document.addEventListener('visibilitychange', refreshOnReturn);
@@ -143,9 +147,10 @@ const KAApp = (() => {
 
   function renderPage() {
     if (currentPage === 'heute') renderHeute();
-    if (currentPage === 'planen') renderPlanen();
+    if (currentPage === 'stylist') renderPlanen();
     if (currentPage === 'schrank') renderSchrank();
-    if (currentPage === 'verkaufen') renderVerkaufen();
+    if (currentPage === 'entdecken') renderEntdecken();
+    if (currentPage === 'profil') renderProfil();
   }
 
   // ─── Wetter ───────────────────────────────
@@ -375,18 +380,18 @@ const KAApp = (() => {
     byId('btn-wear').disabled = false;
   }
 
-  // ─── Planen: Woche und besondere Anlässe ──
+  // ─── Stylist: Woche, Anlässe und Reisen ───
 
-  function setupPlanen() {
+  function setupStylist() {
     byId('btn-plan-week').addEventListener('click', planWeek);
     byId('btn-event').addEventListener('click', openEventForm);
     byId('btn-trip').addEventListener('click', openTripForm);
     byId('btn-plan-undo').addEventListener('click', undoPlanung);
-    byId('page-planen').addEventListener('change', e => {
+    byId('page-stylist').addEventListener('change', e => {
       if (e.target.matches('.occasion-picker')) setDayOccasion(e.target.dataset.date, e.target.value);
       if (e.target.matches('[data-pack]')) setPacked(e.target.dataset.trip, e.target.dataset.pack, e.target.checked);
     });
-    byId('page-planen').addEventListener('click', e => {
+    byId('page-stylist').addEventListener('click', e => {
       const btn = e.target.closest('[data-plan]');
       if (!btn) return;
       const { plan, key } = btn.dataset;
@@ -892,13 +897,7 @@ const KAApp = (() => {
 
   function setupSchrank() {
     byId('schrank-search').addEventListener('input', renderSchrank);
-    byId('btn-export').addEventListener('click', exportData);
-    byId('btn-import').addEventListener('click', () => byId('import-file').click());
-    byId('import-file').addEventListener('change', e => {
-      const file = e.target.files[0];
-      e.target.value = ''; // sonst löst dieselbe Datei beim zweiten Mal nichts aus
-      if (file) openImport(file);
-    });
+    byId('btn-review').addEventListener('click', startReview);
     byId('btn-laundry-done').addEventListener('click', () => {
       KAData.update(KAData.getByFilter('waesche').map(item => item.id), { status: 'verfuegbar' });
       renderSchrank();
@@ -918,6 +917,10 @@ const KAApp = (() => {
   function renderSchrank() {
     const filter = document.querySelector('.filter-chip.active').dataset.filter;
     const items = KAData.search(byId('schrank-search').value, KAData.getByFilter(filter));
+    const open = KAData.getSuggestions().length;
+    byId('btn-review').hidden = !open;
+    byId('review-text').textContent = `${open} ${open === 1 ? 'Vorschlag' : 'Vorschläge'} zu deinen Angaben`;
+    byId('schrank-count').textContent = `${items.length} ${items.length === 1 ? 'Teil' : 'Teile'}`;
     byId('btn-laundry-done').hidden = filter !== 'waesche' || !KAData.getByFilter('waesche').length;
 
     byId('garment-grid').innerHTML = items.length
@@ -944,7 +947,13 @@ const KAApp = (() => {
 
   async function openImport(file) {
     try {
-      pendingImport = KAData.readExport(await file.text());
+      const text = await file.text();
+      if (text.includes('"klaiderschrank-vorschlaege"')) {
+        KAData.importSuggestions(KAData.readSuggestions(JSON.parse(text)));
+        renderPage();
+        return startReview();
+      }
+      pendingImport = KAData.readExport(text);
     } catch (e) {
       openModal(`
         <h2 id="modal-title">Einlesen nicht möglich</h2>
@@ -1042,9 +1051,13 @@ const KAApp = (() => {
     const wornToday = dates[0] === KAData.today();
     const count = item.anzahl_getragen || 0;
     const corrected = correctedFields(id);
+    const views = KAData.getViews(id);
+    const suggested = KAData.getSuggestions().find(entry => entry.id === id);
 
     openModal(`
       <div class="detail-image">${imageTag(item)}</div>
+      ${views.length ? `<div class="detail-views">${views.map(view => `
+        <button type="button" class="plan-part" data-action="detail" data-id="${escapeHtml(view.id)}" aria-label="Weiteres Foto ansehen">${imageTag(view)}</button>`).join('')}</div>` : ''}
       <h2 id="modal-title">${escapeHtml(item.name)}</h2>
       <div class="stars" role="group" aria-label="Bewertung">
         ${[1, 2, 3, 4, 5].map(n => `
@@ -1056,6 +1069,7 @@ const KAApp = (() => {
           `<span${corrected.includes(field) ? ' class="corrected"' : ''}>${FIELD_LABELS[field]}: ${escapeHtml(fieldText(field, item[field]))}</span>`).join('')}
       </div>
       <div class="detail-note">
+        ${suggested ? `<button type="button" class="link-btn" data-action="review" data-id="${escapeHtml(id)}">Dazu gibt es einen Vorschlag: ansehen</button>` : ''}
         ${corrected.length ? `<p>Von dir korrigiert: ${corrected.map(field => FIELD_LABELS[field]).join(', ')}</p>` : ''}
         ${item.hinweis ? `<p>Hinweis: ${escapeHtml(item.hinweis)}</p>` : ''}
         <button type="button" class="link-btn" data-action="correct" data-id="${escapeHtml(id)}">Stimmt etwas nicht? Angaben korrigieren</button>
@@ -1080,6 +1094,17 @@ const KAApp = (() => {
     if (action === 'copy') return copyListing(btn);
     if (action === 'close') return closeModal();
     if (action === 'correct') return openCorrection(id);
+    if (action === 'review') return openReview(id);
+    if (action === 'review-yes' || action === 'review-no') return decideReview([id], action === 'review-yes');
+    if (action === 'review-other') return openCorrection(id, true);
+    if (action === 'review-later') { reviewSkipped.push(id); return openReview(); }
+    if (action === 'review-all') return decideReview(sureSuggestions(), true);
+    if (action === 'review-undo') {
+      KAData.undoDecision(reviewUndo);
+      reviewUndo = null;
+      afterReview();
+      return openReview(id);
+    }
     if (action === 'detail') return openDetail(id);
     if (action === 'report') return openReport();
     if (action === 'reset-correction') {
@@ -1116,6 +1141,7 @@ const KAApp = (() => {
   function fieldText(field, value) {
     if (field === 'regenfest' || field === 'foto_falsch') return value ? 'ja' : 'nein';
     if (field === 'kategorie') return CATEGORY_LABELS[value] || value;
+    if (field === 'ansicht_von' && KAData.getById(value)) return KAData.getById(value).name;
     const levels = { foermlichkeit: FORMALITY_LEVELS, waerme: WARMTH_LEVELS }[field];
     const level = levels && levels.find(([n]) => n === value);
     if (level) return `${level[0]} (${level[1]})`;
@@ -1136,8 +1162,11 @@ const KAApp = (() => {
     return [...values].filter(Boolean).sort((a, b) => a.localeCompare(b, 'de')).map(value => [value, value]);
   }
 
-  function openCorrection(id) {
-    const item = KAData.getById(id);
+  /** `review`: aus der Prüfung heraus, dann stehen die vorgeschlagenen Werte schon im Formular. */
+  function openCorrection(id, review = false) {
+    const suggested = review ? KAData.getSuggestions().find(entry => entry.id === id) : null;
+    const item = { ...KAData.getById(id), ...Object.fromEntries((suggested ? suggested.aenderungen : []).map(change => [change.feld, change.neu])) };
+    const others = KAData.getPieces().filter(g => g.id !== id && !KAData.getViews(id).length).map(g => [g.id, g.name]).sort((a, b) => a[1].localeCompare(b[1], 'de'));
     const colors = knownValues('farbe', 'farbe2');
     const categories = Object.keys(KAData.CATEGORY_DEFAULTS)
       .map(key => [key, CATEGORY_LABELS[key] || key])
@@ -1146,7 +1175,7 @@ const KAApp = (() => {
 
     openModal(`
       <h2 id="modal-title">Angaben korrigieren</h2>
-      <form id="correct-form" data-id="${escapeHtml(id)}">
+      <form id="correct-form" data-id="${escapeHtml(id)}"${review ? ' data-review="1"' : ''}>
         <div class="form-grid">
           <label class="field field-wide">Name
             <input type="text" name="name" value="${escapeHtml(item.name)}" maxlength="80" required></label>
@@ -1162,12 +1191,13 @@ const KAApp = (() => {
             <input type="text" name="groesse" value="${escapeHtml(item.groesse)}" maxlength="30"></label>
           <label class="check field-wide"><input type="checkbox" name="regenfest" ${item.regenfest ? 'checked' : ''}>Regenfest</label>
           <label class="check field-wide"><input type="checkbox" name="foto_falsch" ${item.foto_falsch ? 'checked' : ''}>Foto passt nicht oder ist schlecht freigestellt</label>
+          <div class="field-wide">${selectField('ansicht_von', item.ansicht_von || '', [['', 'eigenes Teil'], ...others])}</div>
           <label class="field field-wide">Hinweis
             <textarea name="hinweis" rows="2" maxlength="1000" placeholder="z.B. Knopf fehlt, gehört zum Anzug, ist doppelt">${escapeHtml(item.hinweis)}</textarea></label>
         </div>
         <div class="detail-actions">
           <button type="submit" class="btn btn-primary">Speichern</button>
-          <button type="button" class="btn btn-secondary" data-action="detail" data-id="${escapeHtml(id)}">Abbrechen</button>
+          <button type="button" class="btn btn-secondary" data-action="${review ? 'review' : 'detail'}" data-id="${escapeHtml(id)}">Abbrechen</button>
           ${correctedFields(id).length ? `<button type="button" class="btn btn-secondary" data-action="reset-correction" data-id="${escapeHtml(id)}">Alle Korrekturen verwerfen</button>` : ''}
         </div>
       </form>`);
@@ -1183,8 +1213,71 @@ const KAApp = (() => {
       regenfest: data.has('regenfest'),
       foto_falsch: data.has('foto_falsch'),
     });
+    if (form.dataset.review) return decideReview([form.dataset.id], false);
     renderPage();
     openDetail(form.dataset.id);
+  }
+
+  // ─── Vorschläge prüfen ────────────────────
+
+  function startReview() {
+    reviewSkipped = [];
+    reviewUndo = null;
+    openReview();
+  }
+
+  const sureSuggestions = () => KAData.getSuggestions().filter(entry => !entry.aenderungen.some(change => change.unsicher)).map(entry => entry.id);
+
+  /** Zeigt einen Vorschlag nach dem anderen: Foto, bisherige und neue Angabe. */
+  function openReview(id) {
+    const open = KAData.getSuggestions();
+    const entry = open.find(e => e.id === id) || open.find(e => !reviewSkipped.includes(e.id));
+    const undo = reviewUndo ? '<button type="button" class="link-btn" data-action="review-undo">Letzte Entscheidung rückgängig</button>' : '';
+    if (!entry) {
+      return openModal(`
+        <h2 id="modal-title">Alles geprüft</h2>
+        <p class="modal-text">${open.length ? `${open.length} Vorschläge hast du auf später verschoben. Du findest sie im Schrank.` : 'Es sind keine Vorschläge offen.'}</p>
+        <div class="detail-actions"><button type="button" class="btn btn-primary" data-action="close">Fertig</button></div>
+        ${undo}`);
+    }
+
+    const item = KAData.getById(entry.id);
+    const key = escapeHtml(entry.id);
+    const view = entry.aenderungen.find(change => change.feld === 'ansicht_von');
+    const main = view && KAData.getById(view.neu);
+    const sure = sureSuggestions().length;
+    openModal(`
+      <h2 id="modal-title">Stimmt das?</h2>
+      <p class="listing-hint">Noch ${open.length} offen. Die Vorschläge stammen aus einer Prüfung der Fotos. Nichts ändert sich ohne dein Ja.</p>
+      <div class="review-images">
+        <div class="detail-image">${imageTag(item)}</div>
+        ${main ? `<div class="detail-image">${imageTag(main)}</div>` : ''}
+      </div>
+      ${main ? '<p class="review-question">Zeigen beide Fotos dasselbe Teil? Dann erscheint es im Schrank nur noch einmal.</p>' : `
+      <dl class="review-list">${entry.aenderungen.map(change => `
+        <div><dt>${FIELD_LABELS[change.feld]}</dt>
+          <dd><s>${escapeHtml(fieldText(change.feld, change.alt))}</s> <strong>${escapeHtml(fieldText(change.feld, change.neu))}</strong>${change.unsicher ? ' <span class="status-badge laundry">unsicher</span>' : ''}</dd></div>`).join('')}</dl>`}
+      <div class="detail-actions review-actions">
+        <button type="button" class="btn btn-primary" data-action="review-yes" data-id="${key}">Stimmt</button>
+        <button type="button" class="btn btn-secondary" data-action="review-no" data-id="${key}">${main ? 'Nein, zwei Teile' : 'Nein, so lassen'}</button>
+        <button type="button" class="btn btn-secondary" data-action="review-other" data-id="${key}">Anders</button>
+        <button type="button" class="btn btn-secondary" data-action="review-later" data-id="${key}">Später</button>
+      </div>
+      ${undo}
+      ${sure > 1 ? `<div class="review-all"><p class="listing-hint">Keine Lust auf Einzelprüfung? Unsichere Vorschläge bleiben dabei offen.</p>
+        <button type="button" class="btn btn-secondary" data-action="review-all">Alle ${sure} sicheren übernehmen</button></div>` : ''}`);
+  }
+
+  function decideReview(ids, accept) {
+    reviewUndo = KAData.decideSuggestions(ids, accept);
+    afterReview();
+    openReview();
+  }
+
+  /** Geänderte Angaben gelten sofort auch für die Looks von heute. */
+  function afterReview() {
+    renderPage();
+    if (currentPage !== 'heute') outfitDay = null;
   }
 
   function changeText({ feld, alt, neu }) {
@@ -1236,6 +1329,95 @@ const KAApp = (() => {
       <div class="detail-actions">
         <button type="button" class="btn btn-primary" data-action="copy">Text kopieren</button>
       </div>`);
+  }
+
+  // ─── Entdecken ────────────────────────────
+
+  const SLOT_LABELS = { oberteil: 'Oberteile', hose: 'Hosen', schuh: 'Schuhe', jacke: 'Jacken' };
+  const GAP_OCCASIONS = { buero: 'Büro', ausgehen: 'Ausgehen', sport: 'Sport', festlich: 'Festliche Anlässe' };
+
+  function setupEntdecken() {
+    byId('btn-rediscover').addEventListener('click', () => {
+      rediscovered = [];
+      renderEntdecken();
+    });
+    byId('rediscover-list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-id]');
+      if (btn) lookAround(btn.dataset.id);
+    });
+  }
+
+  function renderEntdecken() {
+    const available = KAData.getAvailable();
+    if (!rediscovered.length || rediscovered.some(item => !available.includes(item))) {
+      rediscovered = KAOutfits.rediscover(currentOccasion, KAWeather.getCondition());
+    }
+    byId('btn-rediscover').hidden = !rediscovered.length;
+    byId('rediscover-list').innerHTML = rediscovered.map(item => `
+      <button type="button" class="plan-part" data-id="${escapeHtml(item.id)}" title="${escapeHtml(item.name)}" aria-label="Look mit ${escapeHtml(item.name)}">${imageTag(item)}</button>`).join('')
+      || '<p class="plan-empty">Gerade ist nichts verfügbar.</p>';
+
+    const gaps = KAOutfits.gaps(Object.keys(GAP_OCCASIONS));
+    const open = KAData.getSuggestions().length;
+    byId('gap-hint').textContent = (gaps.length ? 'Hier hast du höchstens ein Teil, das wirklich passt.' : 'Für Büro, Ausgehen, Sport und Feiern hast du überall Auswahl.')
+      + (open ? ` Genauer wird es, wenn du die offenen Vorschläge im Schrank geprüft hast.` : '');
+    // Anzüge sind als ein Teil erfasst, ihre Hosen fehlen deshalb in der Zählung
+    const suits = available.filter(item => /anzug|smoking/i.test(item.name) && item.kategorie === 'sakko').length;
+    const gapText = gap => (gap.items.length ? `nur ${escapeHtml(gap.items[0].name)}` : 'nichts Passendes')
+      + (gap.slot === 'hose' && gap.occasion === 'festlich' && suits ? ` als einzelne Hose, aber ${suits} ${suits === 1 ? 'Anzug' : 'Anzüge'}` : '');
+    byId('gap-list').innerHTML = gaps.map(gap =>
+      `<li><strong>${GAP_OCCASIONS[gap.occasion]}, ${SLOT_LABELS[gap.slot]}:</strong> ${gapText(gap)}</li>`).join('');
+
+    renderVerkaufen();
+  }
+
+  /** Stellt einen Look mit diesem Teil zusammen und zeigt ihn auf „Heute“. */
+  function lookAround(id) {
+    const outfit = KAOutfits.around(KAData.getById(id), currentOccasion, KAWeather.getCondition());
+    if (!outfit) return openDetail(id);
+    if (outfitDay !== KAData.today()) generateOutfits();
+    currentOutfits = [outfit, ...currentOutfits].slice(0, 5);
+    currentOutfitIndex = 0;
+    hideNote();
+    navigate('heute');
+  }
+
+  // ─── Profil ───────────────────────────────
+
+  function setupProfil() {
+    byId('btn-feedback').addEventListener('click', openFeedback);
+    byId('btn-review-profile').addEventListener('click', startReview);
+    byId('btn-export').addEventListener('click', exportData);
+    byId('btn-import').addEventListener('click', () => byId('import-file').click());
+    byId('import-file').addEventListener('change', e => {
+      const file = e.target.files[0];
+      e.target.value = ''; // sonst löst dieselbe Datei beim zweiten Mal nichts aus
+      if (file) openImport(file);
+    });
+  }
+
+  function renderProfil() {
+    const profile = KAData.getProfile();
+    const colors = KAData.FAVOURITE_COLORS.filter(c => profile && profile.lieblingsfarben.includes(c.key)).map(c => c.label);
+    const style = profile && STYLES.find(s => s.key === profile.stil);
+    byId('profile-style').textContent = profile
+      ? `${style ? style.label : 'Casual'} · Lieblingsfarben: ${colors.join(', ') || 'keine gewählt'}`
+      : 'Noch nicht festgelegt. Mit Stil und Lieblingsfarben werden die Vorschläge passender.';
+
+    const pieces = KAData.getPieces();
+    const worn = pieces.filter(item => item.anzahl_getragen).sort((a, b) => b.anzahl_getragen - a.anzahl_getragen);
+    const open = KAData.getSuggestions().length;
+    const rows = [
+      ['Teile', pieces.length],
+      ['Davon in der Wäsche', pieces.filter(item => item.status === 'waesche').length],
+      ['Schon getragen', worn.length],
+      ...(worn.length ? [['Am häufigsten', `${worn[0].name} (${worn[0].anzahl_getragen}×)`]] : []),
+      ['Von dir bestätigt oder korrigiert', KAData.getCorrections().length],
+      ['Offene Vorschläge', open],
+    ];
+    byId('profile-numbers').innerHTML = rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
+    byId('btn-review-profile').hidden = !open;
+    byId('profile-version').innerHTML = `${VERSION}<br>${storageText()}`;
   }
 
   // ─── Verkaufen ────────────────────────────
@@ -1363,6 +1545,7 @@ const KAApp = (() => {
     byId('anamnese-overlay').classList.remove('open');
     document.body.classList.remove('no-scroll');
     generateOutfits();
+    if (currentPage === 'profil') renderProfil();
   }
 
   // ─── Aktualisieren und Offline-Betrieb ────
@@ -1387,7 +1570,7 @@ const KAApp = (() => {
     if (document.hidden || document.body.classList.contains('is-loading')) return;
     await KAWeather.fetch();
     renderWeather();
-    if (currentPage === 'planen') renderPlanen();
+    if (currentPage === 'stylist') renderPlanen();
     renderHeute();
   }
 
@@ -1456,7 +1639,7 @@ const KAApp = (() => {
       schuh: '👞', sneaker: '👟', stiefel: '🥾', sandale: '🩴', boot: '🥾',
       guertel: '🪢', krawatte: '👔', muetze: '🧢', schal: '🧣', hut: '🎩',
       hosentraeger: '🪢', manschettenknopf: '💎', einstecktuch: '🪹',
-      socken: '🧦', skitasche: '🎿',
+      socken: '🧦', skitasche: '🎿', schlafanzug: '🛏️',
     };
     return map[cat] || '👔';
   }
