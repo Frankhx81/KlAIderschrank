@@ -26,7 +26,7 @@
 - Katalog wird beim Laden geprüft. Export als JSON im Schrank, die letzten 3 Stände liegen als Sicherung im Browser.
 - Tests: app/tests/test.html im Browser öffnen. Sie nutzen einen eigenen Speicher und ändern keine echten Daten.
 - Geprüft bei 375, 768 und 1280 Pixel Breite. Offline-Start und Aktualisierung in Chrome geprüft, auf einem echten iPhone noch nicht.
-- Veröffentlichung: Zuerst VERSION in app/sw.js erhöhen, auch bei reinen Bildänderungen. Danach Branch gh-pages neu erzeugen, er enthält nur den Inhalt von app.
+- Veröffentlichung: Zuerst die Version erhöhen (siehe Version 1.2.1). Danach Branch gh-pages neu erzeugen, er enthält nur den Inhalt von app.
 
 ## App – Version 1.1 (30.12.2026, Branch app/v1-codex-merge)
 - Einzelne Teile im Look tauschen. Wetter und Anlass bleiben als Regeln gültig.
@@ -42,6 +42,12 @@
 - Zum Übernehmen in den Katalog: Feld „korrekturen“ im Export (id, Feld, alter und neuer Wert) oder der Bericht unter Feedback.
 - Antwortet der Wetterdienst nicht, gilt der letzte Stand bis zu 3 Stunden.
 - 61 Tests in app/tests/test.html.
+
+## App – Version 1.2.1 (30.12.2026, Branch app/v1-codex-merge)
+- Eine neue Fassung wird erst übernommen, wenn alle App-Dateien dieselbe Version tragen. Sonst bleibt die alte vollständig aktiv.
+- Vor jeder Veröffentlichung: Bei Änderungen an der App `python scripts/version_setzen.py 1.3.0` ausführen. Bei reinen Bildänderungen nur BILDER_STAND in app/sw.js um 1 erhöhen.
+- Danach app/tests/test.html öffnen. Ein Test meldet vergessene Versionsnummern.
+- Die Version steht in der App unten im Feedback-Fenster.
 
 ## Offene Aufgaben
 - Alte Gruppen-Duplikate aufräumen (cleanup_old_groups.py liegt bereit)

@@ -1,3 +1,4 @@
+/* App-Version 1.2.1 */
 /* KlAIderschrank – Wiederverwendbare Komponenten */
 
 /* Buttons */
@@ -731,6 +732,11 @@
   margin: 4px 0 16px;
   list-style: none;
   font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.app-version {
+  font-size: 0.75rem;
   color: var(--color-muted);
 }
 

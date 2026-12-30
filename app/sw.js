@@ -2,12 +2,15 @@
  * KlAIderschrank – Service Worker
  *
  * App-Dateien und Bilder: zuerst aus dem Cache. kleidung.json: zuerst aus dem Netz.
- * VERSION bei jeder Veröffentlichung erhöhen, auch wenn sich nur Bilder ändern,
- * sonst sehen bestehende Nutzer weiter die alten Dateien.
+ *
+ * Bei jeder Veröffentlichung, sonst sehen bestehende Nutzer weiter die alten Dateien:
+ * - App-Dateien geändert: python scripts/version_setzen.py 1.3.0
+ * - nur Bilder geändert: BILDER_STAND um 1 erhöhen
  */
 
-const VERSION = '1.2.0';
-const CACHE = `klaiderschrank-${VERSION}`;
+const APP_VERSION = '1.2.1';
+const BILDER_STAND = 1;
+const CACHE = `klaiderschrank-${APP_VERSION}-${BILDER_STAND}`;
 
 const APP_FILES = [
   './',
@@ -29,13 +32,29 @@ const ROOT = new URL('./', self.location).href;
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Am Browser-Cache vorbei laden, damit nicht alte und neue Dateien gemischt werden
-    await cache.addAll(APP_FILES.map(file => new Request(file, { cache: 'reload' })));
+    await Promise.all(APP_FILES.map(file => loadChecked(cache, file)));
     // Ohne Katalog startet die App trotzdem, deshalb darf dieser Abruf scheitern
     await cache.add(new Request('kleidung.json', { cache: 'reload' })).catch(() => {});
     await self.skipWaiting();
   })());
 });
+
+/**
+ * Nach dem Veröffentlichen liefert GitHub kurz alte und neue Dateien gemischt aus.
+ * Passt eine Version nicht, bricht die Installation ab: Die bisherige Fassung bleibt
+ * vollständig aktiv, beim nächsten Öffnen folgt ein neuer Versuch.
+ */
+async function loadChecked(cache, file) {
+  const response = await fetch(new Request(file, { cache: 'reload' }));
+  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  if (file === './' || /\.(css|js)$/.test(file)) {
+    const found = (await response.clone().text()).match(/App-Version ([\d.]+)/);
+    if (!found || found[1] !== APP_VERSION) {
+      throw new Error(`${file} hat Version ${found ? found[1] : 'unbekannt'} statt ${APP_VERSION}`);
+    }
+  }
+  await cache.put(file, response);
+}
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

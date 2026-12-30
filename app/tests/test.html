@@ -449,6 +449,21 @@
     equal([0, 1, 12].map(n => KAApp.relativeDay(ago(n))), ['heute', 'gestern', 'vor 12 Tagen']);
   });
 
+  // ─── Version ───
+  test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
+    const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
+    const sw = await read('sw.js');
+    const version = sw.match(/APP_VERSION = '([\d.]+)'/)[1];
+    const listed = sw.match(/APP_FILES = \[([^\]]+)\]/)[1].match(/'[^']+'/g).map(f => f.slice(1, -1));
+    const versioned = listed.filter(file => file === './' || /\.(css|js)$/.test(file));
+    const found = await Promise.all(versioned.map(async file => [file, ((await read(file)).match(/App-Version ([\d.]+)/) || [])[1]]));
+    equal(found.filter(([, v]) => v !== version), [], `abweichend von ${version}`);
+
+    // Was index.html lädt, muss auch offline bereitliegen
+    const used = [...(await read('./')).matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m => m[1]);
+    equal(used.filter(file => !listed.includes(file)), [], 'fehlt in APP_FILES');
+  });
+
   // ─── Ausführen ───
   (async () => {
     const summary = document.getElementById('summary');

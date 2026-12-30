@@ -6,6 +6,8 @@
 
 const KAApp = (() => {
 
+  const VERSION = 'App-Version 1.2.1';
+
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
     { key: 'casual',    label: 'Casual' },
@@ -644,13 +646,14 @@ const KAApp = (() => {
       <h3 class="section-subtitle">Korrigierte Teile: ${corrections.length}</h3>
       <ul class="correction-list">${corrections.map(c => `
         <li><button type="button" class="link-btn" data-action="detail" data-id="${escapeHtml(c.id)}">${escapeHtml(KAData.getById(c.id).name)}</button>
-          ${c.aenderungen.map(change => `<div>${escapeHtml(changeText(change))}</div>`).join('')}</li>`).join('')}</ul>`);
+          ${c.aenderungen.map(change => `<div>${escapeHtml(changeText(change))}</div>`).join('')}</li>`).join('')}</ul>
+      <p class="app-version">${VERSION}</p>`);
   }
 
   function reportText() {
     const corrections = KAData.getCorrections();
     return [
-      `KlAIderschrank – Feedback vom ${KAData.today()}`,
+      `KlAIderschrank – Feedback vom ${KAData.today()} (${VERSION})`,
       '',
       `Zur App: ${KAData.getAppFeedback() || 'nichts notiert'}`,
       '',
