@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>KlAIderschrank – Breitenprüfung</title>
+<h1>Vier Seiten bei vier Breiten</h1>
+<p>Automatische Stichprobe mit isoliertem Speicher. Bitte zusätzlich die Bedienelemente visuell prüfen.</p>
+<ol id="results"></ol>
+<script>
+  function isolate() {
+    const data = new Map();
+    Object.defineProperty(window, 'localStorage', { value: {
+      getItem: key => data.get(key) ?? null,
+      setItem: (key, value) => data.set(key, String(value)),
+      removeItem: key => data.delete(key),
+    } });
+    window.errors = [];
+    window.addEventListener('error', event => errors.push(event.message));
+    window.addEventListener('unhandledrejection', event => errors.push(String(event.reason)));
+    const report = console.error;
+    console.error = (...args) => { errors.push(args.join(' ')); report(...args); };
+    const get = window.fetch;
+    window.fetch = (input, options) => String(input).startsWith('https://')
+      ? Promise.reject(new Error('Test ohne Wetterdienst')) : get(input, options);
+  }
+
+  async function run() {
+    const source = (await (await fetch('../index.html')).text())
+      .replace(/<link [^>]*https:\/\/fonts[^>]*>/g, '')
+      .replace('<head>', `<head><base href="../"><script>(${isolate.toString()})();<\/script>`);
+    for (const width of [320, 375, 768, 1280]) {
+      const row = document.querySelector('#results').appendChild(document.createElement('li'));
+      row.textContent = width + ' px – läuft';
+      const frame = document.createElement('iframe');
+      frame.width = width;
+      frame.height = 720;
+      frame.title = width + ' Pixel';
+      const loaded = new Promise(resolve => { frame.onload = resolve; });
+      frame.srcdoc = source;
+      document.body.append(frame);
+      await loaded;
+      const doc = frame.contentDocument;
+      const win = frame.contentWindow;
+      const pause = () => new Promise(resolve => setTimeout(resolve, 250));
+      for (let i = 0; i < 40 && doc.body.classList.contains('is-loading'); i++) await pause();
+      const errors = win.errors;
+      if (doc.body.classList.contains('is-loading')) errors.push('Start unvollständig');
+      const tabs = doc.querySelectorAll('.nav-item');
+      if (tabs.length !== 4) errors.push('Navigation');
+      for (const tab of tabs) {
+        tab.click();
+        await pause();
+        const page = doc.querySelector('.page.active');
+        const key = tab.dataset.page;
+        if (page?.id !== 'page-' + key || page.scrollWidth > page.clientWidth + 1) errors.push(key + ' Breite oder Ziel');
+        for (const button of doc.querySelectorAll('.nav-item, .page.active button:not(:disabled)')) {
+          if (!button.getClientRects().length || button.closest('.filter-row, .alt-row')) continue;
+          button.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const box = button.getBoundingClientRect();
+          const hit = doc.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+          if (!button.contains(hit)) errors.push(key + ' verdeckt – ' + (button.ariaLabel || button.textContent.trim()));
+        }
+      }
+      row.textContent = width + ' px – ' + (errors.join(' / ') || 'Stichprobe bestanden');
+    }
+  }
+  run().catch(error => document.querySelector('#results').append(String(error)));
+</script>
+</html>

@@ -756,7 +756,8 @@
 
   // ─── Version ───
   test('App', 'Große Fassung nur im Detail mit kleiner Reserve', async () => {
-    const item = { bild: 'bilder/T1.webp' };
+    const item = { bild: 'bilder/T1.webp', gross: true };
+    equal(KAApp.imageSources({ bild: item.bild }, true), [item.bild]);
     equal(KAApp.imageSources(item, true), ['gross/T1.webp', item.bild]);
     equal(KAApp.imageSources(item), [item.bild]);
   });
@@ -842,6 +843,13 @@
     }
     for (const id of ['rediscover-list', 'dna', 'gap-list']) check(section('stylist').includes(`id="${id}"`), id);
     check(section('verkaufen').includes('sell-list'), 'Verkaufsliste');
+  });
+
+  test('App', 'Schmale Ansichten ordnen Aktionen und Formulare untereinander an', async () => {
+    const css = await (await realFetch('../css/components.css')).text();
+    const narrow = css.split('@media (max-width: 400px)').pop();
+    check(narrow.includes('.sell-item-actions { flex-direction: column; }') &&
+      narrow.includes('.form-grid, .detail-actions.review-actions'), 'Schmales Layout');
   });
 
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {

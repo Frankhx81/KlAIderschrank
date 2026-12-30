@@ -1,4 +1,4 @@
-/* App-Version 1.8.11 */
+/* App-Version 1.8.12 */
 /* KlAIderschrank – Wiederverwendbare Komponenten */
 
 /* Buttons */
@@ -598,7 +598,7 @@
 
 .detail-views {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -1192,3 +1192,27 @@
 
 .options-link { display: block; padding: 12px 0; color: var(--color-dark); }
 #schrank-optionen { scroll-margin-top: calc(var(--header-height) + var(--safe-top) + 12px); }
+
+#sort-order, .sale-stage {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-dark);
+  font: inherit;
+}
+
+.zoom { display: block; border: 0; background: var(--color-card); padding: 0; }
+.modal-close { z-index: 1; }
+.sell-item-name, .page-content, .modal-content { overflow-wrap: anywhere; }
+@media (prefers-color-scheme: dark) {
+  .btn-primary { color: var(--color-on-dark); }
+}
+@media (max-width: 400px) {
+  .sell-item-actions { flex-direction: column; }
+  .form-grid, .detail-actions.review-actions { grid-template-columns: minmax(0, 1fr); }
+  .garment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #sort-order { display: block; width: 100%; }
+}

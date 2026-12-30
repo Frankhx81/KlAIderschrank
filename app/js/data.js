@@ -1,4 +1,4 @@
-/* App-Version 1.8.11 */
+/* App-Version 1.8.12 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -147,10 +147,13 @@ const KAData = (() => {
   async function load(url) {
     const migrated = loadUserState();
     [garments, suggestions] = await Promise.all([loadCatalog(url || 'kleidung.json', migrated), loadSuggestions()]);
-    garments.forEach(g => { if (suggestions.bilder[g.id]) {
-      g.katalogBild = g.bild;
-      g.bild = suggestions.bilder[g.id];
-    } });
+    garments.forEach(g => {
+      g.gross = suggestions.gross?.includes(g.id) || false;
+      if (suggestions.bilder[g.id]) {
+        g.katalogBild = g.bild;
+        g.bild = suggestions.bilder[g.id];
+      }
+    });
     garments.forEach(setStyle);
     catalog = new Map(garments.map(g => [g.id, { ...g }]));
     applyUserState();
@@ -212,7 +215,7 @@ const KAData = (() => {
     }
     let own = NO_SUGGESTIONS;
     try { own = readSuggestions(readJson(STORAGE_SUGGESTIONS)); } catch (e) { /* nichts eingelesen */ }
-    return { ...(own.stand > served.stand ? own : served), bilder: served.bilder };
+    return { ...(own.stand > served.stand ? own : served), bilder: served.bilder, gross: served.gross };
   }
 
   /** Prüft eine Vorschlagsdatei und lässt nur bekannte, gültige Angaben übrig. */
@@ -225,7 +228,9 @@ const KAData = (() => {
     });
     const bilder = Object.fromEntries(Object.entries(raw.bilder || {}).filter(([, path]) => /^bilder-neu\/[\w-]+\.webp$/.test(path)));
     const stil = Object.fromEntries(Object.entries(raw.stil || {}).map(([id, entry]) => [id, cleanStyle(entry)]).filter(([, entry]) => entry));
-    return { stand: raw.stand, teile, bilder, stil };
+    // Erst nach Freigabe enthält die mitgelieferte Datei die IDs mit gross/<Dateiname>.
+    const gross = Array.isArray(raw.gross) ? raw.gross.filter(id => typeof id === 'string') : [];
+    return { stand: raw.stand, teile, bilder, stil, gross };
   }
 
   function cleanStyle(raw) {

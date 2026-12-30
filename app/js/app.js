@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.11';
+  const VERSION = 'App-Version 1.8.12';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -1772,7 +1772,8 @@ const KAApp = (() => {
   // ─── Hilfsfunktionen ──────────────────────
 
   function imageSources(item, detail) {
-    const large = detail && item.bild?.match(/^bilder(?:-neu)?\/([\w-]+\.webp)$/);
+    // Nur freigegebene große Bilder anfordern, sonst käme pro Detail ein 404.
+    const large = detail && item.gross === true && item.bild?.match(/^bilder(?:-neu)?\/([\w-]+\.webp)$/);
     return [...new Set([large && 'gross/' + large[1], item.bild, item.katalogBild].filter(Boolean))];
   }
 
