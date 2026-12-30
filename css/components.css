@@ -1,4 +1,4 @@
-/* App-Version 1.5.0 */
+/* App-Version 1.5.1 */
 /* KlAIderschrank – Wiederverwendbare Komponenten */
 
 /* Buttons */
@@ -1060,6 +1060,25 @@
   width: 22px;
   height: 22px;
   accent-color: var(--color-dark);
+}
+
+.unsaved {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: var(--color-warning-bg);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+.unsaved p {
+  margin-bottom: 8px;
+}
+
+.saved {
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-success);
 }
 
 .form-actions {

@@ -614,6 +614,40 @@
     equal(KAData.getPieces().length, 3, 'gegenseitiger Verweis darf nichts verstecken');
   });
 
+  // ─── Speichern ───
+  test('Speichern', 'Marke bleibt mit Sonderzeichen nach dem Neuladen, nach Leeren und nach Sichern', async () => {
+    const data = [garment('hemd', 4, 2, { marke: 'Puma' })];
+    const id = data[0].id;
+    await load(data);
+    for (const marke of ["Marc O'Polo & Söhne", 'Tommy "Hilfiger" <b>', '7 For All Mankind', '']) {
+      equal(KAData.correct(id, { marke }), true);
+      await load(data);
+      equal(KAData.getById(id).marke, marke);
+      KAData.importState(KAData.readExport(KAData.exportState()));
+      equal(KAData.getById(id).marke, marke, 'nach Sichern und Einlesen');
+    }
+  });
+  test('Speichern', 'voller Speicher wird gemeldet statt verschwiegen', async () => {
+    const data = [garment('hemd', 4, 2)];
+    await load(data);
+    const real = localStorage.setItem;
+    localStorage.setItem = () => { throw new Error('voll'); };
+    try { equal(KAData.correct(data[0].id, { marke: 'Gant' }), false); } finally { localStorage.setItem = real; }
+  });
+  test('Speichern', 'Änderung aus einem zweiten Fenster wird übernommen und nicht überschrieben', async () => {
+    const data = [garment('hemd', 4, 2), garment('hemd', 4, 2)];
+    const [a, b] = data.map(g => g.id);
+    await load(data);
+    KAData.update(b, { bewertung: 2 });
+    const other = JSON.parse(localStorage.getItem('klaiderschrank_state'));
+    other.items[a] = { korrektur: { marke: 'Fenster 2' } };
+    localStorage.setItem('klaiderschrank_state', JSON.stringify(other));
+    equal([KAData.syncState(), KAData.syncState()], [true, false]);
+    KAData.update(b, { bewertung: 5 });
+    await load(data);
+    equal([KAData.getById(a).marke, KAData.getById(b).bewertung], ['Fenster 2', 5]);
+  });
+
   // ─── Entdecken ───
   test('Entdecken', 'lange nicht Getragenes steht vorn, ein Look lässt sich um ein Teil herum bauen', async () => {
     const data = [garment('hemd', 4, 2), garment('hemd', 4, 2), garment('chino', 3, 2), garment('schuh', 4, 2)];
