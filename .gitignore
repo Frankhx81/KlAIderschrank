@@ -1,0 +1,11 @@
+# Persönliche Kleidungsfotos – NICHT ins Repo!
+app/bilder/*.webp
+app/bilder/*.jpg
+app/bilder/*.png
+
+# Kleidungskatalog mit persönlichen Daten
+app/kleidung.json
+
+# OS
+.DS_Store
+Thumbs.db

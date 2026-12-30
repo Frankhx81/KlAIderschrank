@@ -12,8 +12,9 @@ const KAApp = (() => {
   let currentOutfitIndex = 0;
 
   async function init() {
-    // Daten laden
-    KAData.load();
+    // Daten laden (kleidung.json oder LocalStorage)
+    const count = await KAData.load();
+    console.log(`${count} Kleidungsstücke geladen`);
 
     // Navigation
     document.querySelectorAll('.nav-item').forEach(btn => {
@@ -359,11 +360,15 @@ const KAApp = (() => {
 
   function categoryEmoji(cat) {
     const map = {
-      hemd: '👔', tshirt: '👕', polo: '👕', pullover: '🧶',
-      hoodie: '🧥', jacke: '🧥', mantel: '🧥', sakko: '🤵',
-      hose: '👖', jeans: '👖', chino: '👖', shorts: '🩳',
-      schuh: '👞', sneaker: '👟', stiefel: '🥾',
-      guertel: '🪢', krawatte: '👔', socken: '🧦',
+      hemd: '👔', tshirt: '👕', polo: '👕', longsleeve: '👕',
+      pullover: '🧶', hoodie: '🧥', sweatshirt: '🧥', strickjacke: '🧶', fleece: '🧥',
+      jacke: '🧥', mantel: '🧥', sakko: '🤵', softshell: '🧥', regenjacke: '🧥', parka: '🧥',
+      weste: '🦺', tracht_weste: '🦺',
+      hose: '👖', jeans: '👖', chino: '👖', shorts: '🩳', jogginghose: '👖', lederhose: '👖', badehose: '🩳',
+      schuh: '👞', sneaker: '👟', stiefel: '🥾', sandale: '🩴', boot: '🥾',
+      guertel: '🪢', krawatte: '👔', muetze: '🧢', schal: '🧣', hut: '🎩',
+      hosentraeger: '🪢', manschettenknopf: '💎', einstecktuch: '🪹',
+      socken: '🧦', skitasche: '🎿',
     };
     return map[cat] || '👔';
   }

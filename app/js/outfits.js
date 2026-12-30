@@ -24,10 +24,10 @@ const KAOutfits = (() => {
 
   // Slots, die ein Outfit braucht
   const OUTFIT_SLOTS = {
-    oberteil: ['hemd', 'tshirt', 'polo', 'pullover', 'hoodie', 'longsleeve'],
-    hose:     ['hose', 'jeans', 'chino', 'shorts', 'jogginghose'],
+    oberteil: ['hemd', 'tshirt', 'polo', 'pullover', 'hoodie', 'longsleeve', 'sweatshirt', 'strickjacke', 'fleece'],
+    hose:     ['hose', 'jeans', 'chino', 'shorts', 'jogginghose', 'lederhose'],
     schuh:    ['schuh', 'sneaker', 'stiefel', 'slipper', 'boot', 'sandale'],
-    jacke:    ['jacke', 'mantel', 'sakko', 'blazer', 'parka', 'anorak', 'weste'],
+    jacke:    ['jacke', 'mantel', 'sakko', 'blazer', 'parka', 'anorak', 'weste', 'tracht_weste', 'softshell', 'regenjacke'],
   };
 
   // Farben, die zu fast allem passen

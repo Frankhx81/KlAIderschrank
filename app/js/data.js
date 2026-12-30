@@ -14,38 +14,62 @@ const KAData = (() => {
 
   // Kategorien mit Standardwerten
   const CATEGORY_DEFAULTS = {
-    sakko:    { waerme: 3, foermlichkeit: 4, regenfest: false },
-    jacke:    { waerme: 4, foermlichkeit: 2, regenfest: true },
-    mantel:   { waerme: 5, foermlichkeit: 4, regenfest: true },
-    hemd:     { waerme: 2, foermlichkeit: 4, regenfest: false },
-    tshirt:   { waerme: 1, foermlichkeit: 1, regenfest: false },
-    polo:     { waerme: 1, foermlichkeit: 2, regenfest: false },
-    pullover: { waerme: 3, foermlichkeit: 2, regenfest: false },
-    hoodie:   { waerme: 3, foermlichkeit: 1, regenfest: false },
-    weste:    { waerme: 2, foermlichkeit: 3, regenfest: false },
-    hose:     { waerme: 2, foermlichkeit: 3, regenfest: false },
-    jeans:    { waerme: 2, foermlichkeit: 2, regenfest: false },
-    shorts:   { waerme: 1, foermlichkeit: 1, regenfest: false },
-    schuh:    { waerme: 2, foermlichkeit: 3, regenfest: false },
-    sneaker:  { waerme: 1, foermlichkeit: 1, regenfest: false },
-    stiefel:  { waerme: 3, foermlichkeit: 3, regenfest: true },
-    guertel:  { waerme: 0, foermlichkeit: 3, regenfest: false },
-    krawatte: { waerme: 0, foermlichkeit: 5, regenfest: false },
-    muetze:   { waerme: 3, foermlichkeit: 1, regenfest: false },
-    schal:    { waerme: 3, foermlichkeit: 2, regenfest: false },
-    hut:      { waerme: 1, foermlichkeit: 3, regenfest: false },
+    // Oberkörper
+    sakko:          { waerme: 3, foermlichkeit: 4, regenfest: false },
+    hemd:           { waerme: 2, foermlichkeit: 4, regenfest: false },
+    tshirt:         { waerme: 1, foermlichkeit: 1, regenfest: false },
+    polo:           { waerme: 1, foermlichkeit: 2, regenfest: false },
+    longsleeve:     { waerme: 2, foermlichkeit: 1, regenfest: false },
+    pullover:       { waerme: 3, foermlichkeit: 2, regenfest: false },
+    hoodie:         { waerme: 3, foermlichkeit: 1, regenfest: false },
+    sweatshirt:     { waerme: 3, foermlichkeit: 1, regenfest: false },
+    strickjacke:    { waerme: 3, foermlichkeit: 2, regenfest: false },
+    fleece:         { waerme: 4, foermlichkeit: 1, regenfest: false },
+    weste:          { waerme: 2, foermlichkeit: 3, regenfest: false },
+    tracht_weste:   { waerme: 2, foermlichkeit: 3, regenfest: false },
+    // Jacken & Mäntel
+    jacke:          { waerme: 4, foermlichkeit: 2, regenfest: true },
+    mantel:         { waerme: 5, foermlichkeit: 4, regenfest: true },
+    softshell:      { waerme: 3, foermlichkeit: 1, regenfest: true },
+    regenjacke:     { waerme: 1, foermlichkeit: 1, regenfest: true },
+    parka:          { waerme: 5, foermlichkeit: 2, regenfest: true },
+    // Hosen
+    hose:           { waerme: 2, foermlichkeit: 3, regenfest: false },
+    jeans:          { waerme: 2, foermlichkeit: 2, regenfest: false },
+    chino:          { waerme: 2, foermlichkeit: 3, regenfest: false },
+    shorts:         { waerme: 1, foermlichkeit: 1, regenfest: false },
+    jogginghose:    { waerme: 2, foermlichkeit: 1, regenfest: false },
+    lederhose:      { waerme: 2, foermlichkeit: 3, regenfest: false },
+    badehose:       { waerme: 0, foermlichkeit: 1, regenfest: false },
+    // Schuhe
+    schuh:          { waerme: 2, foermlichkeit: 3, regenfest: false },
+    sneaker:        { waerme: 1, foermlichkeit: 1, regenfest: false },
+    stiefel:        { waerme: 3, foermlichkeit: 3, regenfest: true },
+    sandale:        { waerme: 0, foermlichkeit: 1, regenfest: false },
+    boot:           { waerme: 3, foermlichkeit: 2, regenfest: true },
+    // Zubehör
+    guertel:        { waerme: 0, foermlichkeit: 3, regenfest: false },
+    krawatte:       { waerme: 0, foermlichkeit: 5, regenfest: false },
+    muetze:         { waerme: 3, foermlichkeit: 1, regenfest: false },
+    schal:          { waerme: 3, foermlichkeit: 2, regenfest: false },
+    hut:            { waerme: 1, foermlichkeit: 3, regenfest: false },
+    hosentraeger:   { waerme: 0, foermlichkeit: 4, regenfest: false },
+    manschettenknopf: { waerme: 0, foermlichkeit: 5, regenfest: false },
+    einstecktuch:   { waerme: 0, foermlichkeit: 5, regenfest: false },
+    // Sonstiges
+    skitasche:      { waerme: 0, foermlichkeit: 1, regenfest: true },
   };
 
   // Kategorie-Gruppen für Filter
   const CATEGORY_GROUPS = {
     sakko:    ['sakko', 'blazer'],
-    jacke:    ['jacke', 'mantel', 'weste', 'parka', 'anorak'],
+    jacke:    ['jacke', 'mantel', 'weste', 'tracht_weste', 'parka', 'anorak', 'softshell', 'regenjacke'],
     hemd:     ['hemd'],
-    pullover: ['pullover', 'hoodie', 'strickjacke', 'cardigan'],
+    pullover: ['pullover', 'hoodie', 'sweatshirt', 'strickjacke', 'fleece', 'cardigan'],
     tshirt:   ['tshirt', 'polo', 'longsleeve'],
-    hose:     ['hose', 'jeans', 'chino', 'shorts', 'jogginghose'],
+    hose:     ['hose', 'jeans', 'chino', 'shorts', 'jogginghose', 'lederhose', 'badehose'],
     schuh:    ['schuh', 'sneaker', 'stiefel', 'sandale', 'slipper', 'boot'],
-    zubehoer: ['guertel', 'krawatte', 'muetze', 'schal', 'hut', 'handschuh'],
+    zubehoer: ['guertel', 'krawatte', 'muetze', 'schal', 'hut', 'handschuh', 'hosentraeger', 'manschettenknopf', 'einstecktuch', 'skitasche'],
   };
 
   /**
@@ -53,33 +77,33 @@ const KAData = (() => {
    * Gibt die Anzahl geladener Teile zurück.
    */
   async function load(url) {
+    // Standard: kleidung.json aus dem gleichen Verzeichnis
+    const source = url || 'kleidung.json';
     try {
-      // Versuche JSON-Datei zu laden
-      if (url) {
-        const res = await fetch(url);
-        if (res.ok) {
-          garments = await res.json();
-          save();
-          return garments.length;
-        }
+      const res = await fetch(source);
+      if (res.ok) {
+        garments = await res.json();
+        save();
+        return garments.length;
       }
+    } catch (e) {
+      console.warn('JSON laden fehlgeschlagen:', e);
+    }
 
-      // Fallback: LocalStorage
+    // Fallback: LocalStorage
+    try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         garments = JSON.parse(stored);
         return garments.length;
       }
-
-      // Demo-Daten, wenn nichts vorhanden
-      garments = getDemoData();
-      return garments.length;
-
     } catch (e) {
-      console.warn('Datenladen fehlgeschlagen:', e);
-      garments = getDemoData();
-      return garments.length;
+      console.warn('LocalStorage lesen fehlgeschlagen:', e);
     }
+
+    // Letzter Fallback: Demo-Daten
+    garments = getDemoData();
+    return garments.length;
   }
 
   function save() {
