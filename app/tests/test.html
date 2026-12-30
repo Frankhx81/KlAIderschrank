@@ -804,6 +804,11 @@
     check(matches.every(g => g.status === 'verfuegbar' && g.kategorie !== 'tshirt'), 'Partner');
   });
 
+  test('App', 'Packliste bietet 44 Pixel breite und hohe Kästchen', async () => {
+    const css = await (await realFetch('../css/components.css')).text();
+    check(/\.pack-list \.check input\s*\{[^}]*width: 44px;[^}]*height: 44px/.test(css), 'Tippfläche');
+  });
+
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
     const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
     const sw = await read('sw.js');
