@@ -27,3 +27,19 @@ MVP: getrennte Profile, 30 geprüfte Teile, Inventar, regelbasierte Outfit-Rangf
 Profile isoliert, Outfit nur aus verfügbaren Teilen, Tausch und Bestätigung konsistent, keine Doppelzählung, Feedback nur für freigegebene Outfits, unbekannte Daten sichtbar, responsive Tastatur-/Touch-Bedienung. Metriken lokal: Outfit-Akzeptanz, Zeit bis Auswahl, bestätigte Nutzung, Feedbackquote, sinnvolle Kaufvorschläge; keine personenbezogenen Daten auf GitHub.
 ## Offene Abhängigkeit
 Vorhandenes lokales Claude-Briefing und Codex-Testergebnisse noch nicht abgeglichen. Dieser Entwurf ergänzt, ersetzt nicht. Keine App-Programmierung oder laufende Angebotsüberwachung durch dieses Dokument aktiviert.
+
+## Genehmigte Strategie-Erweiterung – 30.12.2026
+Vision: persönlicher KI-Stylist und Garderobenmanager, der Stil versteht, Alltag berücksichtigt, Bestand optimal nutzt und die Garderobe strategisch weiterentwickelt. Bestehende bestätigte Entscheidungen bleiben gültig.
+1. Stil-DNA: kontextabhängige Stilprofile (Business, Executive Casual, Freizeit, Sport, Abend), Inspirationen und bestätigtes Feedback; lernende Rangfolge, keine unbestätigten Stammdatenänderungen.
+2. Autopilot: Wochen- und Reiseplanung mit Kalender/Wetter (opt-in), Verfügbarkeit, Wäsche/Reinigung und bestätigter Tragehistorie; Nutzer bestätigt oder tauscht.
+3. Garderobenstrategie: Lücken, Überbestand, Ersatz, Kombinationspotenzial, optionales Jahresbudget; Händler/Angebote nur passend zur Strategie, keine automatischen Käufe.
+4. Selbstpflege: optionaler Import aus Bestellbestätigungen, Rechnungen, Produktlinks, Etikettenfotos und Sprache; Dubletten vermeiden, Änderungen bestätigen, minimale priorisierte Rückfragen. Keine externe Datenübertragung ohne Freigabe.
+5. Nutzenorientierte Entwicklung: sofort mit 30 lokalen Profilen im Alltag testen; restliche Erfassung parallel; tatsächliches Feedback priorisiert Backlog. Jobrunner als gemeinsame anbieterneutrale KI-Infrastruktur getrennt entwickeln; keine unbeaufsichtigte Aktivierung vor Sicherheitsfreigabe.
+## Aktualisierte Roadmap und Prioritäten
+P0 sofort: laufende #3 Bildpipeline unverändert fortsetzen (getrennte Qualitätsstandards, 20er-Pilot, geeignete Serie, Neuaufnahmeliste); #5 nutzbaren vertikalen MVP mit 30 Profilen, Tagesoutfit, Collage, Tausch, Begründung, Tragebestätigung und Feedback vor Vollinventar liefern. P0 Infrastruktur separat: #4 unabhängiges Sicherheitsreview und kontrollierte read-only GitHub-Anbindung, keine Aktivierung. Keine laufenden Jobs abbrechen oder neu starten.
+Phase 1 – KlAIderschrank: Inventar und Profile, parallel erster täglicher Nutzentest.
+Phase 2 – KlAI Stylist (P1): Stil-DNA, Tagesoutfits, Familienfeedback mit Freigabe; frühe Alltagsvalidierung.
+Phase 3 – KlAI Autopilot (P1 Wochenplanung, P2 automatische Pflege): Wochen-/Reiseplanung, Verfügbarkeit, Import und Sprache. Hosting, Authentifizierung, Synchronisierung und Opt-in vor mobiler Mehrgeräte-/Familiennutzung klären.
+Phase 4 – KlAI Advisor (P2 Strategie/Budget, danach Trends/Händler/Verkauf): Bestand zuerst; virtuelle Anprobe zuletzt. Logo zurückgestellt.
+## Erfolgskriterien (Zielwerte, keine Ist-Messung)
+Outfit-Auswahl unter 30 Sekunden; über 80% akzeptierte Vorschläge (explizite Annahmen / bewertete Vorschläge); Inventarpflege unter 5 Minuten pro Woche im Normalbetrieb; 5–7 Nutzungstage pro Woche; 0 EUR zusätzliche KI-Kosten. Lokal messen, keine personenbezogenen Daten auf GitHub. 40%-Wochenkontingent organisatorische Obergrenze, nicht als technisch gemessen behaupten. Keine bezahlten APIs. Nach erster Alltagswoche Feedback und Prioritäten überprüfen. Neue Arbeit erst am nächsten sicheren Übergabepunkt aufnehmen.
