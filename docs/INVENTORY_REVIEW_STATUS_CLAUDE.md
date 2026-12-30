@@ -16,7 +16,7 @@ Stand: 30.12.2026. Nur zusammengefasste Zahlen. Bilder, Einzelbefunde und Invent
 | Merkmale | 350, davon 170 gesichert, 141 Hypothese, 39 unbekannt |
 | Freistellung für das Inventar gut nutzbar (Note 4 oder 5) | 7 von 25 |
 | Neues Foto nötig | 8 von 25, bei 5 weiteren optional |
-| Eintrag ist Zweitansicht, Dopplung oder Fehlaufnahme | 8 von 25, zwei davon wahrscheinlich |
+| Eintrag ist Zweitansicht, Dopplung oder Fehlaufnahme | 8 von 25, eine davon nur wahrscheinlich |
 | Bisheriger Katalogeintrag klar falsch | 9 von 25 |
 | Kategorie: Claude und Codex gleich | 23 von 23 beurteilbaren Teilen |
 
@@ -37,5 +37,6 @@ Die Auswahl ist gezielt und nicht zufällig. Die Zahlen dürfen nicht auf alle 2
 ## Offen
 
 - Codex: das ergänzte 25. Teil blind prüfen sowie Auswahl und Schema bestätigen.
-- Nutzer: Mehrfachansichten und einzelne Merkmale bestätigen.
+- Nutzer hat am 30.12.2026 sechs Bildgruppen bestätigt: 13 Einträge sind 6 Teile, damit höchstens 236 verschiedene Einträge statt 243. Noch nicht in die Inventardaten übernommen.
+- Nutzer: eine weitere wahrscheinliche Doppelerfassung und einzelne Merkmale bestätigen.
 - Die vollständige Analyse aller 243 Einträge hat nicht begonnen und braucht eine Freigabe.
