@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.10';
+  const VERSION = 'App-Version 1.8.11';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -1683,7 +1683,7 @@ const KAApp = (() => {
     byId('anamnese-overlay').classList.remove('open');
     document.body.classList.remove('no-scroll');
     generateOutfits();
-    if (currentPage === 'profil') renderProfil();
+    if (currentPage === 'schrank') renderProfil();
   }
 
   // ─── Aktualisieren und Offline-Betrieb ────

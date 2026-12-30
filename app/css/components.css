@@ -1,4 +1,4 @@
-/* App-Version 1.8.10 */
+/* App-Version 1.8.11 */
 /* KlAIderschrank – Wiederverwendbare Komponenten */
 
 /* Buttons */
@@ -1189,3 +1189,6 @@
 .pack-list .check input { width: 44px; height: 44px; margin: 0; }
 
 #install-note { padding: 16px; background: var(--color-accent-bg); }
+
+.options-link { display: block; padding: 12px 0; color: var(--color-dark); }
+#schrank-optionen { scroll-margin-top: calc(var(--header-height) + var(--safe-top) + 12px); }
