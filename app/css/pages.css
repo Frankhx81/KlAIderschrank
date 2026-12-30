@@ -61,6 +61,51 @@
   display: flex;
 }
 
+.anamnese-card {
+  width: calc(100% - 32px);
+  max-width: 440px;
+  margin: auto;
+  padding: 24px 20px;
+  background: var(--color-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+
+.anamnese-card h2 {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+}
+
+.anamnese-card p {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.anamnese-card label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.anamnese-card select,
+.anamnese-card input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  color: var(--color-dark);
+  font-family: var(--font-family);
+  font-size: 1rem;
+}
+
+.anamnese-card .btn {
+  width: 100%;
+  margin-top: 20px;
+}
+
 .anamnese-header {
   background: var(--color-dark);
   color: white;

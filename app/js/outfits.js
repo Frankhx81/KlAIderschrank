@@ -22,6 +22,16 @@ const KAOutfits = (() => {
     sport: 1,
   };
 
+  // Für Sport zählt die Art des Teils, nicht nur die Förmlichkeit
+  const OCCASION_CATEGORIES = {
+    sport: ['tshirt', 'longsleeve', 'hoodie', 'sweatshirt', 'fleece',
+            'shorts', 'jogginghose', 'sneaker', 'softshell', 'regenjacke', 'jacke'],
+  };
+
+  // Unter dieser Temperatur keine kurzen Hosen und offenen Schuhe
+  const MIN_TEMP_KURZ = 15;
+  const KURZE_TEILE = ['shorts', 'sandale'];
+
   // Slots, die ein Outfit braucht
   const OUTFIT_SLOTS = {
     oberteil: ['hemd', 'tshirt', 'polo', 'pullover', 'hoodie', 'longsleeve', 'sweatshirt', 'strickjacke', 'fleece'],
@@ -56,7 +66,14 @@ const KAOutfits = (() => {
     // Teile nach Slot sortieren
     const bySlot = {};
     for (const [slot, cats] of Object.entries(OUTFIT_SLOTS)) {
-      bySlot[slot] = available.filter(g => cats.includes(g.kategorie));
+      bySlot[slot] = narrow(available.filter(g => cats.includes(g.kategorie)), [
+        g => slot !== 'jacke' || !condition.regen || g.regenfest,
+        g => condition.temp === null || condition.temp >= MIN_TEMP_KURZ || !KURZE_TEILE.includes(g.kategorie),
+        g => !condition.warm || g.waerme <= 2,
+        g => !OCCASION_CATEGORIES[occasion] || OCCASION_CATEGORIES[occasion].includes(g.kategorie),
+        g => occasion !== 'sport' || g.foermlichkeit <= 2,
+        g => g.foermlichkeit >= minFormality,
+      ]);
     }
 
     // Wenn ein Slot leer ist (außer Jacke), können wir kein Outfit bauen
@@ -79,6 +96,17 @@ const KAOutfits = (() => {
     // Nach Score sortieren
     outfits.sort((a, b) => b.score - a.score);
     return outfits;
+  }
+
+  /**
+   * Wendet die Regeln der Reihe nach an. Würde eine Regel gar nichts
+   * übrig lassen, wird sie übersprungen, damit es immer einen Vorschlag gibt.
+   */
+  function narrow(items, rules) {
+    return rules.reduce((rest, rule) => {
+      const matching = rest.filter(rule);
+      return matching.length ? matching : rest;
+    }, items);
   }
 
   function buildOutfit(bySlot, minFormality, condition, usedCombos) {
@@ -139,14 +167,16 @@ const KAOutfits = (() => {
     }
 
     // Begründung bauen
-    if (condition.kalt) reasons.push(`Warm genug für ${condition.temp}°C`);
-    if (condition.warm) reasons.push(`Leicht bei ${condition.temp}°C`);
-    reasons.push(formalityLabel(minFormality));
+    if (condition.temp !== null) reasons.push(`Ausgewählt für ${condition.temp}°C`);
+    reasons.push(formalityLabel(Math.min(...items.map(i => i.foermlichkeit))));
 
     return { items, score, reason: reasons.join(' · ') };
   }
 
   function scoreItems(items, minFormality, condition) {
+    const profile = KAData.getProfile() || {};
+    const favourites = (profile.lieblingsfarben || '').toLowerCase().split(/[,;\s]+/).filter(Boolean);
+
     return items
       .map(item => {
         let score = 10; // Basis
@@ -167,6 +197,12 @@ const KAOutfits = (() => {
 
         // Bewertung
         score += (item.bewertung || 3) - 3;
+
+        // Vorlieben aus der Anamnese
+        const colors = `${item.farbe || ''} ${item.farbe2 || ''}`.toLowerCase();
+        if (favourites.some(f => colors.includes(f))) score += 3;
+        if (profile.style === 'business' && item.foermlichkeit >= 4) score += 2;
+        if (profile.style === 'casual' && item.foermlichkeit <= 2) score += 2;
 
         // Regen
         if (condition.regen && item.regenfest) score += 2;

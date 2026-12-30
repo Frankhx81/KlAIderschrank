@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1A2342">
   <title>KlAIderschrank</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -136,14 +136,14 @@
       <h2>Willkommen bei KlAIderschrank!</h2>
       <p>Damit ich dir passende Outfits vorschlagen kann, erzähl mir kurz etwas über dich.</p>
       <div class="anamnese-step active" data-step="1">
-        <label>Wie ist dein Style?</label>
-        <select data-profile-key="style">
+        <label for="profil-style">Wie ist dein Style?</label>
+        <select id="profil-style" data-profile-key="style">
           <option value="casual">Eher lässig</option>
           <option value="smart_casual" selected>Smart Casual</option>
           <option value="business">Business</option>
         </select>
-        <label>Lieblingsfarben?</label>
-        <input type="text" data-profile-key="lieblingsfarben" placeholder="z.B. blau, grau, schwarz">
+        <label for="profil-farben">Lieblingsfarben?</label>
+        <input id="profil-farben" type="text" data-profile-key="lieblingsfarben" placeholder="z.B. blau, grau, schwarz">
         <button class="btn btn-primary anamnese-next">Fertig</button>
       </div>
     </div>

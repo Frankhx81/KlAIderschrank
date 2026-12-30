@@ -10,10 +10,15 @@ const KAData = (() => {
   const STORAGE_PROFILE = 'klaiderschrank_profile';
   const STORAGE_HISTORY = 'klaiderschrank_history';
   const STORAGE_BACKUP = 'klaiderschrank_backup';
+  const STORAGE_STATE = 'klaiderschrank_state';
+
+  // Diese Felder gehören dem Nutzer. Der Katalog darf sie beim Laden nicht überschreiben.
+  const USER_FIELDS = ['status', 'bewertung'];
 
   let garments = [];
   let profile = null;
   let wearHistory = [];
+  let userState = {}; // { [id]: { status, bewertung } }
 
   // Kategorien mit Standardwerten
   const CATEGORY_DEFAULTS = {
@@ -76,23 +81,23 @@ const KAData = (() => {
   };
 
   /**
-   * Kleidung aus JSON laden (lokal oder Datei).
+   * Kleidung aus JSON laden (lokal oder Datei) und den gespeicherten
+   * Nutzerstand (Status, Bewertung, Tragehistorie) darüberlegen.
    * Gibt die Anzahl geladener Teile zurück.
    */
   async function load(url) {
-    loadWearHistory();
-    // Standard: kleidung.json aus dem gleichen Verzeichnis
-    const source = url || 'kleidung.json';
+    const migrated = loadUserState();
+    garments = await loadCatalog(url || 'kleidung.json', migrated);
+    applyUserState();
+    if (migrated) save();
+    return garments.length;
+  }
 
+  async function loadCatalog(source, migrated) {
     // 1. Versuch: fetch (funktioniert mit Webserver)
     try {
-      const res = await fetch(source);
-      if (res.ok) {
-        garments = await res.json();
-        if (!Array.isArray(garments)) throw new Error('Katalog ist kein Array');
-        save();
-        return garments.length;
-      }
+      const res = await fetch(source, { cache: 'no-cache' });
+      if (res.ok) return cacheCatalog(await res.json());
     } catch (e) {
       console.warn('fetch fehlgeschlagen (file://?), versuche XMLHttpRequest:', e);
     }
@@ -104,7 +109,7 @@ const KAData = (() => {
         xhr.open('GET', source, true);
         xhr.onload = () => {
           if (xhr.status === 0 || xhr.status === 200) {
-            resolve(JSON.parse(xhr.responseText));
+            try { resolve(JSON.parse(xhr.responseText)); } catch (e) { reject(e); }
           } else {
             reject(new Error('XHR Status ' + xhr.status));
           }
@@ -112,39 +117,103 @@ const KAData = (() => {
         xhr.onerror = () => reject(new Error('XHR fehlgeschlagen'));
         xhr.send();
       });
-      if (!Array.isArray(data)) throw new Error('Katalog ist kein Array');
-      garments = data;
-      save();
-      return garments.length;
+      return cacheCatalog(data);
     } catch (e) {
       console.warn('XMLHttpRequest fehlgeschlagen:', e);
     }
 
-    // Fallback: LocalStorage
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        garments = JSON.parse(stored);
-        if (!Array.isArray(garments)) throw new Error('Gespeicherter Katalog ist ungültig');
-        return garments.length;
-      }
-    } catch (e) {
-      console.warn('LocalStorage lesen fehlgeschlagen:', e);
+    // Fallback: zuletzt geladener Katalog
+    const stored = readJson(STORAGE_KEY);
+    if (Array.isArray(stored)) {
+      // Ältere Versionen haben die Tragezähler mitgespeichert; sie stehen auch in der Historie.
+      return migrated
+        ? stored.map(g => ({ ...g, zuletzt_getragen: '', anzahl_getragen: 0 }))
+        : stored;
     }
 
     // Letzter Fallback: Demo-Daten
-    garments = getDemoData();
-    return garments.length;
+    return getDemoData();
+  }
+
+  function cacheCatalog(data) {
+    if (!Array.isArray(data)) throw new Error('Katalog ist kein Array');
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.warn('Katalog konnte nicht zwischengespeichert werden:', e);
+    }
+    return data;
+  }
+
+  function readJson(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      console.warn(`${key} ist nicht lesbar:`, e);
+      return null;
+    }
+  }
+
+  function setUserState(state) {
+    userState = state && state.items && typeof state.items === 'object' ? state.items : {};
+    wearHistory = state && Array.isArray(state.wearHistory) ? state.wearHistory : [];
+  }
+
+  /** Liest den Nutzerstand. Gibt true zurück, wenn er aus dem alten Format übernommen wurde. */
+  function loadUserState() {
+    const state = readJson(STORAGE_STATE);
+    if (state) {
+      setUserState(state);
+      return false;
+    }
+    const items = {};
+    const old = readJson(STORAGE_KEY);
+    if (Array.isArray(old)) {
+      old.forEach(g => {
+        const own = {};
+        if (g.status && g.status !== 'verfuegbar') own.status = g.status;
+        if (g.bewertung) own.bewertung = g.bewertung;
+        if (Object.keys(own).length) items[g.id] = own;
+      });
+    }
+    setUserState({ items, wearHistory: readJson(STORAGE_HISTORY) });
+    return true;
+  }
+
+  function applyUserState() {
+    const byId = new Map(garments.map(g => [g.id, g]));
+    Object.entries(userState).forEach(([id, own]) => {
+      if (byId.has(id)) Object.assign(byId.get(id), own);
+    });
+    wearHistory.forEach(event => {
+      const g = byId.get(event.garmentId);
+      if (g) countWear(g, event.date);
+    });
+  }
+
+  function countWear(g, date) {
+    g.anzahl_getragen = (g.anzahl_getragen || 0) + 1;
+    if (!g.zuletzt_getragen || date > g.zuletzt_getragen) g.zuletzt_getragen = date;
   }
 
   function save() {
     try {
-      const previous = localStorage.getItem(STORAGE_KEY);
+      const previous = localStorage.getItem(STORAGE_STATE);
+      const next = JSON.stringify({ version: 1, items: userState, wearHistory });
+      if (previous === next) return;
       if (previous) localStorage.setItem(STORAGE_BACKUP, previous);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(garments));
+      localStorage.setItem(STORAGE_STATE, next);
     } catch (e) {
       console.warn('Speichern fehlgeschlagen:', e);
     }
+  }
+
+  /** Heutiges Datum in Ortszeit (toISOString liefert kurz nach Mitternacht noch den Vortag). */
+  function today() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   }
 
   function getAll() {
@@ -165,10 +234,10 @@ const KAData = (() => {
     return garments.filter(g => g.status === 'verfuegbar');
   }
 
-  function search(query) {
+  function search(query, items = garments) {
     const q = query.toLowerCase().trim();
-    if (!q) return garments;
-    return garments.filter(g =>
+    if (!q) return items;
+    return items.filter(g =>
       (g.name && g.name.toLowerCase().includes(q)) ||
       (g.kategorie && g.kategorie.toLowerCase().includes(q)) ||
       (g.farbe && g.farbe.toLowerCase().includes(q)) ||
@@ -180,31 +249,20 @@ const KAData = (() => {
     const g = garments.find(g => g.id === id);
     if (!g) return false;
     Object.assign(g, changes);
+    USER_FIELDS.forEach(field => {
+      if (field in changes) userState[id] = { ...userState[id], [field]: changes[field] };
+    });
     save();
     return true;
   }
 
-  function markWorn(id) {
-    const date = arguments[1] || new Date().toISOString().slice(0, 10);
-    const eventId = arguments[2] || `${date}:${id}`;
+  function markWorn(id, date = today(), eventId = `${date}:${id}`) {
     const g = getById(id);
     if (!g || wearHistory.some(event => event.id === eventId)) return false;
-    g.zuletzt_getragen = date;
-    g.anzahl_getragen = (g.anzahl_getragen || 0) + 1;
+    countWear(g, date);
     wearHistory.push({ id: eventId, garmentId: id, date });
-    try { localStorage.setItem(STORAGE_HISTORY, JSON.stringify(wearHistory)); } catch (e) { console.warn('Tragehistorie konnte nicht gespeichert werden:', e); }
     save();
     return true;
-  }
-
-  function loadWearHistory() {
-    try {
-      const stored = localStorage.getItem(STORAGE_HISTORY);
-      wearHistory = stored ? JSON.parse(stored) : [];
-      if (!Array.isArray(wearHistory)) wearHistory = [];
-    } catch (e) {
-      wearHistory = [];
-    }
   }
 
   function getWearHistory() {
@@ -216,24 +274,19 @@ const KAData = (() => {
       version: 1,
       exportedAt: new Date().toISOString(),
       garments,
-      profile,
+      profile: getProfile(),
       wearHistory,
     }, null, 2);
   }
 
-  function restoreBackup() {
-    try {
-      const backup = localStorage.getItem(STORAGE_BACKUP);
-      if (!backup) return false;
-      const restored = JSON.parse(backup);
-      if (!Array.isArray(restored) || !restored.length) return false;
-      garments = restored;
-      save();
-      return true;
-    } catch (e) {
-      console.warn('Backup konnte nicht wiederhergestellt werden:', e);
-      return false;
-    }
+  /** Setzt den Nutzerstand auf den vorletzten Speicherstand zurück. */
+  async function restoreBackup() {
+    const backup = readJson(STORAGE_BACKUP);
+    if (!backup || !backup.items) return false;
+    setUserState(backup);
+    save();
+    await load();
+    return true;
   }
 
   function getSellCandidates() {
@@ -243,15 +296,18 @@ const KAData = (() => {
   // Profil (Anamnese)
   function getProfile() {
     if (!profile) {
-      const stored = localStorage.getItem(STORAGE_PROFILE);
-      profile = stored ? JSON.parse(stored) : null;
+      profile = readJson(STORAGE_PROFILE);
     }
     return profile;
   }
 
   function saveProfile(p) {
     profile = p;
-    localStorage.setItem(STORAGE_PROFILE, JSON.stringify(p));
+    try {
+      localStorage.setItem(STORAGE_PROFILE, JSON.stringify(p));
+    } catch (e) {
+      console.warn('Profil konnte nicht gespeichert werden:', e);
+    }
   }
 
   function hasProfile() {
@@ -277,7 +333,7 @@ const KAData = (() => {
 
   return {
     load,
-    save,
+    today,
     getAll,
     getById,
     getByFilter,

@@ -88,6 +88,7 @@ const KAApp = (() => {
       n.classList.toggle('active', n.dataset.page === page);
     });
 
+    if (page === 'heute') refreshOutfits();
     if (page === 'schrank') renderSchrank();
     if (page === 'verkaufen') renderVerkaufen();
   }
@@ -126,15 +127,24 @@ const KAApp = (() => {
     renderOutfit();
   }
 
+  /** Neue Vorschläge, falls ein Teil inzwischen aussortiert oder in der Wäsche ist. */
+  function refreshOutfits() {
+    const usable = outfit => outfit.items.every(item => item.status === 'verfuegbar');
+    if (!currentOutfits.every(usable)) generateOutfits();
+  }
+
   function renderOutfit() {
     const collage = document.getElementById('outfit-collage');
     const reason = document.getElementById('outfit-reason');
     const alts = document.getElementById('alt-outfits');
+    const altSection = document.getElementById('alternatives');
+    if (altSection) altSection.hidden = currentOutfits.length <= 1;
+    document.querySelectorAll('.outfit-actions .btn').forEach(btn => { btn.hidden = !currentOutfits.length; });
 
     if (!collage || !reason) return;
 
     if (!currentOutfits.length) {
-      collage.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--color-muted)">Noch keine Kleidung erfasst.<br>Starte mit dem Schrank!</p>';
+      collage.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--color-muted)">Kein Vorschlag möglich.<br>Dafür braucht es mindestens ein verfügbares Oberteil und eine Hose.</p>';
       reason.textContent = '';
       if (alts) alts.innerHTML = '';
       return;
@@ -153,26 +163,33 @@ const KAApp = (() => {
     reason.textContent = outfit.reason;
 
     // Alternativen
-    if (alts && currentOutfits.length > 1) {
+    if (alts) {
       alts.innerHTML = currentOutfits
-        .filter((_, i) => i !== currentOutfitIndex)
+        .map((alt, index) => ({ alt, index }))
+        .filter(({ index }) => index !== currentOutfitIndex)
         .slice(0, 3)
-        .map((alt, i) => `
-          <div class="alt-card" data-index="${i}">
-            <div class="alt-preview">
-              ${alt.items.slice(0, 2).map(item =>
-                `<span>${escapeHtml(item.name)}</span>`
-              ).join(' + ')}
-            </div>
-          </div>
+        .map(({ alt, index }) => `
+          <button type="button" class="alt-card" data-index="${index}">
+            <span class="alt-preview">
+              ${alt.items.slice(0, 4).map(item =>
+                `<img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}">`
+              ).join('')}
+            </span>
+          </button>
         `).join('');
+      alts.querySelectorAll('.alt-card').forEach(card => {
+        card.addEventListener('click', () => {
+          currentOutfitIndex = Number(card.dataset.index);
+          renderOutfit();
+        });
+      });
     }
   }
 
   function wearOutfit() {
     if (!currentOutfits.length) return;
     const outfit = currentOutfits[currentOutfitIndex];
-    const today = new Date().toISOString().slice(0, 10);
+    const today = KAData.today();
     const eventId = `${today}:${outfit.items.map(item => item.id).sort().join(',')}`;
 
     outfit.items.forEach(item => {
@@ -208,14 +225,7 @@ const KAApp = (() => {
     const activeChip = document.querySelector('.filter-chip.active');
     const filter = activeChip ? activeChip.dataset.filter : 'alle';
 
-    let items;
-    if (query) {
-      items = KAData.search(query);
-    } else if (filter && filter !== 'alle') {
-      items = KAData.getByFilter(filter);
-    } else {
-      items = KAData.getAll();
-    }
+    const items = KAData.search(query, KAData.getByFilter(filter || 'alle'));
 
     if (!items.length) {
       grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--color-muted);padding:2rem">Keine Kleidungsstücke gefunden.</p>';
@@ -225,8 +235,8 @@ const KAApp = (() => {
     grid.innerHTML = items.map(item => `
       <div class="garment-tile" data-id="${escapeHtml(item.id)}">
         <div class="garment-img">
-          <img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}"
-               onerror="this.parentElement.innerHTML='<span style=font-size:2rem>'+KAApp.categoryEmoji('${item.kategorie}')+'</span>'">
+          <img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}" loading="lazy"
+               data-kategorie="${escapeHtml(item.kategorie)}" onerror="KAApp.showEmoji(this)">
           ${item.status !== 'verfuegbar' ? `<span class="status-badge ${statusCssClass(item.status)}">${statusLabel(item.status)}</span>` : ''}
         </div>
         <div class="tile-label">${escapeHtml(item.name)}</div>
@@ -259,15 +269,18 @@ const KAApp = (() => {
         <span>Förmlichkeit: ${'★'.repeat(item.foermlichkeit)}${'☆'.repeat(5 - item.foermlichkeit)}</span>
         <span>Wärme: ${'★'.repeat(item.waerme)}${'☆'.repeat(5 - item.waerme)}</span>
         ${item.regenfest ? '<span>🌧️ Regenfest</span>' : ''}
+        ${item.bewertung ? `<span>Bewertung: ${'★'.repeat(item.bewertung)}${'☆'.repeat(5 - item.bewertung)}</span>` : ''}
       </div>
       <div class="detail-stats">
         <span>${item.anzahl_getragen || 0}× getragen</span>
         ${item.zuletzt_getragen ? `<span>Zuletzt: ${formatDate(item.zuletzt_getragen)}</span>` : ''}
       </div>
       <div class="detail-actions">
-        <button class="btn btn-secondary" onclick="KAApp.rateItem('${item.id}', 'up')">👍</button>
-        <button class="btn btn-secondary" onclick="KAApp.rateItem('${item.id}', 'down')">👎</button>
-        <button class="btn btn-danger" onclick="KAApp.markSell('${item.id}')">Aussortieren</button>
+        <button class="btn btn-secondary" aria-label="Gefällt mir" data-id="${escapeHtml(item.id)}" onclick="KAApp.rateItem(this.dataset.id, 'up')">👍</button>
+        <button class="btn btn-secondary" aria-label="Gefällt mir nicht" data-id="${escapeHtml(item.id)}" onclick="KAApp.rateItem(this.dataset.id, 'down')">👎</button>
+        ${item.status === 'weg'
+          ? `<button class="btn btn-primary" data-id="${escapeHtml(item.id)}" onclick="KAApp.setStatus(this.dataset.id, 'verfuegbar')">Zurückholen</button>`
+          : `<button class="btn btn-danger" data-id="${escapeHtml(item.id)}" onclick="KAApp.setStatus(this.dataset.id, 'weg')">Aussortieren</button>`}
       </div>
     `;
 
@@ -283,8 +296,8 @@ const KAApp = (() => {
     openDetail(id); // Neu rendern
   }
 
-  function markSell(id) {
-    KAData.update(id, { status: 'weg' });
+  function setStatus(id, status) {
+    KAData.update(id, { status });
     document.getElementById('detail-modal').classList.remove('open');
     if (currentPage === 'schrank') renderSchrank();
     if (currentPage === 'verkaufen') renderVerkaufen();
@@ -299,7 +312,7 @@ const KAApp = (() => {
     const candidates = KAData.getSellCandidates();
 
     if (!candidates.length) {
-      list.innerHTML = '<p style="text-align:center;color:var(--color-muted);padding:2rem">Keine Verkaufskandidaten.<br>Bewerte Kleidung mit 👎, um sie hier zu sehen.</p>';
+      list.innerHTML = '<p style="text-align:center;color:var(--color-muted);padding:2rem">Keine Verkaufskandidaten.<br>Sortiere Teile im Schrank aus oder bewerte sie zweimal mit 👎.</p>';
       return;
     }
 
@@ -311,7 +324,7 @@ const KAApp = (() => {
           <div class="sell-item-name">${escapeHtml(item.name)}</div>
           <div class="sell-item-hint">${escapeHtml(item.marke || item.kategorie)} · ${escapeHtml(item.farbe)}</div>
         </div>
-        <button class="btn btn-secondary btn-small" onclick="KAApp.undoSell('${item.id}')">↩</button>
+        <button class="btn btn-secondary btn-small" aria-label="Zurück in den Schrank" data-id="${escapeHtml(item.id)}" onclick="KAApp.undoSell(this.dataset.id)">↩</button>
       </div>
     `).join('');
   }
@@ -384,6 +397,13 @@ const KAApp = (() => {
     return map[cat] || '👔';
   }
 
+  function showEmoji(img) {
+    const span = document.createElement('span');
+    span.style.fontSize = '2rem';
+    span.textContent = categoryEmoji(img.dataset.kategorie);
+    img.replaceWith(span);
+  }
+
   function statusLabel(status) {
     const map = {
       verfuegbar: '', waesche: 'Wäsche', weg: 'Aussortiert',
@@ -411,9 +431,8 @@ const KAApp = (() => {
   return {
     navigate,
     rateItem,
-    markSell,
+    setStatus,
     undoSell,
-    categoryEmoji,
-    statusLabel,
+    showEmoji,
   };
 })();

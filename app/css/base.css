@@ -74,6 +74,10 @@ body {
   color: var(--color-accent);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Main content */
 #page-container {
   flex: 1;

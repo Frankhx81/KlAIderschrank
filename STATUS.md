@@ -11,6 +11,13 @@
 - Stichprobe: Kleidung auf Bügel sauber freigestellt; flache Accessoires (Gürtel, Krawatten) haben leichte Hintergrund-Reste (rembg-Schwäche bei geringem Kontrast)
 - Verarbeitungsprotokoll: verarbeitungsprotokoll_claude.csv mit SHA-256-Hashes
 
+## App – Test und Reparaturen (30.12.2026, Branch app/v1-codex-merge)
+- Bewertung, Status und Tragehistorie bleiben nach dem Neuladen erhalten. Der Nutzerstand liegt getrennt vom Katalog, alte Speicherstände werden übernommen.
+- Vorschläge halten Anlass, Temperatur und Regen als feste Regeln ein. Lieblingsfarben und Stil fließen ein.
+- Alternativen sind anklickbar und zeigen Bilder. Suche und Filter wirken zusammen. Aussortierte Teile lassen sich zurückholen.
+- Geprüft im Browser: 375 und 1280 Pixel Breite, Neuladen, fehlender Katalog, defekter Speicherstand, Vorschläge für alle Anlässe.
+- Offen: Icons für die Installation fehlen. Ein Teil der Katalogeinträge passt nicht zum Bild, dadurch sind einzelne Vorschläge falsch.
+
 ## Offene Aufgaben
 - Alte Gruppen-Duplikate aufräumen (cleanup_old_groups.py liegt bereit)
 - Kleidungsprofil-Katalog erstellen (Kategorie, Farbe, Material, Saison pro Teil)
