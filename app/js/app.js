@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.5.0';
+  const VERSION = 'App-Version 1.5.1';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -66,6 +66,8 @@ const KAApp = (() => {
   let currentOutfitIndex = 0;
   let outfitDay = null;
   let modalOpener = null;
+  let formStart = null; // Inhalt des Formulars im Fenster beim Öffnen
+  let reloadPending = false; // neue Fassung wartet, bis das Fenster zu ist
   let noteUndo = null;
   let pendingImport = null;
   let planUndo = null;
@@ -96,6 +98,7 @@ const KAApp = (() => {
     setupPullToRefresh();
     setupStorage();
     document.addEventListener('visibilitychange', refreshOnReturn);
+    window.addEventListener('storage', adoptOtherWindow);
     setupServiceWorker();
 
     // Fehlende Bilder durch ein Symbol ersetzen (error-Ereignisse steigen nicht auf)
@@ -999,7 +1002,13 @@ const KAApp = (() => {
   function setupModal() {
     const modal = byId('detail-modal');
     byId('modal-close').addEventListener('click', closeModal);
-    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    // Neben das Fenster tippen schließt es, aber nie ein Formular: So schließt man am Handy die Tastatur.
+    // Beim Markieren mit der Maus kann der Klick außerhalb enden, deshalb zählt auch, wo er beginnt.
+    let pressedOutside = false;
+    modal.addEventListener('pointerdown', e => { pressedOutside = e.target === modal; });
+    modal.addEventListener('click', e => {
+      if (e.target === modal && pressedOutside && !modal.querySelector('form')) closeModal();
+    });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
     byId('detail-content').addEventListener('click', e => {
       const btn = e.target.closest('[data-action]');
@@ -1011,6 +1020,8 @@ const KAApp = (() => {
     });
     byId('detail-content').addEventListener('submit', e => {
       e.preventDefault();
+      const start = formStart;
+      formStart = null;
       if (e.target.id === 'correct-form') saveCorrection(e.target);
       if (e.target.id === 'event-form') saveEvent(e.target);
       if (e.target.id === 'trip-form') saveTrip(e.target);
@@ -1018,7 +1029,31 @@ const KAApp = (() => {
         KAData.setAppFeedback(new FormData(e.target).get('text'));
         closeModal();
       }
+      if (e.target.isConnected && byId('detail-modal').classList.contains('open')) formStart = start; // Angaben fehlen noch
     });
+  }
+
+  const formText = form => JSON.stringify([...new FormData(form)]);
+
+  /** Formular mit Eingaben, die noch nicht gespeichert sind. Das Feedback speichert sich selbst. */
+  function unsavedForm() {
+    const form = byId('detail-content').querySelector('form');
+    return form && form.id !== 'feedback-form' && formStart !== null && formText(form) !== formStart ? form : null;
+  }
+
+  function askUnsaved(form) {
+    if (!byId('unsaved')) {
+      form.insertAdjacentHTML('afterbegin', `
+        <div class="unsaved" id="unsaved" role="alert">
+          <p>Deine Eingaben sind noch nicht gespeichert.</p>
+          <div class="detail-actions">
+            <button type="submit" class="btn btn-primary">Speichern</button>
+            <button type="button" class="btn btn-secondary" data-action="discard">Verwerfen</button>
+          </div>
+        </div>`);
+    }
+    byId('unsaved').scrollIntoView({ block: 'center' });
+    byId('unsaved').querySelector('button').focus({ preventScroll: true });
   }
 
   function openModal(html) {
@@ -1026,6 +1061,8 @@ const KAApp = (() => {
     const title = () => (byId('modal-title') || {}).textContent;
     const before = title();
     byId('detail-content').innerHTML = html;
+    const form = byId('detail-content').querySelector('form');
+    formStart = form ? formText(form) : null;
     // Neuer Inhalt beginnt oben, beim Aktualisieren desselben Teils bleibt die Position
     if (title() !== before) modal.querySelector('.modal-content').scrollTop = 0;
     if (modal.classList.contains('open')) return;
@@ -1038,12 +1075,17 @@ const KAApp = (() => {
   function closeModal() {
     const modal = byId('detail-modal');
     if (!modal.classList.contains('open')) return;
+    const unsaved = unsavedForm();
+    if (unsaved) return askUnsaved(unsaved);
+    formStart = null;
     modal.classList.remove('open');
     document.body.classList.remove('no-scroll');
     if (modalOpener && modalOpener.isConnected) modalOpener.focus({ preventScroll: true });
+    if (reloadPending) location.reload();
   }
 
-  function openDetail(id) {
+  /** `saved`: direkt nach einer Korrektur, true = gespeichert, false = der Browser speichert nicht. */
+  function openDetail(id, saved = null) {
     const item = KAData.getById(id);
     if (!item) return;
 
@@ -1059,6 +1101,7 @@ const KAApp = (() => {
       ${views.length ? `<div class="detail-views">${views.map(view => `
         <button type="button" class="plan-part" data-action="detail" data-id="${escapeHtml(view.id)}" aria-label="Weiteres Foto ansehen">${imageTag(view)}</button>`).join('')}</div>` : ''}
       <h2 id="modal-title">${escapeHtml(item.name)}</h2>
+      ${saved === null ? '' : `<p class="${saved ? 'saved' : 'form-error'}" role="status">${saved ? '✓ Gespeichert' : 'Nicht gespeichert: Dein Browser lässt das Speichern gerade nicht zu.'}</p>`}
       <div class="stars" role="group" aria-label="Bewertung">
         ${[1, 2, 3, 4, 5].map(n => `
           <button type="button" class="star${n <= item.bewertung ? ' on' : ''}" data-action="rate" data-id="${escapeHtml(id)}" data-value="${n}"
@@ -1092,7 +1135,10 @@ const KAApp = (() => {
   function handleDetailAction(btn) {
     const { action, id, value } = btn.dataset;
     if (action === 'copy') return copyListing(btn);
-    if (action === 'close') return closeModal();
+    if (action === 'close' || action === 'discard') {
+      formStart = null;
+      return closeModal();
+    }
     if (action === 'correct') return openCorrection(id);
     if (action === 'review') return openReview(id);
     if (action === 'review-yes' || action === 'review-no') return decideReview([id], action === 'review-yes');
@@ -1186,9 +1232,9 @@ const KAApp = (() => {
           ${selectField('foermlichkeit', item.foermlichkeit, levels(FORMALITY_LEVELS))}
           ${selectField('waerme', item.waerme, levels(WARMTH_LEVELS))}
           <label class="field">Marke
-            <input type="text" name="marke" value="${escapeHtml(item.marke)}" maxlength="60"></label>
+            <input type="text" name="marke" value="${escapeHtml(item.marke)}" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false"></label>
           <label class="field">Größe
-            <input type="text" name="groesse" value="${escapeHtml(item.groesse)}" maxlength="30"></label>
+            <input type="text" name="groesse" value="${escapeHtml(item.groesse)}" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false"></label>
           <label class="check field-wide"><input type="checkbox" name="regenfest" ${item.regenfest ? 'checked' : ''}>Regenfest</label>
           <label class="check field-wide"><input type="checkbox" name="foto_falsch" ${item.foto_falsch ? 'checked' : ''}>Foto passt nicht oder ist schlecht freigestellt</label>
           <div class="field-wide">${selectField('ansicht_von', item.ansicht_von || '', [['', 'eigenes Teil'], ...others])}</div>
@@ -1206,7 +1252,7 @@ const KAApp = (() => {
   function saveCorrection(form) {
     const data = new FormData(form);
     const values = Object.fromEntries(data);
-    KAData.correct(form.dataset.id, {
+    const saved = KAData.correct(form.dataset.id, {
       ...values,
       foermlichkeit: Number(values.foermlichkeit),
       waerme: Number(values.waerme),
@@ -1215,7 +1261,7 @@ const KAApp = (() => {
     });
     if (form.dataset.review) return decideReview([form.dataset.id], false);
     renderPage();
-    openDetail(form.dataset.id);
+    openDetail(form.dataset.id, saved);
   }
 
   // ─── Vorschläge prüfen ────────────────────
@@ -1567,11 +1613,22 @@ const KAApp = (() => {
 
   /** Auf dem Handy bleibt die App oft tagelang offen. Beim Zurückkehren gilt sonst das Wetter von gestern. */
   async function refreshOnReturn() {
-    if (document.hidden || document.body.classList.contains('is-loading')) return;
+    if (document.hidden) {
+      // Preis und Feedback speichern beim Verlassen des Felds. Das Handy beendet die App sonst ohne dieses Ereignis.
+      if (document.activeElement && document.activeElement.matches('.price-input, #feedback-form textarea')) document.activeElement.blur();
+      return;
+    }
+    if (document.body.classList.contains('is-loading')) return;
+    adoptOtherWindow();
     await KAWeather.fetch();
     renderWeather();
     if (currentPage === 'stylist') renderPlanen();
     renderHeute();
+  }
+
+  /** Zweites Fenster derselben App: dessen Änderungen übernehmen. Ein offenes Formular bleibt unberührt. */
+  function adoptOtherWindow() {
+    if (!document.body.classList.contains('is-loading') && KAData.syncState()) renderPage();
   }
 
   /** Vom oberen Rand nach unten ziehen lädt Katalog und Wetter neu. */
@@ -1612,7 +1669,11 @@ const KAApp = (() => {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .catch(e => console.warn('Offline-Betrieb nicht verfügbar:', e));
     if (updating) {
-      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        // Nicht mitten in einer Eingabe neu laden
+        if (byId('detail-modal').classList.contains('open')) reloadPending = true;
+        else location.reload();
+      }, { once: true });
     }
   }
 

@@ -1,4 +1,4 @@
-/* App-Version 1.5.0 */
+/* App-Version 1.5.1 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -67,6 +67,7 @@ const KAData = (() => {
   let suggestions = NO_SUGGESTIONS;
   let checked = {}; // { [id]: Stand der Vorschläge, über die der Nutzer schon entschieden hat }
 
+  let lastState = null; // zuletzt gelesener oder geschriebener Nutzerstand als Text
   let trips = []; // Reisen: [{ id, name, von, bis, groesse, sport, wetter, anlass, looks, gepackt }]
 
   // Kategorien mit Standardwerten
@@ -304,6 +305,26 @@ const KAData = (() => {
     return Number.isFinite(value) ? Math.max(0, Math.min(5, Math.round(value))) : fallback;
   }
 
+  function readRaw(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  /**
+   * Übernimmt, was ein zweites Fenster inzwischen gespeichert hat. Sonst würde
+   * dieses Fenster beim nächsten Speichern dessen Änderungen überschreiben.
+   */
+  function syncState() {
+    profile = null;
+    const raw = readRaw(STORAGE_STATE);
+    if (!raw || raw === lastState) return false;
+    const state = readJson(STORAGE_STATE);
+    if (!state) return false;
+    lastState = raw;
+    setUserState(state);
+    recalculate();
+    return true;
+  }
+
   function readJson(key) {
     try {
       const raw = localStorage.getItem(key);
@@ -330,6 +351,7 @@ const KAData = (() => {
   /** Liest den Nutzerstand. Gibt true zurück, wenn er aus dem alten Format übernommen wurde. */
   function loadUserState() {
     const state = readJson(STORAGE_STATE);
+    lastState = readRaw(STORAGE_STATE);
     if (state) {
       setUserState(state);
       return false;
@@ -376,18 +398,21 @@ const KAData = (() => {
     if (!g.zuletzt_getragen || date > g.zuletzt_getragen) g.zuletzt_getragen = date;
   }
 
+  /** Gibt false zurück, wenn der Browser nicht speichern konnte. */
   function save() {
     const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback, appFeedback, plan, events, trips, geprueft: checked });
     let previous;
     try {
       previous = localStorage.getItem(STORAGE_STATE);
-      if (previous === next) return;
+      if (previous === next) return true;
       localStorage.setItem(STORAGE_STATE, next);
+      lastState = next;
     } catch (e) {
       reportStorageError(e);
-      return;
+      return false;
     }
     if (previous) writeBackup(previous);
+    return true;
   }
 
   /** Die App zeigt dann einen Hinweis, sonst gehen Eingaben unbemerkt verloren. */
@@ -521,13 +546,13 @@ const KAData = (() => {
   /**
    * Speichert die Korrekturen zu einem Teil. Gemerkt wird nur, was vom
    * Katalog abweicht. Ein leeres Objekt setzt alles auf den Katalog zurück.
+   * Gibt false zurück, wenn es das Teil nicht gibt oder der Browser nicht speichert.
    */
   function correct(id, values) {
     if (!catalog.has(id)) return false;
     storeCorrection(id, values);
     recalculate();
-    save();
-    return true;
+    return save();
   }
 
   function storeCorrection(id, values) {
@@ -813,6 +838,7 @@ const KAData = (() => {
 
   return {
     load,
+    syncState,
     today,
     daysSince,
     getAll,

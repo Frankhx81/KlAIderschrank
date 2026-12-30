@@ -73,7 +73,9 @@
 - Quelle der Vorschläge ist app/vorschlaege.json. Von Frank am 30.12.2026 zur Veröffentlichung freigegeben. Neuere Dateien lassen sich auch unter Profil einlesen. Ein neueres Feld „stand“ legt sie erneut vor.
 - Weitere Fotos desselben Teils (Feld ansicht_von) erscheinen beim Hauptteil und nicht mehr als eigenes Teil im Schrank oder im Look.
 - Entdecken: lange nicht Getragenes mit fertigem Look, Lücken je Anlass, Verkaufskandidaten.
-- 81 Tests in app/tests/test.html. Echtes iPhone noch nicht geprüft.
+- Ab 1.5.1 schließt sich ein Formular nicht mehr durch Tippen oder Markieren neben dem Fenster. Beim Schließen mit offenen Eingaben fragt die App: Speichern oder Verwerfen. Nach dem Speichern steht dort „Gespeichert“ oder, falls der Browser es nicht zulässt, eine Fehlermeldung.
+- Ab 1.5.1 überschreiben sich zwei offene Fenster nicht mehr gegenseitig.
+- 84 Tests in app/tests/test.html. Echtes iPhone noch nicht geprüft.
 
 ## Bildprüfung aller Teile (30.12.2026, Claude, Kontaktansicht 250 Pixel, ohne vorher die Katalogangaben zu lesen)
 - 242 Einträge angesehen. 173 wichen in mindestens einer Angabe vom Katalog ab, am häufigsten Farbe und Kategorie. Wahrscheinliche Ursache: Namen und Bilder sind stellenweise gegeneinander verschoben (nicht bewiesen, deshalb nie pauschal verschieben).
