@@ -95,7 +95,7 @@
 - cleanup_old_groups.py: Entfernt 7×4 alte Gruppen-Ausgaben
 - Verarbeitungsprotokoll: CSV mit Status, Zeiten, SHA-256
 
-## App – Version 1.6.1 (30.12.2026, noch nicht veröffentlicht)
+## App – Version 1.6.1 (30.12.2026, veröffentlicht)
 - Stilprofile: Eine Vorschlagsdatei kann je Teil Einsatz, Saison, Rolle und einen Kommentar mitbringen (Feld `stil`). Sie steuern nur die Vorschläge und sind in der Detailansicht als Einschätzung beschriftet. Ohne `stil` läuft die App wie bisher.
 - Teile nur für Tracht, Weihnachten, Verein, Nacht oder große Abendanlässe kommen nicht mehr in normale Looks.
 - Ein Anzug bringt seine Hose mit und belegt im Look den Platz der Hose. Darüber passt nur ein Mantel oder eine Jacke.
