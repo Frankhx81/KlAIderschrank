@@ -551,6 +551,90 @@
     cases.forEach(([a, b, expected]) => equal(KAOutfits.colorBonus(a, b), expected, `${a} + ${b}`));
   });
 
+  // ─── Bildprüfung ───
+  const proposal = (teile, stand = '2026-12-30') => KAData.readSuggestions({ art: 'klaiderschrank-vorschlaege', stand, teile });
+  test('Bildprüfung', 'Vorschläge gelten erst nach dem Ja, lassen sich zurücknehmen und kommen nicht wieder', async () => {
+    const data = [garment('hemd', 4, 2), garment('hemd', 4, 2)];
+    const [a, b] = data.map(g => g.id);
+    await load(data);
+    const teile = { [a]: { werte: { kategorie: 'jacke', waerme: 4 } }, [b]: { werte: { farbe: 'rot' }, unsicher: ['farbe'] } };
+    equal(KAData.importSuggestions(proposal(teile)), 2);
+    equal(KAData.getById(a).kategorie, 'hemd', 'vor dem Ja');
+    equal(KAData.getSuggestions().map(s => s.aenderungen.some(c => c.unsicher)), [false, true]);
+    const before = KAData.decideSuggestions([a], true);
+    equal([KAData.getById(a).kategorie, KAData.getById(a).waerme], ['jacke', 4]);
+    KAData.undoDecision(before);
+    equal([KAData.getById(a).kategorie, KAData.getSuggestions().length], ['hemd', 2], 'nach Rückgängig');
+    KAData.decideSuggestions([a], true);
+    KAData.decideSuggestions([b], false);
+    await load(data);
+    equal([KAData.getById(a).kategorie, KAData.getById(b).farbe === 'rot', KAData.getSuggestions().length], ['jacke', false, 0], 'nach Neuladen');
+  });
+  test('Bildprüfung', 'eigene Korrektur hat Vorrang und bleibt beim Annehmen erhalten', async () => {
+    const data = [garment('hemd', 4, 2)];
+    const id = data[0].id;
+    await load(data);
+    KAData.correct(id, { farbe: 'gelb' });
+    KAData.importSuggestions(proposal({ [id]: { werte: { farbe: 'rot', name: 'Neu' } } }));
+    equal(KAData.getSuggestions()[0].aenderungen.map(c => c.feld), ['name']);
+    KAData.decideSuggestions([id], true);
+    equal([KAData.getById(id).farbe, KAData.getById(id).name], ['gelb', 'Neu']);
+  });
+  test('Bildprüfung', 'Entscheidungen überstehen Sichern und Einlesen, ein neuer Stand fragt wieder', async () => {
+    const data = [garment('hemd', 4, 2)];
+    const rot = { [data[0].id]: { werte: { farbe: 'rot' } } };
+    await load(data);
+    KAData.importSuggestions(proposal(rot));
+    KAData.decideSuggestions([data[0].id], false);
+    const file = KAData.exportState();
+    localStorage.clear();
+    await load(data);
+    KAData.importSuggestions(proposal(rot));
+    equal(KAData.getSuggestions().length, 1, 'leeres Gerät');
+    KAData.importState(KAData.readExport(file));
+    equal(KAData.getSuggestions().length, 0, 'nach dem Einlesen');
+    KAData.importSuggestions(proposal(rot, '2027-01-15'));
+    equal(KAData.getSuggestions().length, 1, 'neuer Stand');
+  });
+  test('Bildprüfung', 'fremde Dateien und ungültige Werte werden abgewiesen', async () => {
+    let message = '';
+    try { KAData.readSuggestions({ version: 1 }); } catch (e) { message = e.message; }
+    check(message.includes('keine Vorschläge'), message);
+    equal(proposal({ x: { werte: { kategorie: 'unsinn', status: 'weg', waerme: 99 } }, y: { werte: { preis: '1' } } }).teile, { x: { werte: { waerme: 5 }, unsicher: [] } });
+    equal(KAData.readSuggestions({ art: 'klaiderschrank-vorschlaege', stand: '1', bilder: { a: 'https://x.y/z.webp', b: 'bilder-neu/IMG_1.webp' } }).bilder, { b: 'bilder-neu/IMG_1.webp' });
+  });
+  test('Bildprüfung', 'weiteres Foto erscheint nicht als eigenes Teil und nicht im Look', async () => {
+    const data = [garment('hemd', 4, 2), garment('hemd', 4, 2), garment('chino', 3, 2)];
+    const [a, b] = data.map(g => g.id);
+    await load(data);
+    KAData.correct(b, { ansicht_von: a });
+    equal([KAData.getByFilter('hemd').length, KAData.getPieces().length, KAData.getViews(a).map(g => g.id)], [1, 2, [b]]);
+    check(many('buero', 'herbst').every(o => o.slots.oberteil.id === a), 'Zusatzfoto im Look');
+    KAData.correct(a, { ansicht_von: b });
+    equal(KAData.getPieces().length, 3, 'gegenseitiger Verweis darf nichts verstecken');
+  });
+
+  // ─── Entdecken ───
+  test('Entdecken', 'lange nicht Getragenes steht vorn, ein Look lässt sich um ein Teil herum bauen', async () => {
+    const data = [garment('hemd', 4, 2), garment('hemd', 4, 2), garment('chino', 3, 2), garment('schuh', 4, 2)];
+    await load(data);
+    KAData.markWorn(data[0].id);
+    for (let i = 0; i < 20; i++) equal(KAOutfits.rediscover('buero', WEATHER.herbst)[0].id, data[1].id);
+    equal(KAOutfits.around(KAData.getById(data[0].id), 'buero', WEATHER.herbst).slots.oberteil.id, data[0].id);
+    KAData.update(data[2].id, { status: 'waesche' });
+    equal(KAOutfits.around(KAData.getById(data[0].id), 'buero', WEATHER.herbst), null, 'ohne Hose');
+  });
+  test('Entdecken', 'Lücke ist, wo höchstens ein Teil wirklich passt', async () => {
+    await load([garment('hemd', 4, 2), garment('hemd', 4, 2), garment('chino', 3, 2), garment('jeans', 1, 2)]);
+    equal(KAOutfits.gaps(['buero']).map(g => [g.slot, g.items.length]), [['hose', 1], ['schuh', 0], ['jacke', 0]]);
+  });
+  test('Entdecken', 'Weste ersetzt bei Kälte keine Jacke', async () => {
+    const data = [garment('hemd', 4, 2), garment('chino', 3, 2), garment('weste', 5, 2), garment('mantel', 4, 4)];
+    await load(data);
+    const cold = { temp: 3, kalt: true, warm: false, regen: false };
+    for (let i = 0; i < 20; i++) equal(KAOutfits.suggest('buero', cold, 1)[0].slots.jacke.id, data[3].id);
+  });
+
   // ─── Texte ───
   test('Texte', 'escapeHtml entschärft Sonderzeichen', async () => {
     equal(KAApp.escapeHtml(`<img src=x onerror="a('b')">&`), '&lt;img src=x onerror=&quot;a(&#39;b&#39;)&quot;&gt;&amp;');

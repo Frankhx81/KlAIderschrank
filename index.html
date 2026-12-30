@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- App-Version 1.4.1 -->
+<!-- App-Version 1.5.0 -->
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -28,12 +28,6 @@
       <div class="logo">
         <span class="logo-kl">Kl</span><span class="logo-ai">AI</span><span class="logo-rest">derschrank</span>
       </div>
-      <button type="button" class="icon-btn header-btn header-btn-left" id="btn-feedback" aria-label="Feedback und Korrekturen" title="Feedback und Korrekturen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg>
-      </button>
-      <button type="button" class="icon-btn header-btn" id="btn-style" aria-label="Stil und Lieblingsfarben anpassen" title="Stil anpassen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-      </button>
     </header>
 
     <div class="pull-indicator" id="pull-indicator" role="status" hidden></div>
@@ -101,8 +95,34 @@
         </div>
       </section>
 
-      <!-- Planen -->
-      <section id="page-planen" class="page">
+      <!-- Schrank -->
+      <section id="page-schrank" class="page">
+        <div class="page-content page-content-wide">
+          <div class="search-bar">
+            <input type="search" id="schrank-search" placeholder="Suchen…" aria-label="Schrank durchsuchen" class="search-input">
+          </div>
+          <button type="button" class="review-banner" id="btn-review" hidden><span id="review-text"></span><strong>Prüfen</strong></button>
+          <div class="filter-row" id="filter-row">
+            <button class="filter-chip active" data-filter="alle">Alle</button>
+            <button class="filter-chip" data-filter="sakko">Sakkos</button>
+            <button class="filter-chip" data-filter="jacke">Jacken</button>
+            <button class="filter-chip" data-filter="hemd">Hemden</button>
+            <button class="filter-chip" data-filter="pullover">Pullover</button>
+            <button class="filter-chip" data-filter="tshirt">T-Shirts</button>
+            <button class="filter-chip" data-filter="hose">Hosen</button>
+            <button class="filter-chip" data-filter="schuh">Schuhe</button>
+            <button class="filter-chip" data-filter="zubehoer">Zubehör</button>
+            <button class="filter-chip" data-filter="waesche">In der Wäsche</button>
+          </div>
+          <button type="button" class="btn btn-primary laundry-done" id="btn-laundry-done" hidden>Alles wieder sauber</button>
+          <p class="listing-hint" id="schrank-count"></p>
+          <div class="garment-grid" id="garment-grid">
+          </div>
+        </div>
+      </section>
+
+      <!-- Stylist -->
+      <section id="page-stylist" class="page">
         <div class="page-content">
           <h2 class="section-title">Deine Woche</h2>
           <p class="listing-hint">Wähle je Tag den Anlass und lass dir passende Looks vorschlagen. Oberteile und Hosen wiederholen sich möglichst nicht.</p>
@@ -124,43 +144,50 @@
         </div>
       </section>
 
-      <!-- Schrank -->
-      <section id="page-schrank" class="page">
-        <div class="page-content page-content-wide">
-          <div class="search-bar">
-            <input type="search" id="schrank-search" placeholder="Suchen…" aria-label="Schrank durchsuchen" class="search-input">
-            <input type="file" id="import-file" accept="application/json,.json" hidden>
-            <button type="button" class="icon-btn" id="btn-import" aria-label="Exportierte Daten wieder einlesen" title="Daten einlesen">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5l5-5 5 5M4 20h16"/></svg>
-            </button>
-            <button type="button" class="icon-btn" id="btn-export" aria-label="Daten als JSON-Datei exportieren" title="Daten exportieren">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5l5 5 5-5M4 20h16"/></svg>
-            </button>
-          </div>
-          <div class="filter-row" id="filter-row">
-            <button class="filter-chip active" data-filter="alle">Alle</button>
-            <button class="filter-chip" data-filter="sakko">Sakkos</button>
-            <button class="filter-chip" data-filter="jacke">Jacken</button>
-            <button class="filter-chip" data-filter="hemd">Hemden</button>
-            <button class="filter-chip" data-filter="pullover">Pullover</button>
-            <button class="filter-chip" data-filter="tshirt">T-Shirts</button>
-            <button class="filter-chip" data-filter="hose">Hosen</button>
-            <button class="filter-chip" data-filter="schuh">Schuhe</button>
-            <button class="filter-chip" data-filter="zubehoer">Zubehör</button>
-            <button class="filter-chip" data-filter="waesche">In der Wäsche</button>
-          </div>
-          <button type="button" class="btn btn-primary laundry-done" id="btn-laundry-done" hidden>Alles wieder sauber</button>
-          <div class="garment-grid" id="garment-grid">
+      <!-- Entdecken -->
+      <section id="page-entdecken" class="page">
+        <div class="page-content">
+          <h2 class="section-title">Wiederentdecken</h2>
+          <p class="listing-hint">Passt zu Wetter und Anlass von heute und war lange nicht dran. Tippe auf ein Teil für einen Look damit.</p>
+          <div class="plan-look" id="rediscover-list"></div>
+          <button type="button" class="btn btn-secondary" id="btn-rediscover">Andere Teile</button>
+
+          <h2 class="section-title plan-section">Lücken</h2>
+          <p class="listing-hint" id="gap-hint"></p>
+          <ul class="gap-list" id="gap-list"></ul>
+
+          <h2 class="section-title plan-section">Kann das weg?</h2>
+          <div class="sell-list" id="sell-list">
           </div>
         </div>
       </section>
 
-      <!-- Verkaufen -->
-      <section id="page-verkaufen" class="page">
+      <!-- Profil -->
+      <section id="page-profil" class="page">
         <div class="page-content">
-          <h2 class="section-title">Kann das weg?</h2>
-          <div class="sell-list" id="sell-list">
+          <h2 class="section-title">Dein Stil</h2>
+          <div class="plan-card">
+            <p id="profile-style"></p>
+            <button type="button" class="btn btn-secondary" id="btn-style">Stil und Farben ändern</button>
           </div>
+
+          <h2 class="section-title plan-section">Dein Schrank in Zahlen</h2>
+          <dl class="numbers" id="profile-numbers"></dl>
+
+          <h2 class="section-title plan-section">Angaben und Feedback</h2>
+          <div class="plan-actions">
+            <button type="button" class="btn btn-primary" id="btn-review-profile">Angaben prüfen</button>
+            <button type="button" class="btn btn-secondary" id="btn-feedback">Feedback und Korrekturen</button>
+          </div>
+
+          <h2 class="section-title plan-section">Deine Daten</h2>
+          <p class="listing-hint">Alles bleibt auf diesem Gerät. Sichere es ab und zu als Datei, damit beim Wechsel des Geräts nichts verloren geht.</p>
+          <div class="plan-actions">
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+            <button type="button" class="btn btn-secondary" id="btn-export">Daten sichern</button>
+            <button type="button" class="btn btn-secondary" id="btn-import">Datei einlesen</button>
+          </div>
+          <p class="app-version" id="profile-version"></p>
         </div>
       </section>
     </main>
@@ -173,23 +200,29 @@
         </svg>
         <span>Heute</span>
       </button>
-      <button class="nav-item" data-page="planen">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/>
-        </svg>
-        <span>Planen</span>
-      </button>
       <button class="nav-item" data-page="schrank">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/>
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="3" width="16" height="17" rx="2"/><path d="M12 3v17M9.5 11v2m5-2v2M7 20v2m10-2v2"/>
         </svg>
         <span>Schrank</span>
       </button>
-      <button class="nav-item" data-page="verkaufen">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
+      <button class="nav-item" data-page="stylist">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 7a2.5 2.5 0 1 1 2.3-3.4M12 7v2.5l9 6.2a1.3 1.3 0 0 1-.8 2.3H3.8a1.3 1.3 0 0 1-.8-2.3l9-6.2"/>
         </svg>
-        <span>Verkaufen</span>
+        <span>Stylist</span>
+      </button>
+      <button class="nav-item" data-page="entdecken">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>
+        </svg>
+        <span>Entdecken</span>
+      </button>
+      <button class="nav-item" data-page="profil">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>
+        </svg>
+        <span>Profil</span>
       </button>
     </nav>
   </div>

@@ -1,4 +1,4 @@
-/* App-Version 1.4.1 */
+/* App-Version 1.5.0 */
 /**
  * KlAIderschrank – Wetterdaten via Open-Meteo
  *

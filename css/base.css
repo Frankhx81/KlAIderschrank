@@ -1,4 +1,4 @@
-/* App-Version 1.4.1 */
+/* App-Version 1.5.0 */
 /* KlAIderschrank – Basis-Styles */
 
 :root {
@@ -40,6 +40,7 @@
   --shadow-lg: 0 4px 16px rgba(26, 35, 66, 0.12);
 
   --nav-height: 64px;
+  --sidebar-width: 200px;
   --header-height: 52px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -234,7 +235,9 @@ body.no-scroll {
   font-weight: 500;
   cursor: pointer;
   height: var(--nav-height);
-  padding: 8px 16px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 2px;
   border-bottom: 4px solid transparent;
   transition: color 0.2s, border-color 0.2s;
   -webkit-tap-highlight-color: transparent;

@@ -1,4 +1,4 @@
-/* App-Version 1.4.1 */
+/* App-Version 1.5.0 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -12,6 +12,7 @@ const KAData = (() => {
   const STORAGE_HISTORY = 'klaiderschrank_history';
   const STORAGE_STATE = 'klaiderschrank_state';
   const STORAGE_SINCE = 'klaiderschrank_seit';
+  const STORAGE_SUGGESTIONS = 'klaiderschrank_vorschlaege';
 
   // Diese Felder gehören dem Nutzer. Der Katalog darf sie beim Laden nicht überschreiben.
   const USER_FIELDS = ['status', 'bewertung', 'preis'];
@@ -21,7 +22,7 @@ const KAData = (() => {
   const CORRECTABLE = {
     name: 'text', kategorie: 'kategorie', farbe: 'text', farbe2: 'text', muster: 'text',
     foermlichkeit: 'stufe', waerme: 'stufe', regenfest: 'ja_nein', marke: 'text', groesse: 'text',
-    foto_falsch: 'ja_nein', hinweis: 'text',
+    foto_falsch: 'ja_nein', hinweis: 'text', ansicht_von: 'teil',
   };
 
   // Vor jeder Änderung wird der vorherige Nutzerstand gesichert
@@ -61,6 +62,11 @@ const KAData = (() => {
 
   let plan = {}; // { 'JJJJ-MM-TT': { anlass, look: { Slot: id } oder null } }
   let events = []; // besondere Anlässe: [{ id, art, name, datum, look }]
+  // Vorschläge aus einer Bildprüfung. Sie gelten erst, wenn der Nutzer sie annimmt.
+  const NO_SUGGESTIONS = { stand: '', teile: {}, bilder: {} };
+  let suggestions = NO_SUGGESTIONS;
+  let checked = {}; // { [id]: Stand der Vorschläge, über die der Nutzer schon entschieden hat }
+
   let trips = []; // Reisen: [{ id, name, von, bis, groesse, sport, wetter, anlass, looks, gepackt }]
 
   // Kategorien mit Standardwerten
@@ -109,6 +115,8 @@ const KAData = (() => {
     einstecktuch:   { waerme: 0, foermlichkeit: 5, regenfest: false },
     // Sonstiges
     skitasche:      { waerme: 0, foermlichkeit: 1, regenfest: true },
+    socken:         { waerme: 2, foermlichkeit: 1, regenfest: false },
+    schlafanzug:    { waerme: 2, foermlichkeit: 1, regenfest: false },
   };
 
   // Kategorie-Gruppen für Filter
@@ -120,7 +128,7 @@ const KAData = (() => {
     tshirt:   ['tshirt', 'polo', 'longsleeve'],
     hose:     ['hose', 'jeans', 'chino', 'shorts', 'jogginghose', 'lederhose', 'badehose'],
     schuh:    ['schuh', 'sneaker', 'stiefel', 'sandale', 'slipper', 'boot'],
-    zubehoer: ['guertel', 'krawatte', 'muetze', 'schal', 'hut', 'handschuh', 'hosentraeger', 'manschettenknopf', 'einstecktuch', 'skitasche'],
+    zubehoer: ['guertel', 'krawatte', 'muetze', 'schal', 'hut', 'handschuh', 'hosentraeger', 'manschettenknopf', 'einstecktuch', 'skitasche', 'socken', 'schlafanzug'],
   };
 
   /**
@@ -130,7 +138,8 @@ const KAData = (() => {
    */
   async function load(url) {
     const migrated = loadUserState();
-    garments = await loadCatalog(url || 'kleidung.json', migrated);
+    [garments, suggestions] = await Promise.all([loadCatalog(url || 'kleidung.json', migrated), loadSuggestions()]);
+    garments.forEach(g => { if (suggestions.bilder[g.id]) g.bild = suggestions.bilder[g.id]; });
     catalog = new Map(garments.map(g => [g.id, { ...g }]));
     applyUserState();
     if (migrated) save();
@@ -177,6 +186,79 @@ const KAData = (() => {
 
     // Letzter Fallback: Demo-Daten
     return getDemoData();
+  }
+
+  /** Mitgelieferte und selbst eingelesene Vorschläge: Der neuere Stand zählt. Bilder gibt es nur mitgeliefert. */
+  async function loadSuggestions() {
+    let served = NO_SUGGESTIONS;
+    try {
+      const res = await fetch('vorschlaege.json', { cache: 'no-cache' });
+      if (res.ok) served = readSuggestions(await res.json());
+    } catch (e) {
+      console.warn('Keine Vorschläge geladen:', e);
+    }
+    let own = NO_SUGGESTIONS;
+    try { own = readSuggestions(readJson(STORAGE_SUGGESTIONS)); } catch (e) { /* nichts eingelesen */ }
+    return { ...(own.stand > served.stand ? own : served), bilder: served.bilder };
+  }
+
+  /** Prüft eine Vorschlagsdatei und lässt nur bekannte, gültige Angaben übrig. */
+  function readSuggestions(raw) {
+    if (!raw || raw.art !== 'klaiderschrank-vorschlaege' || typeof raw.stand !== 'string') throw new Error('Diese Datei enthält keine Vorschläge für den KlAIderschrank.');
+    const teile = {};
+    Object.entries(raw.teile || {}).forEach(([id, entry]) => {
+      const werte = cleanCorrection(entry && entry.werte);
+      if (Object.keys(werte).length) teile[id] = { werte, unsicher: Array.isArray(entry.unsicher) ? entry.unsicher : [] };
+    });
+    const bilder = Object.fromEntries(Object.entries(raw.bilder || {}).filter(([, path]) => /^bilder-neu\/[\w-]+\.webp$/.test(path)));
+    return { stand: raw.stand, teile, bilder };
+  }
+
+  /** Übernimmt eine mit readSuggestions geprüfte Datei. Gibt die Zahl der offenen Vorschläge zurück. */
+  function importSuggestions(next) {
+    suggestions = { ...next, bilder: suggestions.bilder };
+    try {
+      localStorage.setItem(STORAGE_SUGGESTIONS, JSON.stringify({ art: 'klaiderschrank-vorschlaege', stand: next.stand, teile: next.teile }));
+    } catch (e) {
+      reportStorageError(e);
+    }
+    return getSuggestions().length;
+  }
+
+  /** Offene Vorschläge. Was der Nutzer selbst korrigiert hat, wird nicht noch einmal angefasst. */
+  function getSuggestions() {
+    return garments.filter(g => suggestions.teile[g.id] && checked[g.id] !== suggestions.stand).map(g => {
+      const { werte, unsicher } = suggestions.teile[g.id];
+      const own = (userState[g.id] && userState[g.id].korrektur) || {};
+      return {
+        id: g.id,
+        aenderungen: Object.entries(werte)
+          .filter(([feld, neu]) => !(feld in own) && (g[feld] || '') !== (neu || ''))
+          .filter(([feld, neu]) => feld !== 'ansicht_von' || (neu !== g.id && getById(neu)))
+          .map(([feld, neu]) => ({ feld, alt: g[feld] ?? null, neu, unsicher: unsicher.includes(feld) })),
+      };
+    }).filter(entry => entry.aenderungen.length);
+  }
+
+  /** Nimmt Vorschläge an oder lehnt sie ab, mit einem Speichervorgang. Gibt den Stand davor für undoDecision zurück. */
+  function decideSuggestions(ids, accept) {
+    const before = JSON.stringify({ userState, checked });
+    getSuggestions().filter(entry => ids.includes(entry.id)).forEach(({ id, aenderungen }) => {
+      if (accept) {
+        const own = (userState[id] && userState[id].korrektur) || {};
+        storeCorrection(id, { ...own, ...Object.fromEntries(aenderungen.map(({ feld, neu }) => [feld, neu])) });
+      }
+      checked[id] = suggestions.stand;
+    });
+    recalculate();
+    save();
+    return before;
+  }
+
+  function undoDecision(before) {
+    ({ userState, checked } = JSON.parse(before));
+    recalculate();
+    save();
   }
 
   function cacheCatalog(data) {
@@ -237,7 +319,12 @@ const KAData = (() => {
     wearHistory = state && Array.isArray(state.wearHistory) ? state.wearHistory : [];
     appFeedback = state && typeof state.appFeedback === 'string' ? state.appFeedback : '';
     lookFeedback = state && state.lookFeedback && typeof state.lookFeedback === 'object' ? state.lookFeedback : {};
+    checked = cleanChecked(state && state.geprueft);
     ({ plan, events, trips } = cleanPlanung(state));
+  }
+
+  function cleanChecked(raw) {
+    return Object.fromEntries(Object.entries(raw && typeof raw === 'object' ? raw : {}).filter(([, stand]) => typeof stand === 'string'));
   }
 
   /** Liest den Nutzerstand. Gibt true zurück, wenn er aus dem alten Format übernommen wurde. */
@@ -290,7 +377,7 @@ const KAData = (() => {
   }
 
   function save() {
-    const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback, appFeedback, plan, events, trips });
+    const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback, appFeedback, plan, events, trips, geprueft: checked });
     let previous;
     try {
       previous = localStorage.getItem(STORAGE_STATE);
@@ -359,15 +446,32 @@ const KAData = (() => {
     return garments.find(g => g.id === id);
   }
 
+  /** Weiteres Foto eines anderen Teils, zum Beispiel die Rückseite. Zeigen zwei aufeinander, bleiben beide sichtbar. */
+  function isView(g) {
+    const main = g.ansicht_von && g.ansicht_von !== g.id && getById(g.ansicht_von);
+    return !!main && !main.ansicht_von;
+  }
+
+  /** Die weiteren Fotos eines Teils. */
+  function getViews(id) {
+    return garments.filter(g => g.ansicht_von === id && isView(g));
+  }
+
+  /** Jedes Kleidungsstück einmal, ohne weitere Fotos. */
+  function getPieces() {
+    return garments.filter(g => !isView(g));
+  }
+
   function getByFilter(filterKey) {
-    if (filterKey === 'alle') return garments;
-    if (filterKey === 'waesche') return garments.filter(g => g.status === 'waesche');
+    const pieces = getPieces();
+    if (filterKey === 'alle') return pieces;
+    if (filterKey === 'waesche') return pieces.filter(g => g.status === 'waesche');
     const cats = CATEGORY_GROUPS[filterKey] || [filterKey];
-    return garments.filter(g => cats.includes(g.kategorie));
+    return pieces.filter(g => cats.includes(g.kategorie));
   }
 
   function getAvailable() {
-    return garments.filter(g => g.status === 'verfuegbar');
+    return getPieces().filter(g => g.status === 'verfuegbar');
   }
 
   function search(query, items = garments) {
@@ -419,8 +523,15 @@ const KAData = (() => {
    * Katalog abweicht. Ein leeres Objekt setzt alles auf den Katalog zurück.
    */
   function correct(id, values) {
+    if (!catalog.has(id)) return false;
+    storeCorrection(id, values);
+    recalculate();
+    save();
+    return true;
+  }
+
+  function storeCorrection(id, values) {
     const base = catalog.get(id);
-    if (!base) return false;
     const changed = Object.fromEntries(Object.entries(cleanCorrection(values))
       .filter(([field, value]) => (value || '') !== (base[field] || '')));
 
@@ -428,9 +539,6 @@ const KAData = (() => {
     if (Object.keys(changed).length) rest.korrektur = changed;
     if (Object.keys(rest).length) userState[id] = rest;
     else delete userState[id];
-    recalculate();
-    save();
-    return true;
   }
 
   /** Alle Korrekturen mit altem und neuem Wert, je Teil ein Eintrag. */
@@ -570,6 +678,7 @@ const KAData = (() => {
       plan,
       events,
       trips,
+      geprueft: checked,
       korrekturen: getCorrections(), // zum Übernehmen in den Katalog
     }, null, 2);
   }
@@ -615,6 +724,7 @@ const KAData = (() => {
         .filter(([key, value]) => key.includes('|') && [1, -1].includes(value))),
       appFeedback: typeof raw.appFeedback === 'string' ? raw.appFeedback : '',
       profile: raw.profile,
+      geprueft: cleanChecked(raw.geprueft),
       ...cleanPlanung(raw),
     };
   }
@@ -707,6 +817,13 @@ const KAData = (() => {
     daysSince,
     getAll,
     getById,
+    getPieces,
+    getViews,
+    readSuggestions,
+    importSuggestions,
+    getSuggestions,
+    decideSuggestions,
+    undoDecision,
     getByFilter,
     getAvailable,
     search,
