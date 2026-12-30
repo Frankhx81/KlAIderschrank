@@ -94,3 +94,18 @@
 - process_all.py: Batch-Freistellung (lokal, Python + rembg)
 - cleanup_old_groups.py: Entfernt 7×4 alte Gruppen-Ausgaben
 - Verarbeitungsprotokoll: CSV mit Status, Zeiten, SHA-256
+
+## App – Version 1.6 (30.12.2026, noch nicht veröffentlicht)
+- Stilprofile: Eine Vorschlagsdatei kann je Teil Einsatz, Saison, Rolle und einen Kommentar mitbringen (Feld `stil`). Sie steuern nur die Vorschläge und sind in der Detailansicht als Einschätzung beschriftet. Ohne `stil` läuft die App wie bisher.
+- Teile nur für Tracht, Weihnachten, Verein, Nacht oder große Abendanlässe kommen nicht mehr in normale Looks.
+- Ein Anzug bringt seine Hose mit und belegt im Look den Platz der Hose. Darüber passt nur ein Mantel oder eine Jacke.
+- Höchstens ein Blickfang und ein Muster je Look, keine Lederschuhe zur Jogginghose, Winter- und Sommerteile nach Temperatur. Bei Reisen zählen reisetaugliche Teile mehr.
+- Stil-DNA unter „Entdecken“: wofür der Schrank taugt und welche Richtung gut ankommt. Gelernt wird aus Sternen, Look-Urteilen und Tragen, ab drei Teilen je Richtung.
+- 91 Tests in app/tests/test.html. Auf einem echten iPhone nicht geprüft.
+
+## Inventarabnahme (30.12.2026)
+- 120 Teile unabhängig am Original geprüft, 24 weitere strittige groß nachgesehen, 98 mit einem früheren eigenen Befund abgeglichen. Originale unverändert.
+- Ergebnis: Die Notizen der Codex-Prüfung sind meist brauchbar, die Konfidenz ist es nicht. Auch bei hoher Konfidenz sind Bilder halb durchsichtig oder beschnitten.
+- Ursache der meisten Fehler: Beurteilt wurde das freigestellte Bild auf dunklem Grund, nicht das Original. Kopfstehende Hosen wurden als Rückansicht gedeutet.
+- Für weitere Prüfungen: immer das Original ansehen, `verified` nicht aus dem Katalog füllen, `silhouette_complete` am Original messen, Fremdteile nie mit Rechtecken ausschneiden, Prüfsummen nach jeder Bildänderung erneuern.
+- Ein versionierter Inventarvorschlag mit Konsistenzprüfung, Sicherung und Rücknahme liegt lokal bereit. `kleidung.json` ist unverändert, die Freigabe durch Frank steht aus.

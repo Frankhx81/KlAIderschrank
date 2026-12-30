@@ -1,4 +1,4 @@
-/* App-Version 1.5.1 */
+/* App-Version 1.6.0 */
 /* KlAIderschrank – Wiederverwendbare Komponenten */
 
 /* Buttons */
@@ -98,6 +98,11 @@
 
 .outfit-collage.ohne-jacke.ohne-schuh {
   grid-template-areas: "oberteil oberteil" "hose hose";
+}
+
+/* Der Anzug zeigt Sakko und Hose in einem Bild und bekommt die ganze Höhe */
+.outfit-collage.mit-anzug.ohne-jacke {
+  grid-template-areas: "hose oberteil" "hose schuh";
 }
 
 .collage-jacke { grid-area: jacke; }
@@ -1143,4 +1148,36 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* Stilprofil */
+.detail-style {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-bg);
+}
+
+.detail-style h3 {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+}
+
+.detail-style-facts {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.dna dd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dna progress {
+  width: clamp(70px, 22vw, 160px);
+  height: 8px;
+  accent-color: var(--color-dark);
 }

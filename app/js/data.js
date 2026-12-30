@@ -1,4 +1,4 @@
-/* App-Version 1.5.1 */
+/* App-Version 1.6.0 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -44,7 +44,7 @@ const KAData = (() => {
     { key: 'beige',   label: 'Beige',   farben: ['beige', 'hellbeige', 'khaki'] },
     { key: 'braun',   label: 'Braun',   farben: ['braun', 'dunkelbraun', 'cognac', 'graubraun'] },
     { key: 'navy',    label: 'Navy',    farben: ['navy', 'dunkelblau'] },
-    { key: 'blau',    label: 'Blau',    farben: ['blau', 'hellblau', 'petrol', 'graublau', 'blaugrau'] },
+    { key: 'blau',    label: 'Blau',    farben: ['blau', 'hellblau', 'petrol', 'graublau', 'blaugrau', 'türkis'] },
     { key: 'gruen',   label: 'Grün',    farben: ['grün', 'oliv', 'grünblau', 'khaki'] },
     { key: 'rot',     label: 'Rot',     farben: ['rot', 'coral'] },
     { key: 'rosa',    label: 'Rosa',    farben: ['rosa', 'lachs', 'flieder', 'lila'] },
@@ -63,11 +63,18 @@ const KAData = (() => {
   let plan = {}; // { 'JJJJ-MM-TT': { anlass, look: { Slot: id } oder null } }
   let events = []; // besondere Anlässe: [{ id, art, name, datum, look }]
   // Vorschläge aus einer Bildprüfung. Sie gelten erst, wenn der Nutzer sie annimmt.
-  const NO_SUGGESTIONS = { stand: '', teile: {}, bilder: {} };
+  const NO_SUGGESTIONS = { stand: '', teile: {}, bilder: {}, stil: {} };
+
+  // Stilprofil eines Teils: fachliche Einschätzung aus der Bildprüfung, steuert nur die Vorschläge
+  const STYLE_USES = { business: 'Business', executive: 'Executive Casual', premium: 'Premium Casual', freizeit: 'Freizeit', reise: 'Reise', sport: 'Sport' };
+  const STYLE_ONLY = { tracht: 'Tracht', weihnachten: 'Weihnachten', verein: 'Verein und Stadion', nacht: 'die Nacht', abend: 'große Abendanlässe' };
+  const STYLE_SEASONS = { ganz: 'ganzjährig', sommer: 'Sommer', winter: 'Winter', 'übergang': 'Übergangszeit' };
+  const STYLE_ROLES = { basis: 'Basisteil', akzent: 'Akzent', statement: 'Blickfang' };
   let suggestions = NO_SUGGESTIONS;
   let checked = {}; // { [id]: Stand der Vorschläge, über die der Nutzer schon entschieden hat }
 
   let lastState = null; // zuletzt gelesener oder geschriebener Nutzerstand als Text
+  let liking = null; // gelernte Vorlieben je Stilrichtung, wird nach jeder Änderung neu berechnet
   let trips = []; // Reisen: [{ id, name, von, bis, groesse, sport, wetter, anlass, looks, gepackt }]
 
   // Kategorien mit Standardwerten
@@ -141,8 +148,10 @@ const KAData = (() => {
     const migrated = loadUserState();
     [garments, suggestions] = await Promise.all([loadCatalog(url || 'kleidung.json', migrated), loadSuggestions()]);
     garments.forEach(g => { if (suggestions.bilder[g.id]) g.bild = suggestions.bilder[g.id]; });
+    garments.forEach(setStyle);
     catalog = new Map(garments.map(g => [g.id, { ...g }]));
     applyUserState();
+    liking = null;
     if (migrated) save();
     return garments.length;
   }
@@ -212,14 +221,35 @@ const KAData = (() => {
       if (Object.keys(werte).length) teile[id] = { werte, unsicher: Array.isArray(entry.unsicher) ? entry.unsicher : [] };
     });
     const bilder = Object.fromEntries(Object.entries(raw.bilder || {}).filter(([, path]) => /^bilder-neu\/[\w-]+\.webp$/.test(path)));
-    return { stand: raw.stand, teile, bilder };
+    const stil = Object.fromEntries(Object.entries(raw.stil || {}).map(([id, entry]) => [id, cleanStyle(entry)]).filter(([, entry]) => entry));
+    return { stand: raw.stand, teile, bilder, stil };
+  }
+
+  function cleanStyle(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const known = (list, value) => (Object.hasOwn(list, value) ? value : '');
+    const clean = {
+      einsatz: (Array.isArray(raw.einsatz) ? raw.einsatz : []).filter(use => known(STYLE_USES, use)),
+      nur: known(STYLE_ONLY, raw.nur),
+      rolle: known(STYLE_ROLES, raw.rolle) || 'basis',
+      saison: known(STYLE_SEASONS, raw.saison) || 'ganz',
+      kommentar: typeof raw.kommentar === 'string' ? raw.kommentar.trim().slice(0, 300) : '',
+    };
+    return clean.einsatz.length || clean.nur ? clean : null;
+  }
+
+  function setStyle(g) {
+    if (suggestions.stil[g.id]) g.stil = suggestions.stil[g.id];
+    else delete g.stil;
   }
 
   /** Übernimmt eine mit readSuggestions geprüfte Datei. Gibt die Zahl der offenen Vorschläge zurück. */
   function importSuggestions(next) {
     suggestions = { ...next, bilder: suggestions.bilder };
+    catalog.forEach(setStyle);
+    recalculate();
     try {
-      localStorage.setItem(STORAGE_SUGGESTIONS, JSON.stringify({ art: 'klaiderschrank-vorschlaege', stand: next.stand, teile: next.teile }));
+      localStorage.setItem(STORAGE_SUGGESTIONS, JSON.stringify({ art: 'klaiderschrank-vorschlaege', stand: next.stand, teile: next.teile, stil: next.stil }));
     } catch (e) {
       reportStorageError(e);
     }
@@ -385,6 +415,7 @@ const KAData = (() => {
 
   /** Rechnet alle Teile neu aus Katalog und Nutzerstand. Die Objekte bleiben dieselben. */
   function recalculate() {
+    liking = null;
     garments.forEach(g => {
       const base = catalog.get(g.id);
       Object.keys(g).forEach(field => delete g[field]);
@@ -400,6 +431,7 @@ const KAData = (() => {
 
   /** Gibt false zurück, wenn der Browser nicht speichern konnte. */
   function save() {
+    liking = null;
     const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback, appFeedback, plan, events, trips, geprueft: checked });
     let previous;
     try {
@@ -625,6 +657,45 @@ const KAData = (() => {
 
   function getLikedLooks() {
     return Object.keys(lookFeedback).filter(key => lookFeedback[key] === 1).map(key => key.split('|'));
+  }
+
+  /** Was der Nutzer zu einem Teil gezeigt hat: Sterne, Tragen und Look-Urteile. 0 = noch nichts. */
+  function signal(g) {
+    const looks = Object.entries(lookFeedback).reduce((sum, [key, value]) => sum + (key.split('|').includes(g.id) ? value : 0), 0);
+    return (g.bewertung ? g.bewertung - 3 : 0) + Math.min(g.anzahl_getragen || 0, 4) / 2 + Math.max(-2, Math.min(2, looks));
+  }
+
+  /**
+   * Stil-DNA: wofür der Schrank taugt und was der Nutzer davon wirklich mag.
+   * `gern` gibt es erst ab drei Teilen einer Richtung mit eigenem Urteil, sonst null.
+   */
+  function getStyleProfile() {
+    const pieces = getPieces().filter(g => g.stil && !g.stil.nur && ['verfuegbar', 'waesche'].includes(g.status));
+    const judged = pieces.map(g => [g, signal(g)]).filter(([, value]) => value);
+    return {
+      teile: pieces.length,
+      beurteilt: judged.length,
+      richtungen: Object.entries(STYLE_USES).map(([key, label]) => {
+        const values = judged.filter(([g]) => g.stil.einsatz.includes(key)).map(([, value]) => value);
+        return {
+          key,
+          label,
+          anzahl: pieces.filter(g => g.stil.einsatz.includes(key)).length,
+          gern: values.length >= 3 ? values.reduce((a, b) => a + b, 0) / values.length : null,
+        };
+      }),
+      farben: FAVOURITE_COLORS
+        .map(c => ({ key: c.key, label: c.label, anzahl: pieces.filter(g => c.farben.includes((g.farbe || '').toLowerCase())).length }))
+        .sort((a, b) => b.anzahl - a.anzahl),
+    };
+  }
+
+  /** Gelernter Zuschlag oder Abzug für ein Teil, höchstens 2 Punkte. */
+  function getLiking(g) {
+    if (!g.stil) return 0;
+    if (!liking) liking = Object.fromEntries(getStyleProfile().richtungen.filter(r => r.gern !== null).map(r => [r.key, Math.max(-2, Math.min(2, r.gern))]));
+    const values = g.stil.einsatz.filter(use => use in liking).map(use => liking[use]);
+    return values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
   }
 
   /** Lässt nur gültige Einträge von Wochenplanung, besonderen Anlässen und Reisen übrig. */
@@ -863,6 +934,8 @@ const KAData = (() => {
     getLookFeedback,
     setLookFeedback,
     getLikedLooks,
+    getStyleProfile,
+    getLiking,
     getPlanung,
     setPlanung,
     storedSince,
@@ -880,5 +953,9 @@ const KAData = (() => {
     CATEGORY_GROUPS,
     CATEGORY_DEFAULTS,
     FAVOURITE_COLORS,
+    STYLE_USES,
+    STYLE_ONLY,
+    STYLE_SEASONS,
+    STYLE_ROLES,
   };
 })();

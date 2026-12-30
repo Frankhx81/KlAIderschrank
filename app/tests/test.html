@@ -614,6 +614,74 @@
     equal(KAData.getPieces().length, 3, 'gegenseitiger Verweis darf nichts verstecken');
   });
 
+  // ─── Stilprofil ───
+  const styled = (kategorie, f, w, stil, more = {}) => ({ data: garment(kategorie, f, w, more), stil: { einsatz: ['freizeit'], rolle: 'basis', saison: 'ganz', kommentar: 'x', ...stil } });
+  const loadStyled = async list => {
+    await load(list.map(x => x.data));
+    KAData.importSuggestions(KAData.readSuggestions({ art: 'klaiderschrank-vorschlaege', stand: '9', stil: Object.fromEntries(list.map(x => [x.data.id, x.stil])) }));
+    return list.map(x => x.data.id);
+  };
+  test('Stilprofil', 'Teile nur für Tracht, Weihnachten oder Verein kommen nicht in normale Looks', async () => {
+    const [a, b] = await loadStyled([styled('hemd', 4, 2, { nur: 'weihnachten' }), styled('hemd', 4, 2, {}), styled('hose', 3, 2, {}), styled('lederhose', 3, 2, { nur: 'tracht' })]);
+    ['buero', 'freizeit', 'ausgehen'].forEach(occasion => {
+      const looks = many(occasion, 'herbst');
+      check(looks.length && looks.every(o => o.slots.oberteil.id === b && o.slots.hose.kategorie === 'hose'), occasion);
+    });
+    equal(KAData.getPieces().some(g => g.id === a), true, 'im Schrank sichtbar');
+  });
+  test('Stilprofil', 'Winterteile fehlen bei Wärme, Sommerteile bei Kälte', async () => {
+    const [winter, sommer] = await loadStyled([styled('pullover', 2, 2, { saison: 'winter' }), styled('polo', 2, 2, { saison: 'sommer' }), styled('jeans', 2, 2, {})]);
+    check(many('freizeit', 'sommer').every(o => o.slots.oberteil.id === sommer), 'Sommer');
+    check(many('freizeit', 'winter').every(o => o.slots.oberteil.id === winter), 'Winter');
+  });
+  test('Stilprofil', 'zwei Blickfänge in einem Look sind die Ausnahme', async () => {
+    const [laut] = await loadStyled([styled('tshirt', 1, 1, { rolle: 'statement' }), styled('shorts', 1, 1, { rolle: 'statement' }), styled('shorts', 1, 1, {})]);
+    let both = 0;
+    for (let i = 0; i < 300; i++) {
+      const o = KAOutfits.suggest('freizeit', WEATHER.sommer, 1)[0];
+      if (o.slots.oberteil.id === laut && o.slots.hose.stil.rolle === 'statement') both++;
+    }
+    check(both < 110, `${both} von 300`);
+  });
+  test('Outfits', 'Anzug bringt seine Hose mit: keine zweite Hose, kein zweites Sakko', async () => {
+    const [anzug, sakko, chino, mantel] = [garment('sakko', 5, 3, { name: 'Anzug grau', farbe: 'dunkelgrau' }), garment('sakko', 4, 3), garment('chino', 3, 2), garment('mantel', 4, 5, { regenfest: true })];
+    await load([garment('hemd', 4, 2, { farbe: 'weiß' }), anzug, sakko, chino, mantel, garment('schuh', 4, 2, { farbe: 'schwarz' })]);
+    const all = ['buero', 'schick', 'festlich', 'trauer'].flatMap(o => ['sommer', 'herbst', 'winter'].flatMap(w => many(o, w)));
+    check(all.some(o => o.slots.hose.id === anzug.id) && all.some(o => o.slots.hose.id === chino.id), 'beides kommt vor');
+    check(all.every(o => !o.slots.jacke || o.slots.jacke.id !== anzug.id), 'Anzug nie als Jacke');
+    check(all.filter(o => o.slots.hose.id === anzug.id).every(o => !o.slots.jacke || o.slots.jacke.id === mantel.id), 'über dem Anzug nur der Mantel');
+    check(many('freizeit', 'winter').every(o => o.slots.hose.id !== anzug.id), 'nicht in der Freizeit');
+    const look = { slots: { oberteil: KAData.getByFilter('hemd')[0], hose: KAData.getById(chino.id), jacke: KAData.getById(sakko.id) }, score: 0 };
+    const swapped = KAOutfits.swap(look, 'hose', 'schick', WEATHER.herbst);
+    equal([swapped.slots.hose.id, !!swapped.slots.jacke], [anzug.id, false], 'nach dem Tausch');
+    const back = KAOutfits.repair({ slots: { ...swapped.slots, hose: KAData.getById(chino.id) }, score: 0 }, 'schick', WEATHER.herbst);
+    equal(back.slots.jacke.id, sakko.id, 'ohne Anzug wieder mit Sakko');
+  });
+  test('Outfits', 'Lederschuh zur Jogginghose ist die Ausnahme', async () => {
+    await load([garment('tshirt', 1, 1), garment('jogginghose', 1, 2), garment('schuh', 4, 2), garment('sneaker', 1, 1)]);
+    const looks = Array.from({ length: 300 }, () => KAOutfits.suggest('freizeit', WEATHER.herbst, 1)[0]);
+    const count = looks.filter(o => o.slots.schuh.kategorie === 'schuh').length;
+    check(count < 110, `${count} von 300`);
+  });
+  test('Stilprofil', 'Stil-DNA zählt Richtungen und lernt erst ab drei eigenen Urteilen', async () => {
+    const ids = await loadStyled([1, 2, 3].map(() => styled('hemd', 4, 2, { einsatz: ['business'] })).concat(styled('jeans', 2, 2, {})));
+    const business = () => KAData.getStyleProfile().richtungen.find(r => r.key === 'business');
+    equal([KAData.getStyleProfile().teile, business().anzahl, business().gern], [4, 3, null]);
+    KAData.update(ids.slice(0, 2), { bewertung: 5 });
+    equal([business().gern, KAData.getLiking(KAData.getById(ids[2]))], [null, 0], 'zwei Urteile');
+    KAData.update(ids[2], { bewertung: 5 });
+    equal([business().gern, KAData.getLiking(KAData.getById(ids[2]))], [2, 2], 'drei Urteile');
+  });
+  test('Stilprofil', 'bleibt nach dem Neuladen und nimmt nur bekannte Werte', async () => {
+    const list = [styled('hemd', 4, 2, { einsatz: ['business', 'quatsch'], rolle: 'unsinn', saison: 7 })];
+    const [id] = await loadStyled(list);
+    await load(list.map(x => x.data));
+    equal(KAData.getById(id).stil, { einsatz: ['business'], nur: '', rolle: 'basis', saison: 'ganz', kommentar: 'x' });
+    KAData.correct(id, { farbe: 'rot' });
+    check(KAData.getById(id).stil, 'nach einer Korrektur');
+    equal(KAData.getSuggestions().length, 0, 'Stil allein ist keine Frage an den Nutzer');
+  });
+
   // ─── Speichern ───
   test('Speichern', 'Marke bleibt mit Sonderzeichen nach dem Neuladen, nach Leeren und nach Sichern', async () => {
     const data = [garment('hemd', 4, 2, { marke: 'Puma' })];
