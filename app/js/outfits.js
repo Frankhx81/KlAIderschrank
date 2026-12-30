@@ -1,4 +1,4 @@
-/* App-Version 1.8.4 */
+/* App-Version 1.8.5 */
 /**
  * KlAIderschrank – Outfit-Vorschläge (regelbasiert)
  *
@@ -388,7 +388,23 @@ const KAOutfits = (() => {
     });
   }
 
-  /** Look um ein vorgegebenes Teil herum. Ohne passende Partner null. */
+  /** Bis zu drei passende Teile aus anderen Bereichen. */
+  function matchesFor(item, occasion, weather) {
+    const own = slotOf(item);
+    const condition = forOccasion(weather, occasion);
+    const pool = candidates(occasion, condition);
+    if (!own || !pool[own].some(g => g.id === item.id)) return [];
+    return Object.entries(pool).flatMap(([slot, items]) => {
+      if (slot === own) return [];
+      const partners = items.filter(g => g.id !== item.id && inSeason(g, condition)
+        && Math.abs(g.foermlichkeit - item.foermlichkeit) < 3
+        && !(isSuit(item) && slot === 'jacke' && !OVER_SUIT.includes(g.kategorie))
+        && !(isSuit(g) && own === 'jacke' && !OVER_SUIT.includes(item.kategorie)));
+      return rank(slot, partners, { [own]: item }, occasion, condition);
+    }).sort((a, b) => b.score - a.score).slice(0, 3).map(entry => entry.item);
+  }
+
+  /** Look um ein vorgegebenes Teil herum. */
   function around(item, occasion, weather) {
     const condition = forOccasion(weather, occasion);
     const slot = slotOf(item);
@@ -503,5 +519,5 @@ const KAOutfits = (() => {
     return 'Lässig';
   }
 
-  return { isSuit, suggest, swap, repair, pack, around, rediscover, gaps, volume, colorBonus, scoreItems };
+  return { matchesFor, isSuit, suggest, swap, repair, pack, around, rediscover, gaps, volume, colorBonus, scoreItems };
 })();

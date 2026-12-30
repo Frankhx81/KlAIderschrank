@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.4';
+  const VERSION = 'App-Version 1.8.5';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -1111,6 +1111,7 @@ const KAApp = (() => {
     const count = item.anzahl_getragen || 0;
     const corrected = correctedFields(id);
     const views = KAData.getViews(id);
+    const matches = KAOutfits.matchesFor(item, currentOccasion, KAWeather.getCondition());
     const suggested = KAData.getSuggestions().find(entry => entry.id === id);
 
     openModal(`
@@ -1135,6 +1136,8 @@ const KAApp = (() => {
         ${item.hinweis ? `<p>Hinweis: ${escapeHtml(item.hinweis)}</p>` : ''}
         <button type="button" class="link-btn" data-action="correct" data-id="${escapeHtml(id)}">Stimmt etwas nicht? Angaben korrigieren</button>
       </div>
+      ${matches.length ? `<h3>Passt gut zu</h3><div class="detail-views">${matches.map(g =>
+        `<button type="button" class="plan-part" data-action="detail" data-id="${escapeHtml(g.id)}" aria-label="${escapeHtml(g.name)} ansehen">${imageTag(g)}</button>`).join('')}</div>` : ''}
       <div class="detail-history">
         <p>${count ? `${count}× getragen · Zuletzt getragen: ${relativeDay(item.zuletzt_getragen)}` : 'Noch nicht getragen'}</p>
         ${dates.length ? `<ul>${dates.map(d => `<li>${formatDate(d)}</li>`).join('')}</ul>` : ''}

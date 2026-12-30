@@ -795,6 +795,15 @@
     check(KAApp.saleSummary(KAData.getSellCandidates()).includes('31,00'), 'Summe');
   });
 
+  test('App', 'Passende Partner sind verfügbar und aus anderen Bereichen', async () => {
+    const items = wardrobe();
+    await load(items);
+    KAData.update(items[7].id, { status: 'verkauft' });
+    const matches = KAOutfits.matchesFor(KAData.getById(items[0].id), 'casual', WEATHER.sommer);
+    equal(new Set(matches.map(g => g.id)).size, 3);
+    check(matches.every(g => g.status === 'verfuegbar' && g.kategorie !== 'tshirt'), 'Partner');
+  });
+
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
     const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
     const sw = await read('sw.js');

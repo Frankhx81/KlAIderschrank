@@ -171,7 +171,7 @@ Technik: kein Framework, kein Build, Farben nur über CSS-Variablen. Nutzerdaten
 - [x] **B2 Kaputte Bilder abfangen:** Fehlt ein Bild aus `vorschlaege.json`, auf `bild` aus dem Katalog zurückfallen. Am 30.12. waren sonst alle Fotos weg. Test dazu.
 - [x] **B3 Sortierung im Schrank:** Name, Farbe, wie oft getragen, zuletzt getragen. Auswahl merken.
 - [x] **B4 Verkaufen:** Status markiert, inseriert, verkauft. Anzahl und geschätzter Gesamtwert. In Export und Import aufnehmen.
-- [ ] **B5 „Passt gut zu“** in der Detailansicht: drei Teile nach den Regeln in `outfits.js`, Tippen öffnet das Teil.
+- [x] **B5 „Passt gut zu“** in der Detailansicht: drei Teile nach den Regeln in `outfits.js`, Tippen öffnet das Teil.
 - [ ] **B6 Größere Tippflächen:** Kästchen der Packliste sind 22 × 22 Pixel, Ziel 44 × 44.
 - [ ] **B7 Hinweis zum Installieren** auf dem iPhone, einmalig und wegklickbar.
 - [ ] **B8 Bewegung:** sanfter Seitenwechsel, Platzhalter beim Laden, Druckgefühl. Bei `prefers-reduced-motion` aus.
