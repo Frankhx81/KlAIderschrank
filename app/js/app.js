@@ -21,15 +21,14 @@ const KAApp = (() => {
       btn.addEventListener('click', () => navigate(btn.dataset.page));
     });
 
-    // Anlass-Buttons
-    document.querySelectorAll('.occasion-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.occasion-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentOccasion = btn.dataset.occasion;
+    // Anlass-Auswahl (Select-Dropdown)
+    const occasionSelect = document.getElementById('occasion-select');
+    if (occasionSelect) {
+      occasionSelect.addEventListener('change', () => {
+        currentOccasion = occasionSelect.value;
         generateOutfits();
       });
-    });
+    }
 
     // Outfit-Buttons
     const wearBtn = document.getElementById('btn-wear');
@@ -114,10 +113,9 @@ const KAApp = (() => {
   }
 
   function renderOutfit() {
-    const card = document.getElementById('outfit-card');
     const collage = document.getElementById('outfit-collage');
     const reason = document.getElementById('outfit-reason');
-    const alts = document.getElementById('alternatives-row');
+    const alts = document.getElementById('alt-outfits');
 
     if (!collage || !reason) return;
 
@@ -213,7 +211,7 @@ const KAApp = (() => {
       <div class="garment-tile" data-id="${item.id}">
         <div class="garment-img">
           <img src="${item.bild || ''}" alt="${item.name}"
-               onerror="this.parentElement.innerHTML='<span style=font-size:2rem>${categoryEmoji(item.kategorie)}</span>'">
+               onerror="this.parentElement.innerHTML='<span style=font-size:2rem>'+KAApp.categoryEmoji('${item.kategorie}')+'</span>'">
           ${item.status !== 'verfuegbar' ? `<span class="status-badge ${item.status}">${statusLabel(item.status)}</span>` : ''}
         </div>
         <div class="garment-name">${item.name}</div>
@@ -315,7 +313,7 @@ const KAApp = (() => {
   function showAnamnese() {
     const overlay = document.getElementById('anamnese-overlay');
     if (!overlay) return;
-    overlay.classList.add('visible');
+    overlay.classList.add('open');
 
     const steps = overlay.querySelectorAll('.anamnese-step');
     let current = 0;
@@ -352,7 +350,7 @@ const KAApp = (() => {
     });
 
     KAData.saveProfile(profile);
-    overlay.classList.remove('visible');
+    overlay.classList.remove('open');
     generateOutfits();
   }
 
@@ -395,5 +393,7 @@ const KAApp = (() => {
     rateItem,
     markSell,
     undoSell,
+    categoryEmoji,
+    statusLabel,
   };
 })();

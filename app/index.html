@@ -9,6 +9,9 @@
   <title>KlAIderschrank</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
@@ -66,7 +69,7 @@
       <section id="page-schrank" class="page">
         <div class="page-content">
           <div class="search-bar">
-            <input type="search" id="search-input" placeholder="Suchen…" class="search-input">
+            <input type="search" id="schrank-search" placeholder="Suchen…" class="search-input">
           </div>
           <div class="filter-row" id="filter-row">
             <button class="filter-chip active" data-filter="alle">Alle</button>
@@ -123,9 +126,26 @@
   <div class="modal" id="detail-modal">
     <div class="modal-content">
       <button class="modal-close" id="modal-close">&times;</button>
-      <div class="detail-image" id="detail-image"></div>
-      <div class="detail-info" id="detail-info"></div>
-      <div class="detail-actions" id="detail-actions"></div>
+      <div class="detail-body" id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Anamnese Overlay -->
+  <div class="anamnese-overlay" id="anamnese-overlay">
+    <div class="anamnese-card">
+      <h2>Willkommen bei KlAIderschrank!</h2>
+      <p>Damit ich dir passende Outfits vorschlagen kann, erzähl mir kurz etwas über dich.</p>
+      <div class="anamnese-step active" data-step="1">
+        <label>Wie ist dein Style?</label>
+        <select data-profile-key="style">
+          <option value="casual">Eher lässig</option>
+          <option value="smart_casual" selected>Smart Casual</option>
+          <option value="business">Business</option>
+        </select>
+        <label>Lieblingsfarben?</label>
+        <input type="text" data-profile-key="lieblingsfarben" placeholder="z.B. blau, grau, schwarz">
+        <button class="btn btn-primary anamnese-next">Fertig</button>
+      </div>
     </div>
   </div>
 

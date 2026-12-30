@@ -79,6 +79,8 @@ const KAData = (() => {
   async function load(url) {
     // Standard: kleidung.json aus dem gleichen Verzeichnis
     const source = url || 'kleidung.json';
+
+    // 1. Versuch: fetch (funktioniert mit Webserver)
     try {
       const res = await fetch(source);
       if (res.ok) {
@@ -87,7 +89,29 @@ const KAData = (() => {
         return garments.length;
       }
     } catch (e) {
-      console.warn('JSON laden fehlgeschlagen:', e);
+      console.warn('fetch fehlgeschlagen (file://?), versuche XMLHttpRequest:', e);
+    }
+
+    // 2. Versuch: XMLHttpRequest (funktioniert auch mit file://)
+    try {
+      const data = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', source, true);
+        xhr.onload = () => {
+          if (xhr.status === 0 || xhr.status === 200) {
+            resolve(JSON.parse(xhr.responseText));
+          } else {
+            reject(new Error('XHR Status ' + xhr.status));
+          }
+        };
+        xhr.onerror = () => reject(new Error('XHR fehlgeschlagen'));
+        xhr.send();
+      });
+      garments = data;
+      save();
+      return garments.length;
+    } catch (e) {
+      console.warn('XMLHttpRequest fehlgeschlagen:', e);
     }
 
     // Fallback: LocalStorage
