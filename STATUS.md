@@ -16,6 +16,7 @@
 - Vorschläge halten Anlass, Temperatur und Regen als feste Regeln ein. Lieblingsfarben und Stil fließen ein.
 - Alternativen sind anklickbar und zeigen Bilder. Suche und Filter wirken zusammen. Aussortierte Teile lassen sich zurückholen.
 - Geprüft im Browser: 375 und 1280 Pixel Breite, Neuladen, fehlender Katalog, defekter Speicherstand, Vorschläge für alle Anlässe.
+- Veröffentlichung: Branch gh-pages enthält nur den Inhalt von app. Nach Änderungen an der App neu erzeugen.
 - App-Icons aus dem Logo-Entwurf liegen in app/icons und sind in Seite und Manifest eingetragen.
 - Offen: Ein Teil der Katalogeinträge passt nicht zum Bild, dadurch sind einzelne Vorschläge falsch.
 
