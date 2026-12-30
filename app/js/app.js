@@ -6,13 +6,21 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.2.2';
+  const VERSION = 'App-Version 1.3.0';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
     { key: 'casual',    label: 'Casual' },
     { key: 'elegant',   label: 'Elegant' },
   ];
+  // Besondere Anlässe und die Kleiderregel dahinter (siehe DRESS_CODES in outfits.js)
+  const EVENT_TYPES = {
+    hochzeit:     { label: 'Hochzeit', regel: 'festlich' },
+    konfirmation: { label: 'Konfirmation, Kommunion, Taufe', regel: 'festlich' },
+    feier:        { label: 'Andere festliche Feier', regel: 'festlich' },
+    schick:       { label: 'Theater, gutes Essen, Einladung', regel: 'schick' },
+    trauer:       { label: 'Trauerfeier', regel: 'trauer' },
+  };
   const COLLAGE_SLOTS = ['jacke', 'oberteil', 'hose', 'schuh'];
   const PULL_DISTANCE = 90; // Pixel bis zum Aktualisieren
   const MISSING = '[bitte ergänzen]';
@@ -45,6 +53,7 @@ const KAApp = (() => {
   let modalOpener = null;
   let noteUndo = null;
   let pendingImport = null;
+  let planUndo = null;
 
   const byId = id => document.getElementById(id);
 
@@ -57,12 +66,14 @@ const KAApp = (() => {
   async function init() {
     setupNavigation();
     setupHeute();
+    setupPlanen();
     setupSchrank();
     setupVerkaufen();
     setupModal();
     setupAnamnese();
     byId('btn-feedback').addEventListener('click', openFeedback);
     setupPullToRefresh();
+    setupStorage();
     document.addEventListener('visibilitychange', refreshOnReturn);
     setupServiceWorker();
 
@@ -71,7 +82,6 @@ const KAApp = (() => {
       if (e.target.matches && e.target.matches('img[data-kategorie]')) showEmoji(e.target);
     }, true);
 
-    if (!KAData.hasProfile()) showAnamnese();
     await loadAll();
     document.body.classList.remove('is-loading');
   }
@@ -108,8 +118,15 @@ const KAApp = (() => {
     window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
   }
 
+  /** Am selben Tag bleibt der Look stehen, an einem neuen Tag oder nach geänderter Planung gibt es neue. */
+  function renderHeute() {
+    if (outfitDay === KAData.today()) refreshOutfits();
+    else generateOutfits();
+  }
+
   function renderPage() {
-    if (currentPage === 'heute') refreshOutfits();
+    if (currentPage === 'heute') renderHeute();
+    if (currentPage === 'planen') renderPlanen();
     if (currentPage === 'schrank') renderSchrank();
     if (currentPage === 'verkaufen') renderVerkaufen();
   }
@@ -120,12 +137,14 @@ const KAApp = (() => {
     const el = byId('weather-info');
     const w = KAWeather.getCurrent();
     const known = w && !w.error;
+    const day = KAWeather.getDay(KAData.today());
 
     el.title = known ? '' : 'Wetter unbekannt – Vorschlag ohne Wetterannahme';
+    byId('weather-day').textContent = dayLabel(KAData.today());
     el.querySelector('.weather-icon').textContent = known ? w.icon : '🌡️';
     el.querySelector('.weather-temp').textContent = !known
       ? 'Wetter unbekannt'
-      : `${w.temp}°C` + (w.daily ? ` · ${w.daily.min}–${w.daily.max}°C` : '')
+      : `${w.temp}°C` + (day ? ` · ${day.min} bis ${day.max}°C` : '')
         + (w.stale ? ` (${new Date(w.time).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr)` : '');
   }
 
@@ -160,9 +179,18 @@ const KAApp = (() => {
     });
   }
 
+  /** Der für heute geplante Look steht vorn, danach kommen neue Vorschläge. */
   function generateOutfits() {
-    currentOutfits = KAOutfits.suggest(currentOccasion, KAWeather.getCondition(), 5);
+    const planned = KAData.getPlanung().plan[KAData.today()];
+    if (planned && outfitDay !== KAData.today()) {
+      currentOccasion = planned.anlass;
+      byId('occasion-select').value = currentOccasion;
+    }
     outfitDay = KAData.today();
+
+    const condition = KAWeather.getCondition();
+    const look = planned && planned.anlass === currentOccasion ? restoreLook(planned.look, currentOccasion, condition) : null;
+    currentOutfits = [...(look ? [look] : []), ...KAOutfits.suggest(currentOccasion, condition, 5)].slice(0, 5);
     showOutfit(0);
   }
 
@@ -330,6 +358,226 @@ const KAApp = (() => {
     byId('btn-wear').disabled = false;
   }
 
+  // ─── Planen: Woche und besondere Anlässe ──
+
+  function setupPlanen() {
+    byId('btn-plan-week').addEventListener('click', planWeek);
+    byId('btn-event').addEventListener('click', openEventForm);
+    byId('btn-plan-undo').addEventListener('click', () => changePlanung(planUndo, null));
+    byId('page-planen').addEventListener('change', e => {
+      if (e.target.matches('.occasion-picker')) setDayOccasion(e.target.dataset.date, e.target.value);
+    });
+    byId('page-planen').addEventListener('click', e => {
+      const btn = e.target.closest('[data-plan]');
+      if (!btn) return;
+      const { plan, key } = btn.dataset;
+      if (plan === 'detail') openDetail(key);
+      if (plan === 'other-day') otherDayLook(key);
+      if (plan === 'other-event') otherEventLook(key);
+      if (plan === 'remove-event') removeEvent(key);
+    });
+  }
+
+  const weekDates = () => Array.from({ length: 7 }, (_, n) => KAData.today(n));
+  const eventRule = event => (EVENT_TYPES[event.art] || EVENT_TYPES.feier).regel;
+
+  function defaultOccasion(date) {
+    return [0, 6].includes(new Date(`${date}T12:00`).getDay()) ? 'freizeit' : 'buero';
+  }
+
+  /** Baut aus gespeicherten ids wieder einen Look und ersetzt, was nicht mehr passt. Sonst null. */
+  function restoreLook(ids, occasion, condition) {
+    const slots = Object.fromEntries(Object.entries(ids || {})
+      .map(([slot, id]) => [slot, KAData.getById(id)])
+      .filter(([, item]) => item));
+    if (!slots.oberteil || !slots.hose) return null;
+    if (KAData.getLookFeedback(slots.oberteil.id, slots.hose.id) === -1) return null;
+    return KAOutfits.repair({ slots, score: 0 }, occasion, condition);
+  }
+
+  const toIds = outfit => outfit && Object.fromEntries(Object.entries(outfit.slots).map(([slot, item]) => [slot, item.id]));
+
+  /** Teile, die schon an einem anderen Tag oder für einen Anlass in den nächsten 7 Tagen eingeplant sind. */
+  function takenIds(planung, except) {
+    const days = Object.entries(planung.plan)
+      .filter(([date, day]) => date !== except && day.look)
+      .flatMap(([, day]) => [day.look.oberteil, day.look.hose]);
+    const reserved = planung.events
+      .filter(event => event.id !== except && event.look && event.datum >= KAData.today() && event.datum <= KAData.today(7))
+      .flatMap(event => Object.values(event.look));
+    return new Set([...days, ...reserved]);
+  }
+
+  /** Neuer Look für einen Tag oder Anlass. `current` ist der bisherige, seine Teile werden möglichst vermieden. */
+  function newLook(planung, key, occasion, date, current) {
+    const avoid = takenIds(planung, key);
+    Object.values(current || {}).forEach(id => avoid.add(id));
+    return toIds(KAOutfits.suggest(occasion, KAWeather.getCondition(date), 1, avoid)[0]) || null;
+  }
+
+  /** Speichert eine Änderung an der Planung. `undo` ist der Stand davor, null blendet „Rückgängig“ aus. */
+  function changePlanung(planung, undo) {
+    KAData.setPlanung(planung);
+    planUndo = undo;
+    outfitDay = null; // „Heute“ übernimmt die geänderte Planung
+    renderPlanen();
+  }
+
+  function planWeek() {
+    const before = KAData.getPlanung();
+    const planung = KAData.getPlanung();
+    const old = planung.plan;
+    planung.plan = {};
+    weekDates().forEach(date => {
+      const { anlass = defaultOccasion(date), look = null } = old[date] || {};
+      planung.plan[date] = { anlass, look: newLook(planung, date, anlass, date, look) };
+    });
+    changePlanung(planung, before);
+  }
+
+  function setDayOccasion(date, anlass) {
+    const before = KAData.getPlanung();
+    const planung = KAData.getPlanung();
+    const planned = planung.plan[date] && planung.plan[date].look;
+    planung.plan[date] = { anlass, look: planned ? newLook(planung, date, anlass, date) : null };
+    changePlanung(planung, before);
+  }
+
+  function otherDayLook(date) {
+    const before = KAData.getPlanung();
+    const planung = KAData.getPlanung();
+    const { anlass = defaultOccasion(date), look = null } = planung.plan[date] || {};
+    planung.plan[date] = { anlass, look: newLook(planung, date, anlass, date, look) };
+    changePlanung(planung, before);
+  }
+
+  function otherEventLook(id) {
+    const before = KAData.getPlanung();
+    const planung = KAData.getPlanung();
+    const event = planung.events.find(e => e.id === id);
+    event.look = newLook(planung, id, eventRule(event), event.datum, event.look);
+    changePlanung(planung, before);
+  }
+
+  function removeEvent(id) {
+    const before = KAData.getPlanung();
+    changePlanung({ ...before, events: before.events.filter(event => event.id !== id) }, before);
+  }
+
+  function openEventForm() {
+    openModal(`
+      <h2 id="modal-title">Besonderer Anlass</h2>
+      <form id="event-form">
+        <div class="form-grid">
+          <label class="field field-wide">Was steht an?
+            <select name="art">${Object.entries(EVENT_TYPES).map(([key, type]) => `<option value="${key}">${type.label}</option>`).join('')}</select></label>
+          <label class="field field-wide">Name (freiwillig)
+            <input type="text" name="name" maxlength="60" placeholder="z.B. Feier bei Oma"></label>
+          <label class="field field-wide">Datum
+            <input type="date" name="datum" min="${KAData.today()}" required></label>
+        </div>
+        <div class="detail-actions">
+          <button type="submit" class="btn btn-primary">Look vorschlagen</button>
+          <button type="button" class="btn btn-secondary" data-action="close">Abbrechen</button>
+        </div>
+      </form>`);
+  }
+
+  function saveEvent(form) {
+    const { art, name, datum } = Object.fromEntries(new FormData(form));
+    const before = KAData.getPlanung();
+    const planung = KAData.getPlanung();
+    const event = { id: `anlass-${Date.now()}`, art, name, datum };
+    event.look = newLook(planung, event.id, eventRule(event), datum);
+    planung.events.push(event);
+    closeModal();
+    changePlanung(planung, before);
+  }
+
+  /** Hält gespeicherte Looks aktuell, zum Beispiel bei neuer Vorhersage oder wenn ein Teil in der Wäsche ist. */
+  function refreshPlanung() {
+    const planung = KAData.getPlanung();
+    const before = JSON.stringify(planung);
+    const refresh = (entry, key, occasion, date) => {
+      if (!entry.look) return;
+      entry.look = toIds(restoreLook(entry.look, occasion, KAWeather.getCondition(date))) || newLook(planung, key, occasion, date);
+    };
+    weekDates().forEach(date => {
+      if (planung.plan[date]) refresh(planung.plan[date], date, planung.plan[date].anlass, date);
+    });
+    planung.events.filter(event => event.datum >= KAData.today())
+      .forEach(event => refresh(event, event.id, eventRule(event), event.datum));
+    if (JSON.stringify(planung) !== before) KAData.setPlanung(planung);
+    return planung;
+  }
+
+  function renderPlanen() {
+    const planung = refreshPlanung();
+    byId('btn-plan-week').textContent = Object.values(planung.plan).some(day => day.look) ? 'Woche neu planen' : 'Woche planen';
+    byId('btn-plan-undo').hidden = !planUndo;
+
+    byId('week-list').innerHTML = weekDates().map(date => {
+      const { anlass = defaultOccasion(date), look = null } = planung.plan[date] || {};
+      const events = planung.events.filter(event => event.datum === date);
+      return `
+        <div class="plan-card" data-date="${date}">
+          <div class="plan-head">
+            <div><h3>${dayLabel(date)}</h3><p class="plan-weather">${dayWeather(date)}</p></div>
+            <select class="occasion-picker" data-date="${date}" aria-label="Anlass für ${dayLabel(date)}">${[...byId('occasion-select').options].map(option =>
+              `<option value="${option.value}"${option.value === anlass ? ' selected' : ''}>${option.textContent}</option>`).join('')}</select>
+          </div>
+          ${events.map(event => `<p class="plan-hint">An diesem Tag: ${escapeHtml(eventTitle(event))}, siehe unten</p>`).join('')}
+          ${planLook(look)}
+          ${look ? `<button type="button" class="btn btn-secondary btn-small" data-plan="other-day" data-key="${date}">Anderer Look</button>` : ''}
+        </div>`;
+    }).join('');
+
+    byId('event-list').innerHTML = [...planung.events].sort((a, b) => a.datum.localeCompare(b.datum)).map(event => {
+      const past = event.datum < KAData.today();
+      const key = escapeHtml(event.id);
+      return `
+        <div class="plan-card">
+          <h3>${escapeHtml(eventTitle(event))}</h3>
+          <p class="plan-weather">${formatDate(event.datum)}${past ? ' · vorbei' : ` · ${KAWeather.getDay(event.datum) ? dayWeather(event.datum) : 'Vorhersage erst ab 6 Tage vorher'}`}</p>
+          ${planLook(event.look)}
+          ${past ? '' : eventHints(event).map(hint => `<p class="plan-hint">${escapeHtml(hint)}</p>`).join('')}
+          <div class="plan-actions">
+            ${past ? '' : `<button type="button" class="btn btn-secondary btn-small" data-plan="other-event" data-key="${key}">Anderer Look</button>`}
+            <button type="button" class="btn btn-secondary btn-small" data-plan="remove-event" data-key="${key}">Entfernen</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function eventTitle(event) {
+    return event.name || (EVENT_TYPES[event.art] || EVENT_TYPES.feier).label;
+  }
+
+  /** Sagt offen, wo der Schrank oder das Wetter nicht zum Anlass passt. */
+  function eventHints(event) {
+    if (!event.look) return [];
+    const hints = [];
+    if (KAWeather.getCondition(event.datum).regen) hints.push('Regen möglich: Mantel oder Schirm einplanen.');
+    if (eventRule(event) !== 'schick') {
+      const items = Object.values(event.look).map(KAData.getById).filter(Boolean);
+      const low = items.filter(item => item.foermlichkeit < 4).map(item => item.name);
+      if (low.length) hints.push(`Bitte prüfen, ob es festlich genug ist: ${low.join(', ')}.`);
+      const missing = [['jacke', 'Sakko'], ['schuh', 'Schuhe'], ['krawatte', 'Krawatte']].filter(([slot]) => !event.look[slot]).map(([, label]) => label);
+      if (missing.length) hints.push(`Nichts Passendes gefunden: ${missing.join(', ')}.`);
+    }
+    return hints;
+  }
+
+  function planLook(look) {
+    const items = look ? [...COLLAGE_SLOTS, 'krawatte'].map(slot => KAData.getById(look[slot])).filter(Boolean) : [];
+    if (!items.length) return '<p class="plan-empty">Noch kein Look</p>';
+    return `
+      <div class="plan-look">${items.map(item => `
+        <button type="button" class="plan-part" data-plan="detail" data-key="${escapeHtml(item.id)}" title="${escapeHtml(item.name)}" aria-label="${escapeHtml(item.name)} ansehen">${imageTag(item)}</button>`).join('')}
+      </div>
+      <p class="plan-items">${items.map(item => escapeHtml(item.name)).join(' · ')}</p>`;
+  }
+
   // ─── Schrank ──────────────────────────────
 
   function setupSchrank() {
@@ -445,6 +693,7 @@ const KAApp = (() => {
     byId('detail-content').addEventListener('submit', e => {
       e.preventDefault();
       if (e.target.id === 'correct-form') saveCorrection(e.target);
+      if (e.target.id === 'event-form') saveEvent(e.target);
       if (e.target.id === 'feedback-form') {
         KAData.setAppFeedback(new FormData(e.target).get('text'));
         closeModal();
@@ -650,7 +899,7 @@ const KAApp = (() => {
       <ul class="correction-list">${corrections.map(c => `
         <li><button type="button" class="link-btn" data-action="detail" data-id="${escapeHtml(c.id)}">${escapeHtml(KAData.getById(c.id).name)}</button>
           ${c.aenderungen.map(change => `<div>${escapeHtml(changeText(change))}</div>`).join('')}</li>`).join('')}</ul>
-      <p class="app-version">${VERSION}</p>`);
+      <p class="app-version">${VERSION}<br>${storageText()}</p>`);
   }
 
   function reportText() {
@@ -778,6 +1027,8 @@ const KAApp = (() => {
       e.preventDefault();
       finishAnamnese(new FormData(e.target));
     });
+    // Sofort speichern, damit nichts verloren geht, wenn die App ohne „Fertig“ geschlossen wird
+    byId('anamnese-form').addEventListener('change', e => saveProfile(new FormData(e.currentTarget)));
     byId('btn-style').addEventListener('click', showAnamnese);
   }
 
@@ -792,8 +1043,12 @@ const KAApp = (() => {
     document.body.classList.add('no-scroll');
   }
 
-  function finishAnamnese(data) {
+  function saveProfile(data) {
     KAData.saveProfile({ stil: data.get('stil'), lieblingsfarben: data.getAll('farbe') });
+  }
+
+  function finishAnamnese(data) {
+    saveProfile(data);
     byId('anamnese-overlay').classList.remove('open');
     document.body.classList.remove('no-scroll');
     generateOutfits();
@@ -801,13 +1056,28 @@ const KAApp = (() => {
 
   // ─── Aktualisieren und Offline-Betrieb ────
 
+  /** Meldet sichtbar, wenn der Browser nichts speichert, und bittet ihn, die Daten dauerhaft zu behalten. */
+  function setupStorage() {
+    const warn = () => { byId('storage-warning').hidden = false; };
+    document.addEventListener('speicherfehler', warn);
+    if (!KAData.storedSince()) warn();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  }
+
+  function storageText() {
+    const since = new Date(KAData.storedSince() || NaN);
+    return Number.isNaN(since.getTime())
+      ? 'Dieses Gerät speichert deine Daten nicht.'
+      : `Gespeichert auf diesem Gerät seit ${since.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}`;
+  }
+
   /** Auf dem Handy bleibt die App oft tagelang offen. Beim Zurückkehren gilt sonst das Wetter von gestern. */
   async function refreshOnReturn() {
     if (document.hidden || document.body.classList.contains('is-loading')) return;
     await KAWeather.fetch();
     renderWeather();
-    if (outfitDay !== KAData.today()) generateOutfits();
-    else refreshOutfits();
+    if (currentPage === 'planen') renderPlanen();
+    renderHeute();
   }
 
   /** Vom oberen Rand nach unten ziehen lädt Katalog und Wetter neu. */
@@ -894,6 +1164,17 @@ const KAApp = (() => {
     return days === 1 ? 'gestern' : `vor ${days} Tagen`;
   }
 
+  function dayLabel(date) {
+    const short = new Date(`${date}T12:00`).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+    const near = { [KAData.today()]: 'Heute, ', [KAData.today(1)]: 'Morgen, ' }[date] || '';
+    return near + short;
+  }
+
+  function dayWeather(date) {
+    const day = KAWeather.getDay(date);
+    return day ? `${day.icon} ${day.min} bis ${day.max}°C${day.rainSum > 2 ? ' · Regen' : ''}` : 'Vorhersage nicht verfügbar';
+  }
+
   function formatDate(date) {
     return new Date(`${date}T12:00`).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   }
@@ -903,5 +1184,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { navigate, escapeHtml, listingText, reportText, relativeDay };
+  return { navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();

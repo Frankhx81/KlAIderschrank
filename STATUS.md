@@ -54,6 +54,14 @@
 - Die alte Adresse /app/ leitet ohne 404-Fehler weiter (app/app/index.html).
 - Offline erscheinen nur Bilder, die mit der aktuellen Version schon einmal geladen wurden. Für andere steht ein Symbol.
 
+## App – Version 1.3 (30.12.2026)
+- Präferenzen: Die App fragt beim Start nicht mehr danach. Sie stehen oben rechts, jede Auswahl wird sofort gespeichert. Ursache war: Ohne „Fertig“ wurde nichts gespeichert.
+- Kann der Browser nichts speichern, erscheint ein Hinweis. Im Feedback-Fenster steht, seit wann das Gerät die Daten behält.
+- Wetter nennt den Tag. Die Vorhersage reicht 7 Tage.
+- Neue Seite „Planen“, erste Fassung: Wochengarderobe mit Anlass je Tag und besondere Anlässe (festlich, schick, Trauerfeier). Der geplante Look steht am jeweiligen Tag unter „Heute“ vorn.
+- Kleiderregeln für besondere Anlässe: DRESS_CODES in app/js/outfits.js. Planung im Nutzerstand: Felder plan und events, auch im Export.
+- Reisegepäck: nur Konzept, siehe docs/KONZEPT_REISEGEPAECK.md.
+
 ## Offene Aufgaben
 - Alte Gruppen-Duplikate aufräumen (cleanup_old_groups.py liegt bereit)
 - Kleidungsprofil-Katalog erstellen (Kategorie, Farbe, Material, Saison pro Teil)

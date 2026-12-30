@@ -1,4 +1,4 @@
-/* App-Version 1.2.2 */
+/* App-Version 1.3.0 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -11,6 +11,7 @@ const KAData = (() => {
   const STORAGE_PROFILE = 'klaiderschrank_profile';
   const STORAGE_HISTORY = 'klaiderschrank_history';
   const STORAGE_STATE = 'klaiderschrank_state';
+  const STORAGE_SINCE = 'klaiderschrank_seit';
 
   // Diese Felder gehören dem Nutzer. Der Katalog darf sie beim Laden nicht überschreiben.
   const USER_FIELDS = ['status', 'bewertung', 'preis'];
@@ -28,6 +29,9 @@ const KAData = (() => {
   const MAX_BACKUPS = 3;
 
   const STATUSES = ['verfuegbar', 'waesche', 'weg', 'verkaufen'];
+
+  const OCCASIONS = ['buero', 'homeoffice', 'freizeit', 'ausgehen', 'sport'];
+  const LOOK_SLOTS = ['oberteil', 'hose', 'schuh', 'jacke', 'krawatte'];
 
   const REQUIRED_FIELDS = ['id', 'kategorie', 'name', 'bild'];
 
@@ -54,6 +58,9 @@ const KAData = (() => {
   let userState = {}; // { [id]: { status, bewertung, preis, korrektur: { Feld: Wert } } }
   let appFeedback = ''; // freier Text zur App
   let lookFeedback = {}; // { 'Oberteil-id|Hosen-id': 1 (gefällt) oder -1 (nicht mein Fall) }
+
+  let plan = {}; // { 'JJJJ-MM-TT': { anlass, look: { Slot: id } oder null } }
+  let events = []; // besondere Anlässe: [{ id, art, name, datum, look }]
 
   // Kategorien mit Standardwerten
   const CATEGORY_DEFAULTS = {
@@ -229,6 +236,7 @@ const KAData = (() => {
     wearHistory = state && Array.isArray(state.wearHistory) ? state.wearHistory : [];
     appFeedback = state && typeof state.appFeedback === 'string' ? state.appFeedback : '';
     lookFeedback = state && state.lookFeedback && typeof state.lookFeedback === 'object' ? state.lookFeedback : {};
+    ({ plan, events } = cleanPlanung(state));
   }
 
   /** Liest den Nutzerstand. Gibt true zurück, wenn er aus dem alten Format übernommen wurde. */
@@ -281,17 +289,33 @@ const KAData = (() => {
   }
 
   function save() {
-    const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback, appFeedback });
+    const next = JSON.stringify({ version: 1, items: userState, wearHistory, lookFeedback, appFeedback, plan, events });
     let previous;
     try {
       previous = localStorage.getItem(STORAGE_STATE);
       if (previous === next) return;
       localStorage.setItem(STORAGE_STATE, next);
     } catch (e) {
-      console.warn('Speichern fehlgeschlagen:', e);
+      reportStorageError(e);
       return;
     }
     if (previous) writeBackup(previous);
+  }
+
+  /** Die App zeigt dann einen Hinweis, sonst gehen Eingaben unbemerkt verloren. */
+  function reportStorageError(e) {
+    console.warn('Speichern fehlgeschlagen:', e);
+    document.dispatchEvent(new CustomEvent('speicherfehler'));
+  }
+
+  /** Seit wann dieses Gerät die Daten behält. Ohne nutzbaren Speicher null. */
+  function storedSince() {
+    try {
+      if (!localStorage.getItem(STORAGE_SINCE)) localStorage.setItem(STORAGE_SINCE, new Date().toISOString());
+      return localStorage.getItem(STORAGE_SINCE);
+    } catch (e) {
+      return null;
+    }
   }
 
   /** Schlüssel der Sicherungen, älteste zuerst. */
@@ -312,9 +336,10 @@ const KAData = (() => {
     }
   }
 
-  /** Heutiges Datum in Ortszeit (toISOString liefert kurz nach Mitternacht noch den Vortag). */
-  function today() {
+  /** Heutiges Datum in Ortszeit, auf Wunsch `offset` Tage später (toISOString liefert kurz nach Mitternacht noch den Vortag). */
+  function today(offset = 0) {
     const d = new Date();
+    d.setDate(d.getDate() + offset);
     const pad = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   }
@@ -468,6 +493,41 @@ const KAData = (() => {
     return Object.keys(lookFeedback).filter(key => lookFeedback[key] === 1).map(key => key.split('|'));
   }
 
+  /** Lässt nur gültige Einträge der Wochenplanung und der besonderen Anlässe übrig. */
+  function cleanPlanung(raw) {
+    const isDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const cleanLook = look => {
+      const slots = Object.entries(look || {}).filter(([slot, id]) => LOOK_SLOTS.includes(slot) && typeof id === 'string');
+      return slots.length ? Object.fromEntries(slots) : null;
+    };
+    return {
+      plan: Object.fromEntries(Object.entries((raw && raw.plan) || {})
+        .filter(([date, day]) => isDate(date) && day && OCCASIONS.includes(day.anlass))
+        .map(([date, day]) => [date, { anlass: day.anlass, look: cleanLook(day.look) }])),
+      events: (raw && Array.isArray(raw.events) ? raw.events : [])
+        .filter(event => event && typeof event.id === 'string' && isDate(event.datum))
+        .map(event => ({
+          id: event.id,
+          art: String(event.art || ''),
+          name: String(event.name || '').trim().slice(0, 60),
+          datum: event.datum,
+          look: cleanLook(event.look),
+        })),
+    };
+  }
+
+  /** Kopie von Wochenplan und Anlässen. Änderungen gelten erst mit setPlanung. */
+  function getPlanung() {
+    return cleanPlanung({ plan, events });
+  }
+
+  /** Speichert Wochenplan und Anlässe. Vergangene Tage fallen aus dem Wochenplan. */
+  function setPlanung(planung) {
+    ({ plan, events } = cleanPlanung(planung));
+    Object.keys(plan).filter(date => date < today()).forEach(date => delete plan[date]);
+    save();
+  }
+
   /** Die letzten Tragetermine eines Teils, neueste zuerst. */
   function getWearDates(id, limit = 5) {
     return wearHistory
@@ -492,6 +552,8 @@ const KAData = (() => {
       wearHistory,
       lookFeedback,
       appFeedback,
+      plan,
+      events,
       korrekturen: getCorrections(), // zum Übernehmen in den Katalog
     }, null, 2);
   }
@@ -537,6 +599,7 @@ const KAData = (() => {
         .filter(([key, value]) => key.includes('|') && [1, -1].includes(value))),
       appFeedback: typeof raw.appFeedback === 'string' ? raw.appFeedback : '',
       profile: raw.profile,
+      ...cleanPlanung(raw),
     };
   }
 
@@ -601,12 +664,8 @@ const KAData = (() => {
     try {
       localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
     } catch (e) {
-      console.warn('Profil konnte nicht gespeichert werden:', e);
+      reportStorageError(e);
     }
-  }
-
-  function hasProfile() {
-    return !!getProfile();
   }
 
   // Defaults für eine Kategorie
@@ -645,6 +704,9 @@ const KAData = (() => {
     getLookFeedback,
     setLookFeedback,
     getLikedLooks,
+    getPlanung,
+    setPlanung,
+    storedSince,
     getWearDates,
     getSellCandidates,
     keep,
@@ -655,7 +717,6 @@ const KAData = (() => {
     restoreBackup,
     getProfile,
     saveProfile,
-    hasProfile,
     getDefaults,
     CATEGORY_GROUPS,
     CATEGORY_DEFAULTS,
