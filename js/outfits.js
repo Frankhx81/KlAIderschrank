@@ -198,22 +198,29 @@ const KAOutfits = (() => {
     return choice && describe({ ...outfit.slots, [slot]: choice.item }, outfit.score, condition);
   }
 
-  /** Ersetzt Teile, die nicht mehr verfügbar sind. Ohne Oberteil oder Hose ist das Ergebnis null. */
+  /**
+   * Ersetzt Teile, die nicht mehr verfügbar sind oder nach einer Korrektur
+   * nicht mehr passen. Ohne Oberteil oder Hose ist das Ergebnis null.
+   */
   function repair(outfit, occasion, weather) {
     const condition = weather || KAWeather.getCondition();
-    let result = outfit;
+    const bySlot = candidates(occasion, condition);
+    const fits = (slot, item) => bySlot[slot].includes(item)
+      && (slot !== 'jacke' || !condition.regen || item.regenfest);
+
+    let slots = outfit.slots;
     for (const [slot, item] of Object.entries(outfit.slots)) {
-      if (item.status === 'verfuegbar') continue;
-      const swapped = swap(result, slot, occasion, condition);
+      if (fits(slot, item)) continue;
+      const swapped = swap({ slots, score: outfit.score }, slot, occasion, condition);
       if (!swapped && REQUIRED_SLOTS.includes(slot)) return null;
       if (swapped) {
-        result = swapped;
+        slots = swapped.slots;
       } else {
-        const { [slot]: gone, ...rest } = result.slots;
-        result = describe(rest, result.score, condition);
+        const { [slot]: gone, ...rest } = slots;
+        slots = rest;
       }
     }
-    return result;
+    return describe(slots, outfit.score, condition);
   }
 
   function scoreItems(items, minLevel, condition) {

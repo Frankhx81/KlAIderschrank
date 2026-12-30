@@ -6,7 +6,7 @@
  * sonst sehen bestehende Nutzer weiter die alten Dateien.
  */
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const CACHE = `klaiderschrank-${VERSION}`;
 
 const APP_FILES = [

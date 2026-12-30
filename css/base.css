@@ -125,6 +125,11 @@ body {
   bottom: 4px;
 }
 
+.header-btn-left {
+  right: auto;
+  left: 8px;
+}
+
 body.no-scroll {
   overflow: hidden;
 }

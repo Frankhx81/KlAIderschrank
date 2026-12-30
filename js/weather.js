@@ -12,6 +12,7 @@ const KAWeather = (() => {
 
   const CACHE_KEY = 'klaiderschrank_weather';
   const CACHE_TTL = 30 * 60 * 1000; // 30 Minuten
+  const MAX_AGE = 3 * 60 * 60 * 1000; // so lange gilt der letzte Stand, wenn der Dienst nicht antwortet
 
   const WMO_ICONS = {
     0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
@@ -60,6 +61,11 @@ const KAWeather = (() => {
 
     } catch (e) {
       console.warn('Wetter konnte nicht geladen werden:', e);
+      const last = getCached(MAX_AGE);
+      if (last) {
+        current = { ...last, stale: true };
+        return current;
+      }
       // Fallback: Standardwerte
       current = {
         temp: null,
@@ -98,12 +104,12 @@ const KAWeather = (() => {
     };
   }
 
-  function getCached() {
+  function getCached(maxAge = CACHE_TTL) {
     try {
       const raw = localStorage.getItem(CACHE_KEY);
       if (!raw) return null;
       const data = JSON.parse(raw);
-      if (Date.now() - data.time > CACHE_TTL) return null;
+      if (Date.now() - data.time > maxAge) return null;
       return data;
     } catch {
       return null;

@@ -177,8 +177,82 @@
     equal([KAData.getAvailable().length, backups() - before], [3, 1]);
   });
 
+  // ─── Korrekturen ───
+  test('Korrekturen', 'gelten sofort, nach dem Neuladen und vor einem neuen Katalogstand', async () => {
+    const data = [garment('mantel', 4, 5, { regenfest: true })];
+    const id = data[0].id;
+    await load(data);
+    KAData.update(id, { bewertung: 4 });
+    KAData.correct(id, { name: ' Wollmantel ', regenfest: false, foermlichkeit: 5, hinweis: 'Knopf fehlt' });
+    const values = () => { const g = KAData.getById(id); return [g.name, g.regenfest, g.foermlichkeit, g.hinweis, g.waerme, g.bewertung]; };
+    const expected = ['Wollmantel', false, 5, 'Knopf fehlt', 5, 4];
+    equal(values(), expected);
+    await load([{ ...data[0], name: 'Neuer Katalogname', foermlichkeit: 2 }]);
+    equal(values(), expected, 'mit neuem Katalog');
+  });
+  test('Korrekturen', 'gemerkt wird nur, was vom Katalog abweicht', async () => {
+    const data = [garment('mantel', 4, 5, { regenfest: true, groesse: null, marke: 'Replay' })];
+    const id = data[0].id;
+    await load(data);
+    const same = { name: data[0].name, kategorie: 'mantel', farbe: 'blau', farbe2: '', foermlichkeit: 4, waerme: 5, regenfest: true, groesse: '', marke: 'Replay', hinweis: '', foto_falsch: false };
+    KAData.correct(id, same);
+    equal(KAData.getCorrections(), []);
+    KAData.correct(id, { ...same, regenfest: false, marke: '' });
+    equal(KAData.getCorrections(), [{ id, name: data[0].name, aenderungen: [{ feld: 'regenfest', alt: true, neu: false }, { feld: 'marke', alt: 'Replay', neu: '' }] }]);
+  });
+  test('Korrekturen', 'lassen sich verwerfen, Status und Tragetage bleiben', async () => {
+    const data = [garment('mantel', 4, 5, { regenfest: true })];
+    const id = data[0].id;
+    await load(data);
+    KAData.update(id, { status: 'waesche' });
+    KAData.markWorn(id);
+    KAData.correct(id, { regenfest: false, hinweis: 'x' });
+    KAData.correct(id, {});
+    const g = KAData.getById(id);
+    equal([g.regenfest, g.hinweis, g.status, g.anzahl_getragen, KAData.getCorrections().length], [true, undefined, 'waesche', 1, 0]);
+  });
+  test('Korrekturen', 'ungültige Werte werden nicht übernommen', async () => {
+    const data = [garment('hemd', 4, 2)];
+    await load(data);
+    KAData.correct(data[0].id, { name: '  ', kategorie: 'constructor', foermlichkeit: NaN, waerme: 99, regenfest: 'ja', bild: 'x', status: 'weg' });
+    equal(KAData.getCorrections()[0].aenderungen, [{ feld: 'waerme', alt: 2, neu: 5 }]);
+  });
+  test('Korrekturen', 'nicht regenfester Mantel verschwindet aus Looks bei Regen', async () => {
+    const data = [garment('hemd', 4, 2), garment('chino', 3, 2), garment('mantel', 4, 5, { regenfest: true }), garment('mantel', 4, 5, { regenfest: true })];
+    await load(data);
+    const outfit = KAOutfits.suggest('buero', WEATHER.winterregen, 1)[0];
+    const first = outfit.slots.jacke.id;
+    KAData.correct(first, { regenfest: false });
+    const second = KAOutfits.repair(outfit, 'buero', WEATHER.winterregen).slots.jacke;
+    check(second && second.id !== first, 'falscher Mantel im bestehenden Look');
+    check(!many('buero', 'winterregen').some(o => o.slots.jacke.id === first), 'falscher Mantel in neuen Looks');
+    KAData.correct(second.id, { regenfest: false });
+    check(!KAOutfits.repair(outfit, 'buero', WEATHER.winterregen).slots.jacke, 'Jacke ohne Regenschutz im Regen');
+  });
+  test('Korrekturen', 'Bericht nennt alte und neue Werte und das App-Feedback', async () => {
+    const data = [garment('mantel', 4, 5, { regenfest: true, name: 'Mantel grau' })];
+    await load(data);
+    KAData.setAppFeedback(' Schrift zu klein ');
+    KAData.correct(data[0].id, { regenfest: false, foermlichkeit: 3, foto_falsch: true });
+    const report = KAApp.reportText();
+    ['Zur App: Schrift zu klein', `${data[0].id} (Mantel grau)`, '- Regenfest: ja → nein', '- Förmlichkeit: 4 (Business) → 3 (Smart Casual)', '- Foto passt nicht'].forEach(part =>
+      check(report.includes(part), `fehlt: ${part}`));
+  });
+
+  // ─── Wetter ───
+  const weatherOffline = async age => {
+    localStorage.setItem('klaiderschrank_weather', JSON.stringify({ temp: 7, icon: 'x', rain: true, daily: null, time: Date.now() - age * 60000 }));
+    window.fetch = async () => { throw new Error('offline'); };
+    try { return await KAWeather.fetch(); } finally { window.fetch = realFetch; }
+  };
+  test('Wetter', 'ohne Antwort gilt der letzte Stand bis zu 3 Stunden', async () => {
+    const recent = await weatherOffline(100);
+    equal([recent.temp, recent.stale, KAWeather.getCondition().regen], [7, true, true]);
+    equal([(await weatherOffline(200)).error, KAWeather.getCondition().unknown], [true, true]);
+  });
+
   // ─── Export und Import ───
-  const snapshot = ids => [ids.map(id => { const g = KAData.getById(id); return [g.status, g.bewertung, g.preis || '', g.anzahl_getragen]; }), KAData.getLikedLooks(), KAData.getProfile()];
+  const snapshot = ids => [ids.map(id => { const g = KAData.getById(id); return [g.status, g.bewertung, g.preis || '', g.anzahl_getragen]; }), KAData.getLikedLooks(), KAData.getProfile(), KAData.getCorrections(), KAData.getAppFeedback()];
   test('Export und Import', 'Export lässt sich vollständig wieder einlesen', async () => {
     const data = [garment('hemd', 4, 2, { bewertung: 3 }), garment('jeans', 2, 2, { bewertung: 3 })];
     const ids = data.map(g => g.id);
@@ -186,6 +260,8 @@
     KAData.update(ids[0], { bewertung: 0, status: 'waesche', preis: '15 €' });
     KAData.markWorn(ids);
     KAData.setLookFeedback(ids[0], ids[1], 1);
+    KAData.correct(ids[1], { marke: 'Replay', regenfest: true });
+    KAData.setAppFeedback('Notiz');
     KAData.saveProfile({ stil: 'elegant', lieblingsfarben: ['navy'] });
     const saved = KAData.exportState();
     const expected = snapshot(ids);
