@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.13';
+  const VERSION = 'App-Version 1.8.18';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -64,6 +64,8 @@ const KAApp = (() => {
   let currentOccasion = 'buero';
   let currentOutfits = [];
   let currentOutfitIndex = 0;
+  let swapChoices = [];
+  let swapSlot = null;
   let outfitDay = null;
   let modalOpener = null;
   let formStart = null; // Inhalt des Formulars im Fenster beim Öffnen
@@ -206,7 +208,7 @@ const KAApp = (() => {
     byId('outfit-collage').addEventListener('click', e => {
       const swap = e.target.closest('.collage-swap');
       const part = e.target.closest('.collage-open');
-      if (swap) swapPart(swap.dataset.slot);
+      if (swap) openSwapChoices(swap.dataset.slot);
       if (part) openDetail(part.dataset.id);
     });
     byId('alt-outfits').addEventListener('click', e => {
@@ -273,6 +275,39 @@ const KAApp = (() => {
       btn.disabled = true;
       showNote('Dafür gibt es gerade kein anderes passendes Teil.');
     }
+  }
+
+  function openSwapChoices(slot) {
+    const outfit = currentOutfits[currentOutfitIndex];
+    if (!outfit || !outfit.slots[slot]) return;
+    swapSlot = slot;
+    const skip = [outfit.slots[slot].id];
+    swapChoices = [];
+    for (let i = 0; i < 8; i++) {
+      const alternative = KAOutfits.swap(outfit, slot, currentOccasion, KAWeather.getCondition(), skip);
+      if (!alternative || skip.includes(alternative.slots[slot].id)) break;
+      skip.push(alternative.slots[slot].id);
+      swapChoices.push(alternative);
+    }
+    openModal(`<h2 id="modal-title">${escapeHtml(outfit.slots[slot].name)} tauschen</h2>
+      <p class="listing-hint">Wähle ein passendes Teil. Der übrige Look bleibt erhalten.</p>
+      <p id="swap-status" role="status" aria-live="polite"></p>
+      <div class="garment-grid">${swapChoices.map((look, index) => {
+        const item = look.slots[slot];
+        return `<button type="button" class="garment-tile" data-action="outfit-swap" data-value="${index}">
+          <span class="garment-img">${imageTag(item)}</span>
+          <span class="tile-label">${escapeHtml(item.name)}</span></button>`;
+      }).join('')}</div>
+      ${swapChoices.length ? '' : '<p>Gerade ist kein anderes passendes Teil verfügbar.</p>'}`);
+  }
+
+  function validateSwapChoice(chosen, occasion, condition) {
+    const checked = KAOutfits.repair(chosen, occasion, condition);
+    // Ein veralteter Kandidat darf nicht unbemerkt durch einen anderen ersetzt
+    // werden. In diesem Fall bleibt der Dialog zur erneuten Auswahl offen.
+    if (!checked) return null;
+    const ids = look => Object.entries(look.slots).map(([slot, item]) => `${slot}:${item.id}`).sort().join('|');
+    return ids(checked) === ids(chosen) ? checked : null;
   }
 
   function lookIds(outfit) {
@@ -380,6 +415,7 @@ const KAApp = (() => {
     const fresh = outfit.items.map(item => item.id).filter(id => KAData.getWearDates(id, 1)[0] !== KAData.today());
     KAData.markWorn(fresh);
     if (fresh.length) {
+      confirmWearFeedback();
       showNote('Als heute getragen vermerkt.', () => {
         KAData.unmarkWorn(fresh);
         resetWearButton();
@@ -391,6 +427,13 @@ const KAApp = (() => {
     btn.textContent = '✓ Angezogen!';
     btn.disabled = true;
     setTimeout(resetWearButton, 2000);
+  }
+
+  // Optionale Rückmeldung; ein fehlendes oder gesperrtes Vibrations-API
+  // darf eine bereits gespeicherte Tragebestätigung niemals unterbrechen.
+  function confirmWearFeedback(device = navigator, reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reduced || typeof device.vibrate !== 'function') return false;
+    try { return device.vibrate(15); } catch { return false; }
   }
 
   function resetWearButton() {
@@ -938,8 +981,12 @@ const KAApp = (() => {
       renderSchrank();
     });
     document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.setAttribute('aria-pressed', String(chip.classList.contains('active')));
       chip.addEventListener('click', () => {
-        document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+        document.querySelectorAll('.filter-chip').forEach(c => {
+          c.classList.toggle('active', c === chip);
+          c.setAttribute('aria-pressed', String(c === chip));
+        });
         renderSchrank();
       });
     });
@@ -959,8 +1006,8 @@ const KAApp = (() => {
     byId('btn-laundry-done').hidden = filter !== 'waesche' || !KAData.getByFilter('waesche').length;
 
     byId('garment-grid').innerHTML = items.length
-      ? items.map(item => `
-        <button type="button" class="garment-tile" data-id="${escapeHtml(item.id)}">
+      ? items.map((item, index) => `
+        <button type="button" class="garment-tile" style="--entry-delay:${Math.min(index, 7) * 25}ms" data-id="${escapeHtml(item.id)}">
           <span class="garment-img">
             ${imageTag(item)}
             ${item.status !== 'verfuegbar' ? `<span class="status-badge ${statusCssClass(item.status)}">${escapeHtml(statusLabel(item.status))}</span>` : ''}
@@ -1100,6 +1147,7 @@ const KAApp = (() => {
     if (modal.classList.contains('open')) return;
     modalOpener = document.activeElement;
     modal.classList.add('open');
+    byId('app').inert = true;
     document.body.classList.add('no-scroll');
     byId('modal-close').focus();
   }
@@ -1111,6 +1159,8 @@ const KAApp = (() => {
     if (unsaved) return askUnsaved(unsaved);
     formStart = null;
     modal.classList.remove('open');
+    byId('app').inert = false;
+    swapChoices = [];
     document.body.classList.remove('no-scroll');
     if (modalOpener && modalOpener.isConnected) modalOpener.focus({ preventScroll: true });
     if (reloadPending) location.reload();
@@ -1182,6 +1232,23 @@ const KAApp = (() => {
 
   function handleDetailAction(btn) {
     const { action, id, value } = btn.dataset;
+    if (action === 'outfit-swap') {
+      const chosen = swapChoices[Number(value)];
+      if (!chosen) return;
+      const checked = validateSwapChoice(chosen, currentOccasion, KAWeather.getCondition());
+      if (!checked) {
+        byId('swap-status').textContent = 'Dieser Vorschlag passt inzwischen nicht mehr. Bitte schließe die Auswahl und öffne sie erneut.';
+        return;
+      }
+      currentOutfits[currentOutfitIndex] = checked;
+      const selectedSlot = swapSlot;
+      swapChoices = [];
+      closeModal();
+      showOutfit(currentOutfitIndex);
+      byId('outfit-collage').querySelector(`.collage-swap[data-slot="${selectedSlot}"]`)?.focus({ preventScroll: true });
+      showNote('Teil ausgetauscht.');
+      return;
+    }
     if (action === 'zoom') {
       const zoom = btn.getAttribute('aria-pressed') !== 'true';
       btn.setAttribute('aria-pressed', String(zoom));
@@ -1562,14 +1629,21 @@ const KAApp = (() => {
       if (btn.dataset.action === 'listing') openListing(btn.dataset.id);
       if (btn.dataset.action === 'detail') openDetail(btn.dataset.id);
       if (btn.dataset.action === 'keep') {
-        KAData.keep(btn.dataset.id);
-        renderVerkaufen();
+        const saved = KAData.keep(btn.dataset.id);
+        if (saved) renderVerkaufen();
+        byId('sale-save-note').textContent = saved ? 'Wieder im Schrank.' : 'Nicht gespeichert. Der bisherige Status bleibt erhalten.';
       }
     });
     list.addEventListener('change', e => {
-      if (e.target.matches('.price-input')) KAData.update(e.target.dataset.id, { preis: e.target.value.trim() });
-      if (e.target.matches('.sale-stage')) {
-        KAData.update(e.target.dataset.id, { status: e.target.value });
+      const field = e.target.matches('.price-input') ? 'preis' : e.target.matches('.sale-stage') ? 'status' : null;
+      if (!field) return;
+      const item = KAData.getById(e.target.dataset.id);
+      if (!item) return;
+      const previous = item[field];
+      const saved = KAData.update(item.id, { [field]: e.target.value.trim() });
+      if (!saved) e.target.value = previous || '';
+      byId('sale-save-note').textContent = saved ? 'Gespeichert.' : 'Nicht gespeichert. Der bisherige Wert bleibt erhalten.';
+      if (field === 'status' && saved) {
         refreshOutfits();
       }
       byId('sale-summary').textContent = saleSummary(KAData.getSellCandidates());
@@ -1851,5 +1925,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { saleStages, imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { validateSwapChoice, confirmWearFeedback, saleStages, imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();

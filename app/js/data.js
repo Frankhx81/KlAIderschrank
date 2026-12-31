@@ -1,4 +1,4 @@
-/* App-Version 1.8.13 */
+/* App-Version 1.8.18 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -554,14 +554,23 @@ const KAData = (() => {
   function update(ids, changes) {
     const items = [].concat(ids).map(getById).filter(Boolean);
     if (!items.length) return false;
+    const previous = items.map(g => ({ garment: g, fields: { ...g }, state: userState[g.id] }));
     items.forEach(g => {
       Object.assign(g, changes);
       USER_FIELDS.forEach(field => {
         if (field in changes) userState[g.id] = { ...userState[g.id], [field]: changes[field] };
       });
     });
-    save();
-    return true;
+    if (save()) return true;
+    // Ein fehlgeschlagener Schreibvorgang darf keinen nur scheinbar geänderten
+    // Verkaufsstatus oder Preis im aktuellen Fenster hinterlassen.
+    previous.forEach(({ garment, fields, state }) => {
+      Object.keys(garment).forEach(key => { if (!Object.hasOwn(fields, key)) delete garment[key]; });
+      Object.assign(garment, fields);
+      if (state === undefined) delete userState[garment.id];
+      else userState[garment.id] = state;
+    });
+    return false;
   }
 
   /** Lässt nur bekannte Felder mit gültigen Werten übrig. */

@@ -43,6 +43,17 @@
   const tests = [];
   const test = (group, name, run) => tests.push({ group, name, run });
 
+  test('App', 'Tragefeedback funktioniert auch ohne Vibrationsunterstützung', () => {
+    equal(KAApp.confirmWearFeedback({}, false), false);
+    equal(KAApp.confirmWearFeedback({ vibrate() { throw new Error('gesperrt'); } }, false), false);
+    let calls = 0;
+    const device = { vibrate(ms) { calls++; equal(ms, 15); return true; } };
+    equal(KAApp.confirmWearFeedback(device, true), false);
+    equal(calls, 0);
+    equal(KAApp.confirmWearFeedback(device, false), true);
+    equal(calls, 1);
+  });
+
   function equal(actual, expected, what = 'Wert') {
     const [a, b] = [actual, expected].map(v => JSON.stringify(v));
     if (a !== b) throw new Error(`${what}: erwartet ${b}, erhalten ${a}`);
@@ -74,6 +85,7 @@
     garment('jacke', 2, 4, { regenfest: true }), garment('mantel', 4, 5, { regenfest: true }), garment('sakko', 4, 3),
   ];
   const WEATHER = {
+    winter:     { kalt: true, warm: false, regen: false, temp: 3 },
     winterregen: { kalt: true, warm: false, regen: true, temp: 3 },
     herbst:      { kalt: false, warm: false, regen: false, temp: 12 },
     sommer:      { kalt: false, warm: true, regen: false, temp: 27 },
@@ -897,6 +909,44 @@
   });
 
   // ─── Ausführen ───
+  test('Speichern', 'Status und Preis bleiben bei vollem Speicher unverändert', async () => {
+    const [item] = [garment('hemd', 4, 2, { preis: '15', status: 'verkaufen' })];
+    await load([item]);
+    KAData.update(item.id, { preis: '20' });
+    const snapshot = () => {
+      const { exportedAt, ...state } = JSON.parse(KAData.exportState());
+      return state;
+    };
+    const before = snapshot();
+    const real = localStorage.setItem;
+    localStorage.setItem = () => { throw new Error('voll'); };
+    try {
+      equal(KAData.update(item.id, { status: 'verkauft', preis: '30' }), false);
+      equal([KAData.getById(item.id).status, KAData.getById(item.id).preis], ['verkaufen', '20']);
+      equal(snapshot(), before);
+      equal(KAData.keep(item.id), false);
+      equal(KAData.getById(item.id).status, 'verkaufen');
+    } finally { localStorage.setItem = real; }
+  });
+  test('App', 'Tauschauswahl übernimmt den gewählten Kandidaten unverändert', async () => {
+    await load([garment('tshirt', 1, 1), garment('tshirt', 1, 1), garment('chino', 2, 2)]);
+    const look = KAOutfits.suggest('freizeit', WEATHER.sommer, 1)[0];
+    const chosen = KAOutfits.swap(look, 'oberteil', 'freizeit', WEATHER.sommer);
+    check(chosen, 'Alternative fehlt');
+    const result = KAApp.validateSwapChoice(chosen, 'freizeit', WEATHER.sommer);
+    check(result, 'gültige Auswahl abgelehnt');
+    equal(result.slots.oberteil.id, chosen.slots.oberteil.id);
+    equal(result.slots.hose.id, look.slots.hose.id);
+  });
+
+  test('App', 'Inzwischen nicht verfügbares Teil wird nicht still ersetzt', async () => {
+    await load([garment('tshirt', 1, 1), garment('tshirt', 1, 1), garment('chino', 2, 2)]);
+    const look = KAOutfits.suggest('freizeit', WEATHER.sommer, 1)[0];
+    const chosen = KAOutfits.swap(look, 'oberteil', 'freizeit', WEATHER.sommer);
+    KAData.update(chosen.slots.oberteil.id, { status: 'waesche' });
+    equal(KAApp.validateSwapChoice(chosen, 'freizeit', WEATHER.sommer), null);
+  });
+
   (async () => {
     const summary = document.getElementById('summary');
     const results = document.getElementById('results');

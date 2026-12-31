@@ -1,4 +1,4 @@
-/* App-Version 1.8.13 */
+/* App-Version 1.8.18 */
 /* KlAIderschrank – Wiederverwendbare Komponenten */
 
 /* Buttons */
@@ -646,6 +646,10 @@
 
 /* Filter Chips */
 .filter-row {
+  position: sticky;
+  top: calc(var(--header-height) + var(--safe-top));
+  z-index: 20;
+  background: var(--color-bg);
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -653,6 +657,18 @@
   margin-bottom: 16px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .garment-tile {
+    animation: garment-enter 160ms ease-out both;
+    animation-delay: var(--entry-delay, 0ms);
+  }
+}
+
+@keyframes garment-enter {
+  from { opacity: .4; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .filter-row::-webkit-scrollbar {

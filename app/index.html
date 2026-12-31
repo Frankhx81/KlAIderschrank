@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- App-Version 1.8.13 -->
+<!-- App-Version 1.8.18 -->
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -128,7 +128,7 @@
             </select>
           </label>
           <a class="options-link" href="#schrank-optionen">Zu Stil, Statistik und Daten</a>
-          <p class="listing-hint" id="schrank-count"></p>
+          <p class="listing-hint" id="schrank-count" role="status" aria-live="polite"></p>
           <div class="garment-grid" id="garment-grid">
           </div>
 
@@ -206,6 +206,7 @@
           <h2 class="section-title">Kann das weg?</h2>
           <p class="listing-hint">Hier findest du aussortierte Teile und Teile mit einem Stern. Bereite deine Anzeige vor und halte den Verkaufsstand fest.</p>
           <p id="sale-summary" role="status"></p>
+          <p id="sale-save-note" role="status" aria-live="polite"></p>
           <div class="sell-list" id="sell-list"></div>
         </div>
       </section>
