@@ -9,7 +9,7 @@
  */
 
 const APP_VERSION = '1.6.1';
-const BILDER_STAND = 1;
+const BILDER_STAND = 2;
 const CACHE = `klaiderschrank-${APP_VERSION}-${BILDER_STAND}`;
 
 const APP_FILES = [
