@@ -1843,6 +1843,1795 @@
    ]
   }
  },
+ "stil": {
+  "IMG_4580_01": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Kräftiges Gelb-Blau, nur für Strand und Garten."
+  },
+  "IMG_4580_02": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Ruhiger als das gelbe Paar, passt zu beigen Shorts."
+  },
+  "IMG_4580_03": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schwarzer Derby für Anzug und dunkle Stoffhose."
+  },
+  "IMG_4580_04": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Graublaues Veloursleder lockert Chino und Sakko auf, nicht bei Regen."
+  },
+  "IMG_4580_05": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Zweites schwarzes Paar, die Lochung an der Ferse macht es etwas weniger streng."
+  },
+  "IMG_4580_06": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Dunkelblaues Leder, stark zu grauem oder blauem Anzug."
+  },
+  "IMG_4582_01": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Gefütterter Stiefel für Kälte und Matsch."
+  },
+  "IMG_4582_02": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "statement",
+   "saison": "ganz",
+   "kommentar": "Rot-weißer Laufschuh-Look, den Rest schlicht halten."
+  },
+  "IMG_4582_03": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Hellblauer Retro-Sneaker zu weißen oder beigen Hosen."
+  },
+  "IMG_4582_04": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Lockerer Chukka zu Jeans und Chino."
+  },
+  "IMG_4582_05": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Cognacfarbener Chukka, sehr stark zu dunkelblauer Hose."
+  },
+  "IMG_4582_06": {
+   "einsatz": [
+    "premium",
+    "executive",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schlichter Ledersneaker, geht auch zu Chino und Sakko."
+  },
+  "IMG_4582_07": {
+   "einsatz": [
+    "premium",
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Weißer Allrounder für fast jede lockere Kombination."
+  },
+  "IMG_4582_08": {
+   "einsatz": [
+    "sport",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Leichter Strickschuh, vor dem Ausgehen reinigen."
+  },
+  "IMG_4582_09": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Robuster brauner Stiefel zu Jeans und Strick."
+  },
+  "IMG_4584_01": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Oranger Akzent, zu grauen und dunklen Teilen."
+  },
+  "IMG_4584_02": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Dunkelblau mit roter Ferse, ruhig genug für Smart Casual."
+  },
+  "IMG_4584_03": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Türkise Details, am besten zu Grau."
+  },
+  "IMG_4586_01": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Dünne Jersey-Beanie für milde Tage."
+  },
+  "IMG_4586_02": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Warme Strickmütze zu Parka und Winterjacke."
+  },
+  "IMG_4586_03": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "winter",
+   "kommentar": "Nur für Weihnachten.",
+   "nur": "weihnachten"
+  },
+  "IMG_4586_04": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Roter Schal belebt dunkle Mäntel und Jacken."
+  },
+  "IMG_4586_05": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Neutrale dünne Beanie."
+  },
+  "IMG_4586_06": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Schlichteste Mütze, passt zu jedem Mantel."
+  },
+  "IMG_4586_07": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "winter",
+   "kommentar": "BVB-Mütze für Stadion und Fanabend.",
+   "nur": "verein"
+  },
+  "IMG_4586_08": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Heller Rippstrick, schön zu dunkelblauem Mantel."
+  },
+  "IMG_4587": {
+   "einsatz": [
+    "executive",
+    "premium",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Glatter Blouson, die sauberste Alternative zum Sakko."
+  },
+  "IMG_4589": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Sportliche Kapuzenjacke mit weißem Zipper."
+  },
+  "IMG_4591": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Leichte Steppjacke mit türkisem Futter."
+  },
+  "IMG_4593": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "College-Look, zu Jeans und weißem Sneaker."
+  },
+  "IMG_4595": {
+   "einsatz": [
+    "premium",
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Leichter dunkler Blouson für jeden Tag."
+  },
+  "IMG_4597": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Warme Kapuzenjacke für nasskalte Tage."
+  },
+  "IMG_4599": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Gefütterte Outdoorjacke, auch für lange Spaziergänge."
+  },
+  "IMG_4601": {
+   "einsatz": [
+    "sport",
+    "reise",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Funktionsjacke für Regen, Wandern und Reise."
+  },
+  "IMG_4603": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Bester Mantel über Anzug und Sakko."
+  },
+  "IMG_4605": {
+   "einsatz": [
+    "executive",
+    "business"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Meliertes Wollsakko mit Einsatz, stark über Feinstrick."
+  },
+  "IMG_4607": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "Lederjacke gibt schlichten Looks Kante."
+  },
+  "IMG_4609": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Langer Trenchcoat, über Anzug bei Regen."
+  },
+  "IMG_4611": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Weißes Hemd für Anzug und Feiern."
+  },
+  "IMG_4613": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Zweites weißes Businesshemd."
+  },
+  "IMG_4614": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "ganz",
+   "kommentar": "Smoking, nur für Abendanlässe mit weißem Hemd.",
+   "nur": "abend"
+  },
+  "IMG_4618": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Weste macht den schwarzen Anzug zum Dreiteiler."
+  },
+  "IMG_4619": {
+   "einsatz": [
+    "business",
+    "executive",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Weicher Anzug mit Kordelbund, ideal für Reisetage und ohne Krawatte."
+  },
+  "IMG_4622": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Leichter dunkelgrauer Anzug, vor dem Tragen dämpfen."
+  },
+  "IMG_4623": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Strenger dunkler Anzug für offizielle Termine."
+  },
+  "IMG_4625": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Einzelnes dunkles Sakko zu grauer Hose."
+  },
+  "IMG_4626": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schmales Revers, der modernste der dunklen Anzüge."
+  },
+  "IMG_4628": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Dunkle Knopflöcher und Karofutter, gut ohne Krawatte."
+  },
+  "IMG_4630": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schlicht weiß, zu jedem Anzug."
+  },
+  "IMG_4631": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Durchgeknöpftes Jersey, offen über weißem T-Shirt."
+  },
+  "IMG_4632": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Klassisches hellblaues Bürohemd."
+  },
+  "IMG_4633": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Hellblau mit schmaler Linie, gut unter Sakko."
+  },
+  "IMG_4634": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Weiches Hellblau, mit und ohne Sakko."
+  },
+  "IMG_4635": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Kräftigeres Blau zu grauem Anzug."
+  },
+  "IMG_4636": {
+   "einsatz": [
+    "executive",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Kleines Muster mit buntem Futter, Ärmel hochkrempeln."
+  },
+  "IMG_4638": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Feine Punkte, aus der Ferne ruhig."
+  },
+  "IMG_4639": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Hellblau mit gemusterter Manschette."
+  },
+  "IMG_4641": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Feine Streifen, keine gestreifte Krawatte dazu."
+  },
+  "IMG_4642": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Helles Jeanshemd zu Chino statt Jeans."
+  },
+  "IMG_4643": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Flieder wirkt freundlich zu Grau und Dunkelblau."
+  },
+  "IMG_4644": {
+   "einsatz": [
+    "executive",
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Dunkelblaues Hemd für den Abend."
+  },
+  "IMG_4645": {
+   "einsatz": [
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Dunkelgrau, Ton in Ton zu schwarzer Hose."
+  },
+  "IMG_4646": {
+   "einsatz": [
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Dunkler warmer Ton, zu grauer Hose."
+  },
+  "IMG_4647": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Verwaschenes Jeanshemd, offen über T-Shirt."
+  },
+  "IMG_4648": {
+   "einsatz": [
+    "premium",
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Fester Denim, trägt sich wie eine leichte Jacke."
+  },
+  "IMG_4649": {
+   "einsatz": [
+    "premium",
+    "executive",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Weiches Jerseyhemd mit hellen Knöpfen, bequem auf Reisen."
+  },
+  "IMG_4650": {
+   "einsatz": [
+    "premium"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Blumenmuster, alles andere uni."
+  },
+  "IMG_4651": {
+   "einsatz": [
+    "executive",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Lachs passt sehr gut zu Dunkelblau und Beige."
+  },
+  "IMG_4652": {
+   "einsatz": [],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Trachtenhemd zur Lederhose.",
+   "nur": "tracht"
+  },
+  "IMG_4653": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Feine Streifen, locker auch offen."
+  },
+  "IMG_4654": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "winter",
+   "kommentar": "Nur für die Weihnachtsfeier.",
+   "nur": "weihnachten"
+  },
+  "IMG_4655": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Helles Graublau, großer Schriftzug am Rücken. Zu weißer oder grauer Hose."
+  },
+  "IMG_4657": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "Persönliches PAPA-Shirt für Familie und Zuhause."
+  },
+  "IMG_4658": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Grober Zopfstrick, zu dunkler Jeans."
+  },
+  "IMG_4659": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Henley, gut solo oder unter der Lederjacke."
+  },
+  "IMG_4660": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Schlicht grau, einfach kombinierbar."
+  },
+  "IMG_4661": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "Orangefarbener Druck, zu schwarzer oder grauer Hose."
+  },
+  "IMG_4663": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Dunkle Zipjacke als Schicht für drüber."
+  },
+  "IMG_4664": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "Weißer Jordan-Hoodie, zu blauer Jeans."
+  },
+  "IMG_4665": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "Mario-Druck, nur privat."
+  },
+  "IMG_4666": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Maritime Zipjacke fürs Wochenende."
+  },
+  "IMG_4669": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Schlichtes Sweatshirt mit Brusttasche."
+  },
+  "IMG_4670": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Feinstrick, auch unter dem Sakko."
+  },
+  "IMG_4671": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Heller Waffelstrick, frisch zu Dunkelblau."
+  },
+  "IMG_4672": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Dunkelgrauer Feinstrick für Büro ohne Hemd."
+  },
+  "IMG_4673": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Zwei Strickarten geben Struktur."
+  },
+  "IMG_4674": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Sehr vielseitiger dunkler Pullover."
+  },
+  "IMG_4675": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Kräftiges Blau über weißem Hemd."
+  },
+  "IMG_4676": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Heller Rand wirkt sportlich-elegant."
+  },
+  "IMG_4677": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Beiger Feinstrick, sehr gut zu dunkelblauer Chino."
+  },
+  "IMG_4678": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Hellblau zu Beige und Weiß."
+  },
+  "IMG_4679": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "winter",
+   "kommentar": "Rot, dazu dunkelblaue Jeans."
+  },
+  "IMG_4680": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Unterzieh-Shirt oder solo zur Jeans."
+  },
+  "IMG_4681": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Oliver Rollkragen, stark unter dunklem Sakko."
+  },
+  "IMG_4682": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Graues Basisshirt."
+  },
+  "IMG_4683": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Weißes Langarmshirt unter Pullover und Overshirt."
+  },
+  "IMG_4684": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Maritime Streifen zu weißer Hose."
+  },
+  "IMG_4685": {
+   "einsatz": [
+    "premium",
+    "executive",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Strickpolo, die elegante Alternative zum T-Shirt."
+  },
+  "IMG_4686": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Frisches Mint zu Beige."
+  },
+  "IMG_4687": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Salbei-Strickpolo zu cremefarbener Hose."
+  },
+  "IMG_4688": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Zartes Hellblau, sehr vielseitig."
+  },
+  "IMG_4689": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Graublaues Strickpolo zu heller Chino."
+  },
+  "IMG_4690": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Helles Mint zu blauen Shorts."
+  },
+  "IMG_4691": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Graues Polo, passt zu allem."
+  },
+  "IMG_4692": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Türkis, dazu nur neutrale Farben."
+  },
+  "IMG_4693": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Tropenmuster für Urlaub und Grillabend."
+  },
+  "IMG_4694": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Dunkelblau mit farbigem Kragenrand."
+  },
+  "IMG_4695": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Lachs mit Kleinmuster zu dunkelblauen Shorts."
+  },
+  "IMG_4696": {
+   "einsatz": [
+    "premium",
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Schlichtes dunkelblaues Polo."
+  },
+  "IMG_4697": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Kleines Tiermuster, verspielt."
+  },
+  "IMG_4698": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Kräftiges Grün, zu Weiß oder Beige."
+  },
+  "IMG_4699": {
+   "einsatz": [
+    "freizeit",
+    "premium",
+    "sport"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schwarzes Basisshirt, auch unter der Lederjacke."
+  },
+  "IMG_4700": {
+   "einsatz": [
+    "freizeit",
+    "premium",
+    "sport"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Dunkelgraues Basisshirt."
+  },
+  "IMG_4701": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Helles Basisshirt."
+  },
+  "IMG_4702": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Helles Basisshirt mit kleinem Label."
+  },
+  "IMG_4703": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Graues Basisshirt."
+  },
+  "IMG_4704": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Sonnendruck für den Sommer."
+  },
+  "IMG_4705": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Salbeigrün zu heller Hose."
+  },
+  "IMG_4706": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Kleiner Fotodruck am Rücken."
+  },
+  "IMG_4707": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Orange mit Schrift, zu Jeans-Shorts."
+  },
+  "IMG_4708": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Gelber Schriftzug auf Grau."
+  },
+  "IMG_4710": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Vorn schlicht weiß, der Druck sitzt nur am Rücken. Unter Overshirt oder Blouson ruhig."
+  },
+  "IMG_4711": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Kräftiges Blau zu grauer Hose."
+  },
+  "IMG_4712": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Olympia-Andenken 2024."
+  },
+  "IMG_4713": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Mittelblau mit kleinem Logo."
+  },
+  "IMG_4714": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Graues Basisshirt."
+  },
+  "IMG_4715": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Bequeme Shorts mit Kordelbund."
+  },
+  "IMG_4716": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Gepflegte beige Chino-Shorts."
+  },
+  "IMG_4717": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Olivton, zu weißem Shirt."
+  },
+  "IMG_4718": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Rote Shorts, oben Weiß oder Dunkelblau."
+  },
+  "IMG_4719": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Helle Shorts für jedes Polo."
+  },
+  "IMG_4720": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Himmelblau zu Weiß."
+  },
+  "IMG_4722": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Korallrot zu Hellblau oder Weiß."
+  },
+  "IMG_4723": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Graublaue verwaschene Shorts."
+  },
+  "IMG_4724": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Cargotaschen, praktisch unterwegs."
+  },
+  "IMG_4725": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Wendeshorts, zwei Looks in einem Teil."
+  },
+  "IMG_4727": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Gelb, dazu Weiß oder Dunkelblau."
+  },
+  "IMG_4728_01": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Cognac, zu braunen Schuhen."
+  },
+  "IMG_4728_02": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Cognac, zu braunen Schuhen."
+  },
+  "IMG_4728_03": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Dunkler Grünton, zu Jeans."
+  },
+  "IMG_4728_04": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schwarz, zu schwarzen Businessschuhen."
+  },
+  "IMG_4728_05": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Stoffgürtel zu Shorts und Chino."
+  },
+  "IMG_4728_06": {
+   "einsatz": [
+    "business",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schwarz mit markanter Schließe."
+  },
+  "IMG_4728_07": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Dunkelbraun mit Patina, zu Stiefeln."
+  },
+  "IMG_4728_08": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Warmer Orangeton zu Dunkelblau."
+  },
+  "IMG_4728_09": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Weiß, nur zu Sommerlooks."
+  },
+  "IMG_4728_10": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Elastisch gestreift, zu Shorts."
+  },
+  "IMG_4729_01": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Hellblau zu dunkelblauem Anzug."
+  },
+  "IMG_4729_02": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Rosa Streifen, freundlich für Hochzeiten."
+  },
+  "IMG_4729_03": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Helle Streifen zu dunklem Anzug."
+  },
+  "IMG_4729_04": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Dunkelblau gestreift, der sichere Klassiker."
+  },
+  "IMG_4729_05": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Grau gestreift, sachlich."
+  },
+  "IMG_4729_06": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Dunkelblau, Braun und Weiß, zu braunen Schuhen."
+  },
+  "IMG_4729_07": {
+   "einsatz": [
+    "executive",
+    "business"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Dunkle Strukturkrawatte zum Wollsakko."
+  },
+  "IMG_4729_08": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "statement",
+   "saison": "ganz",
+   "kommentar": "Großes Karo, nur zu uni Hemd."
+  },
+  "IMG_4729_09": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schlicht dunkelblau, auch für ernste Anlässe."
+  },
+  "IMG_4729_10": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Lila gestreift zu Grau."
+  },
+  "IMG_4729_11": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "statement",
+   "saison": "ganz",
+   "kommentar": "Rot-weiß gestreift, klassisch und auffällig."
+  },
+  "IMG_4729_12": {
+   "einsatz": [
+    "business"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Zartrosa zu Dunkelblau und weißem Hemd."
+  },
+  "IMG_4730": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Dunkelgraue Jeans, auch zu Sakko."
+  },
+  "IMG_4731": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Klassische blaue Jeans."
+  },
+  "IMG_4732": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Graue Jeans ohne starke Waschung."
+  },
+  "IMG_4733": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Starke Waschung, eher lässig."
+  },
+  "IMG_4734": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Mittelblaue Jeans."
+  },
+  "IMG_4735": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Blaue Jeans mit Waschung."
+  },
+  "IMG_4736": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Deutliche Waschung an den Oberschenkeln."
+  },
+  "IMG_4737": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Blaue Jeans mit sauberem Schnitt."
+  },
+  "IMG_4738": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Khaki-Chino, zu Hemd und Blouson."
+  },
+  "IMG_4739": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Olive Chino zu Weiß und Dunkelblau."
+  },
+  "IMG_4740": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Verwaschene blaue Chino, zu Hemd, Polo und Strick."
+  },
+  "IMG_4742": {
+   "einsatz": [
+    "executive",
+    "business"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Sehr dunkle Chino, auch zum Sakko."
+  },
+  "IMG_4743": {
+   "einsatz": [
+    "executive",
+    "premium"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Dunkelblaue Chino."
+  },
+  "IMG_4744": {
+   "einsatz": [
+    "premium",
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Luftige Leinenoptik für heiße Tage."
+  },
+  "IMG_4745": {
+   "einsatz": [
+    "executive",
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Melierte Hose, stark zu Feinstrick."
+  },
+  "IMG_4746": {
+   "einsatz": [
+    "premium"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Cognacfarben, oben Dunkelblau oder Weiß."
+  },
+  "IMG_4747": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "statement",
+   "saison": "sommer",
+   "kommentar": "Helles Aqua, dazu nur Weiß."
+  },
+  "IMG_4748": {
+   "einsatz": [
+    "premium",
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Cremeweiß zu Blau und Salbei."
+  },
+  "IMG_4749": {
+   "einsatz": [
+    "premium",
+    "executive"
+   ],
+   "rolle": "basis",
+   "saison": "sommer",
+   "kommentar": "Sandfarbene Chino für warme Bürotage."
+  },
+  "IMG_4750": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "ganz",
+   "kommentar": "Blaue Jeans mit starker Waschung."
+  },
+  "IMG_4752": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "winter",
+   "kommentar": "Dicker Kapuzenstrick mit Knebelknöpfen."
+  },
+  "IMG_4753": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "Orangefarbene Zipjacke, maritimer Druck."
+  },
+  "IMG_4754": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Troyer mit Schriftzug für kalte Tage."
+  },
+  "IMG_4755": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "winter",
+   "kommentar": "Norweger mit Rentier, passt in die Winterzeit."
+  },
+  "IMG_4757": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "College-Hoodie zu Jeans."
+  },
+  "IMG_4758": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "66ers-Hoodie für Halle und Training.",
+   "nur": "verein"
+  },
+  "IMG_4759": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "66ers-Hoodie für Halle und Training.",
+   "nur": "verein"
+  },
+  "IMG_4760": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "66ers-Hoodie für Halle und Training.",
+   "nur": "verein"
+  },
+  "IMG_4761": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Firmenhoodie mit grünem Futter."
+  },
+  "IMG_4763": {
+   "einsatz": [
+    "freizeit",
+    "sport",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Warme Fleecejacke als Zwischenschicht."
+  },
+  "IMG_4764": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "akzent",
+   "saison": "übergang",
+   "kommentar": "Blaue Firmenjacke mit Kapuze."
+  },
+  "IMG_4766": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "BVB-Hoodie für Spieltage.",
+   "nur": "verein"
+  },
+  "IMG_4767": {
+   "einsatz": [
+    "freizeit"
+   ],
+   "rolle": "statement",
+   "saison": "übergang",
+   "kommentar": "Fußballmotiv, nur privat."
+  },
+  "IMG_4768": {
+   "einsatz": [
+    "sport"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Trainingshose für Sport und Zuhause."
+  },
+  "IMG_4769": {
+   "einsatz": [
+    "sport"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Zweite graue Trainingshose, mit großem Logo."
+  },
+  "IMG_4770": {
+   "einsatz": [
+    "freizeit",
+    "reise"
+   ],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Teddykapuze, warm für draußen."
+  },
+  "IMG_4771": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "akzent",
+   "saison": "winter",
+   "kommentar": "Rip-Curl-Hoodie mit Futter."
+  },
+  "IMG_4772": {
+   "einsatz": [
+    "sport"
+   ],
+   "rolle": "akzent",
+   "saison": "sommer",
+   "kommentar": "Basketballshorts."
+  },
+  "IMG_4773": {
+   "einsatz": [
+    "sport",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Weiche Hose für Zuhause."
+  },
+  "IMG_4774": {
+   "einsatz": [],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Strickweste zur Lederhose.",
+   "nur": "tracht"
+  },
+  "IMG_4775": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "ganz",
+   "kommentar": "Bestickte Lederhose fürs Volksfest.",
+   "nur": "tracht"
+  },
+  "IMG_4776": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "ganz",
+   "kommentar": "Filzhut mit blau-weißer Kordel.",
+   "nur": "tracht"
+  },
+  "IMG_4777": {
+   "einsatz": [],
+   "rolle": "statement",
+   "saison": "ganz",
+   "kommentar": "Kurze Lederhose mit Trägern und Eichenlaub.",
+   "nur": "tracht"
+  },
+  "IMG_4778": {
+   "einsatz": [],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Haferlschuh zur Tracht.",
+   "nur": "tracht"
+  },
+  "IMG_4779": {
+   "einsatz": [],
+   "rolle": "basis",
+   "saison": "winter",
+   "kommentar": "Wollstutzen zur Lederhose.",
+   "nur": "tracht"
+  },
+  "IMG_4780": {
+   "einsatz": [
+    "freizeit",
+    "sport"
+   ],
+   "rolle": "basis",
+   "saison": "übergang",
+   "kommentar": "Schlichte dunkelblaue Zipjacke."
+  },
+  "IMG_4781": {
+   "einsatz": [
+    "sport",
+    "freizeit"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Gerade Sweathose, ordentlicher als mit Bündchen."
+  },
+  "IMG_4783": {
+   "einsatz": [],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schlafanzug.",
+   "nur": "nacht"
+  },
+  "IMG_4784": {
+   "einsatz": [],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Schlafanzug.",
+   "nur": "nacht"
+  },
+  "IMG_4785": {
+   "einsatz": [
+    "freizeit",
+    "premium"
+   ],
+   "rolle": "basis",
+   "saison": "ganz",
+   "kommentar": "Dunkles Basisshirt."
+  }
+ },
  "bilder": {
   "IMG_4580_01": "bilder-neu/IMG_4580_01.webp",
   "IMG_4580_02": "bilder-neu/IMG_4580_02.webp",
