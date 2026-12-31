@@ -8,9 +8,18 @@
  * - nur Bilder geändert: BILDER_STAND um 1 erhöhen
  */
 
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.8.13';
 const BILDER_STAND = 2;
 const CACHE = `klaiderschrank-${APP_VERSION}-${BILDER_STAND}`;
+
+// Der Bildspeicher überlebt reine App-Updates. Bei einem neuen Bildstand
+// werden vorhandene Dateien mit ETag bzw. Last-Modified bedingt angefragt.
+const PHOTO_CACHE = 'klaiderschrank-photos';
+const PHOTO_LIMIT = 500;
+const PHOTO_PATH = /^(bilder(?:-neu)?|gross)\/[\w-]+\.webp$/;
+const pending = new Map();
+let writes = Promise.resolve();
+let warming = null;
 
 const APP_FILES = [
   './',
@@ -60,8 +69,19 @@ async function loadChecked(cache, file) {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
+    const photos = await caches.open(PHOTO_CACHE);
+    // Einmalige Übernahme aus der bisherigen gemeinsamen Ablage.
+    for (const name of names.filter(n => n !== CACHE && /^klaiderschrank-\d+(\.\d+)+-\d+$/.test(n))) {
+      const previous = await caches.open(name);
+      for (const key of await previous.keys()) {
+        if (!key.url.startsWith(ROOT) || !PHOTO_PATH.test(key.url.slice(ROOT.length))) continue;
+        const old = await previous.match(key);
+        if (old && !(await photos.match(key))) await store(photos, key, old);
+      }
+    }
+    await trimPhotos(photos);
     await Promise.all(names
-      .filter(name => name.startsWith('klaiderschrank-') && name !== CACHE)
+      .filter(name => name.startsWith('klaiderschrank-') && name !== CACHE && name !== PHOTO_CACHE)
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());
@@ -78,6 +98,10 @@ self.addEventListener('fetch', event => {
   if (!url.href.startsWith(ROOT)) return;
   const path = url.href.slice(ROOT.length).split(/[?#]/)[0];
   if (path.startsWith('tests/')) return;
+  if (PHOTO_PATH.test(path)) {
+    event.respondWith(photo(path));
+    return;
+  }
 
   if (request.mode === 'navigate') {
     if (path === '' || path === 'index.html') event.respondWith(cacheFirst(request, './'));
@@ -115,5 +139,60 @@ async function store(cache, key, response) {
     await cache.put(key, response.clone());
   } catch (e) {
     console.warn('Cache nicht beschreibbar:', e);
+  }
+}
+
+async function trimPhotos(cache) {
+  const keys = await cache.keys();
+  for (const key of keys.slice(0, Math.max(0, keys.length - PHOTO_LIMIT))) await cache.delete(key);
+}
+
+function photo(path) {
+  if (!pending.has(path)) pending.set(path, loadPhoto(path).finally(() => pending.delete(path)));
+  return pending.get(path).then(response => response.clone());
+}
+
+async function loadPhoto(path) {
+  const cache = await caches.open(PHOTO_CACHE);
+  const old = await cache.match(path);
+  if (old?.headers.get('X-Bildstand') === String(BILDER_STAND)) return old;
+  const headers = new Headers();
+  const etag = old?.headers.get('ETag');
+  const date = old?.headers.get('Last-Modified');
+  if (etag) headers.set('If-None-Match', etag);
+  else if (date) headers.set('If-Modified-Since', date);
+  let response;
+  try {
+    response = await fetch(new URL(path, ROOT), { headers, cache: 'no-store' });
+  } catch (e) {
+    return old || Response.error();
+  }
+  if (response.status === 304 && old) response = old;
+  if (!response.ok || !response.headers.get('Content-Type')?.startsWith('image/')) return response;
+  // Der Body ist bereits dekodiert. Nur die für Bilder nötigen Header übernehmen.
+  const meta = new Headers({ 'X-Bildstand': String(BILDER_STAND) });
+  for (const name of ['Content-Type', 'ETag', 'Last-Modified']) {
+    if (response.headers.has(name)) meta.set(name, response.headers.get(name));
+  }
+  const saved = new Response(response.clone().body, { headers: meta });
+  writes = writes.then(async () => {
+    await store(cache, path, saved);
+    if (!old) await trimPhotos(cache);
+  }).catch(e => console.warn('Bildspeicher nicht verfügbar', e));
+  await writes;
+  return response;
+}
+
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'photos' || !Array.isArray(event.data.paths)) return;
+  if (!warming) warming = warmPhotos(event.data.paths).finally(() => { warming = null; });
+  event.waitUntil(warming);
+});
+
+async function warmPhotos(paths) {
+  for (const path of [...new Set(paths)].slice(0, PHOTO_LIMIT)) {
+    if (typeof path !== 'string' || !PHOTO_PATH.test(path) || path.startsWith('gross/')) continue;
+    const response = await photo(path);
+    if (response.type === 'error') break;
   }
 }

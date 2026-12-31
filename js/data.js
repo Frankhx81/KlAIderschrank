@@ -1,4 +1,4 @@
-/* App-Version 1.6.1 */
+/* App-Version 1.8.13 */
 /**
  * KlAIderschrank – Datenverwaltung
  *
@@ -29,7 +29,7 @@ const KAData = (() => {
   const BACKUP_PREFIX = 'kleiderschrank-backup-';
   const MAX_BACKUPS = 3;
 
-  const STATUSES = ['verfuegbar', 'waesche', 'weg', 'verkaufen'];
+  const STATUSES = ['verfuegbar', 'waesche', 'weg', 'verkaufen', 'inseriert', 'verkauft'];
 
   const OCCASIONS = ['buero', 'homeoffice', 'freizeit', 'ausgehen', 'sport'];
   const LOOK_SLOTS = ['oberteil', 'hose', 'schuh', 'jacke', 'krawatte'];
@@ -147,7 +147,13 @@ const KAData = (() => {
   async function load(url) {
     const migrated = loadUserState();
     [garments, suggestions] = await Promise.all([loadCatalog(url || 'kleidung.json', migrated), loadSuggestions()]);
-    garments.forEach(g => { if (suggestions.bilder[g.id]) g.bild = suggestions.bilder[g.id]; });
+    garments.forEach(g => {
+      g.gross = suggestions.gross?.includes(g.id) || false;
+      if (suggestions.bilder[g.id]) {
+        g.katalogBild = g.bild;
+        g.bild = suggestions.bilder[g.id];
+      }
+    });
     garments.forEach(setStyle);
     catalog = new Map(garments.map(g => [g.id, { ...g }]));
     applyUserState();
@@ -209,7 +215,7 @@ const KAData = (() => {
     }
     let own = NO_SUGGESTIONS;
     try { own = readSuggestions(readJson(STORAGE_SUGGESTIONS)); } catch (e) { /* nichts eingelesen */ }
-    return { ...(own.stand > served.stand ? own : served), bilder: served.bilder };
+    return { ...(own.stand > served.stand ? own : served), bilder: served.bilder, gross: served.gross };
   }
 
   /** Prüft eine Vorschlagsdatei und lässt nur bekannte, gültige Angaben übrig. */
@@ -222,7 +228,9 @@ const KAData = (() => {
     });
     const bilder = Object.fromEntries(Object.entries(raw.bilder || {}).filter(([, path]) => /^bilder-neu\/[\w-]+\.webp$/.test(path)));
     const stil = Object.fromEntries(Object.entries(raw.stil || {}).map(([id, entry]) => [id, cleanStyle(entry)]).filter(([, entry]) => entry));
-    return { stand: raw.stand, teile, bilder, stil };
+    // Erst nach Freigabe enthält die mitgelieferte Datei die IDs mit gross/<Dateiname>.
+    const gross = Array.isArray(raw.gross) ? raw.gross.filter(id => typeof id === 'string') : [];
+    return { stand: raw.stand, teile, bilder, stil, gross };
   }
 
   function cleanStyle(raw) {
@@ -846,7 +854,7 @@ const KAData = (() => {
   /** Aussortierte und mit einem Stern bewertete Teile, am längsten nicht getragene zuerst. */
   function getSellCandidates() {
     return garments
-      .filter(g => ['weg', 'verkaufen'].includes(g.status) || g.bewertung === 1)
+      .filter(g => ['weg', 'verkaufen', 'inseriert', 'verkauft'].includes(g.status) || g.bewertung === 1)
       .sort((a, b) =>
         (a.zuletzt_getragen || '').localeCompare(b.zuletzt_getragen || '') ||
         a.name.localeCompare(b.name, 'de'));
@@ -858,6 +866,16 @@ const KAData = (() => {
     const changes = { status: 'verfuegbar' };
     if (g.bewertung === 1) changes.bewertung = 0; // sonst bliebe das Teil auf der Verkaufsliste
     return update(id, changes);
+  }
+
+  // Gerätebezogene Anzeigeoptionen bleiben unabhängig vom Stilprofil.
+  function getPreference(key) {
+    return readJson('klaiderschrank_ui_' + key);
+  }
+
+  function setPreference(key, value) {
+    try { localStorage.setItem('klaiderschrank_ui_' + key, JSON.stringify(value)); }
+    catch (e) { document.dispatchEvent(new Event('speicherfehler')); }
   }
 
   // Profil (Anamnese)
@@ -947,6 +965,7 @@ const KAData = (() => {
     readExport,
     importState,
     restoreBackup,
+    getPreference, setPreference,
     getProfile,
     saveProfile,
     getDefaults,

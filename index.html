@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- App-Version 1.6.1 -->
+<!-- App-Version 1.8.13 -->
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -30,9 +30,13 @@
       </div>
     </header>
 
+    <aside id="install-note" hidden>
+      Auf dem iPhone in Safari „Teilen“ und dann „Zum Home-Bildschirm“ wählen.
+      <button type="button" class="btn btn-secondary" id="dismiss-install">Verstanden</button>
+    </aside>
     <div class="pull-indicator" id="pull-indicator" role="status" hidden></div>
     <div class="loading" role="status">
-      <span class="spinner" aria-hidden="true"></span>
+      <span class="skeleton" aria-hidden="true"></span>
       Dein Kleiderschrank wird geladen…
     </div>
 
@@ -115,8 +119,44 @@
             <button class="filter-chip" data-filter="waesche">In der Wäsche</button>
           </div>
           <button type="button" class="btn btn-primary laundry-done" id="btn-laundry-done" hidden>Alles wieder sauber</button>
+          <label>Sortieren nach
+            <select id="sort-order">
+              <option value="name">Name</option>
+              <option value="farbe">Farbe</option>
+              <option value="anzahl">Am häufigsten getragen</option>
+              <option value="zuletzt">Zuletzt getragen</option>
+            </select>
+          </label>
+          <a class="options-link" href="#schrank-optionen">Zu Stil, Statistik und Daten</a>
           <p class="listing-hint" id="schrank-count"></p>
           <div class="garment-grid" id="garment-grid">
+          </div>
+
+          <!-- Profil (ehem. eigene Seite) -->
+          <div class="schrank-profil-section" id="schrank-optionen" tabindex="-1">
+            <h2 class="section-title plan-section">Dein Stil</h2>
+            <div class="plan-card">
+              <p id="profile-style"></p>
+              <button type="button" class="btn btn-secondary" id="btn-style">Stil und Farben ändern</button>
+            </div>
+
+            <h2 class="section-title plan-section">Dein Schrank in Zahlen</h2>
+            <dl class="numbers" id="profile-numbers"></dl>
+
+            <h2 class="section-title plan-section">Angaben und Feedback</h2>
+            <div class="plan-actions">
+              <button type="button" class="btn btn-primary" id="btn-review-profile">Angaben prüfen</button>
+              <button type="button" class="btn btn-secondary" id="btn-feedback">Feedback und Korrekturen</button>
+            </div>
+
+            <h2 class="section-title plan-section">Deine Daten</h2>
+            <p class="listing-hint">Alles bleibt auf diesem Gerät. Sichere es ab und zu als Datei, damit beim Wechsel des Geräts nichts verloren geht.</p>
+            <div class="plan-actions">
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+              <button type="button" class="btn btn-secondary" id="btn-export">Daten sichern</button>
+              <button type="button" class="btn btn-secondary" id="btn-import">Datei einlesen</button>
+            </div>
+            <p class="app-version" id="profile-version"></p>
           </div>
         </div>
       </section>
@@ -141,13 +181,9 @@
           <p class="listing-hint">Wenige Teile, viele Looks: Du bekommst eine Packliste, die zu Koffer und Sportgepäck passt.</p>
           <div id="trip-list"></div>
           <button type="button" class="btn btn-secondary" id="btn-trip">Reise anlegen</button>
-        </div>
-      </section>
 
-      <!-- Entdecken -->
-      <section id="page-entdecken" class="page">
-        <div class="page-content">
-          <h2 class="section-title">Wiederentdecken</h2>
+          <!-- Wiederentdecken (ehem. Entdecken) -->
+          <h2 class="section-title plan-section">Wiederentdecken</h2>
           <p class="listing-hint">Passt zu Wetter und Anlass von heute und war lange nicht dran. Tippe auf ein Teil für einen Look damit.</p>
           <div class="plan-look" id="rediscover-list"></div>
           <button type="button" class="btn btn-secondary" id="btn-rediscover">Andere Teile</button>
@@ -161,41 +197,20 @@
           <h2 class="section-title plan-section">Lücken</h2>
           <p class="listing-hint" id="gap-hint"></p>
           <ul class="gap-list" id="gap-list"></ul>
-
-          <h2 class="section-title plan-section">Kann das weg?</h2>
-          <div class="sell-list" id="sell-list">
-          </div>
         </div>
       </section>
 
-      <!-- Profil -->
-      <section id="page-profil" class="page">
+      <!-- Verkaufen -->
+      <section id="page-verkaufen" class="page">
         <div class="page-content">
-          <h2 class="section-title">Dein Stil</h2>
-          <div class="plan-card">
-            <p id="profile-style"></p>
-            <button type="button" class="btn btn-secondary" id="btn-style">Stil und Farben ändern</button>
-          </div>
-
-          <h2 class="section-title plan-section">Dein Schrank in Zahlen</h2>
-          <dl class="numbers" id="profile-numbers"></dl>
-
-          <h2 class="section-title plan-section">Angaben und Feedback</h2>
-          <div class="plan-actions">
-            <button type="button" class="btn btn-primary" id="btn-review-profile">Angaben prüfen</button>
-            <button type="button" class="btn btn-secondary" id="btn-feedback">Feedback und Korrekturen</button>
-          </div>
-
-          <h2 class="section-title plan-section">Deine Daten</h2>
-          <p class="listing-hint">Alles bleibt auf diesem Gerät. Sichere es ab und zu als Datei, damit beim Wechsel des Geräts nichts verloren geht.</p>
-          <div class="plan-actions">
-            <input type="file" id="import-file" accept="application/json,.json" hidden>
-            <button type="button" class="btn btn-secondary" id="btn-export">Daten sichern</button>
-            <button type="button" class="btn btn-secondary" id="btn-import">Datei einlesen</button>
-          </div>
-          <p class="app-version" id="profile-version"></p>
+          <h2 class="section-title">Kann das weg?</h2>
+          <p class="listing-hint">Hier findest du aussortierte Teile und Teile mit einem Stern. Bereite deine Anzeige vor und halte den Verkaufsstand fest.</p>
+          <p id="sale-summary" role="status"></p>
+          <div class="sell-list" id="sell-list"></div>
         </div>
       </section>
+
+      <!-- Profil (eingebettet in Schrank) wird unten im Schrank angezeigt -->
     </main>
 
     <!-- Bottom Nav -->
@@ -212,23 +227,17 @@
         </svg>
         <span>Schrank</span>
       </button>
+      <button class="nav-item" data-page="verkaufen">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/>
+        </svg>
+        <span>Verkaufen</span>
+      </button>
       <button class="nav-item" data-page="stylist">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 7a2.5 2.5 0 1 1 2.3-3.4M12 7v2.5l9 6.2a1.3 1.3 0 0 1-.8 2.3H3.8a1.3 1.3 0 0 1-.8-2.3l9-6.2"/>
         </svg>
         <span>Stylist</span>
-      </button>
-      <button class="nav-item" data-page="entdecken">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>
-        </svg>
-        <span>Entdecken</span>
-      </button>
-      <button class="nav-item" data-page="profil">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>
-        </svg>
-        <span>Profil</span>
       </button>
     </nav>
   </div>
