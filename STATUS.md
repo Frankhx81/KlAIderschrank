@@ -1,5 +1,13 @@
 # Status 30.12.2026
 
+## Codex-Fortschritt 31.12.2026
+
+- 242 Output-WebPs technisch geprüft (800×800, RGBA, lesbar).
+- Drei eindeutige Fremdreste in `output/step1_fixed/` korrigiert: `IMG_4582_05`, `IMG_4666`, `IMG_4707`.
+- `app/bilder`, `app/bilder-neu`, `kleidung.json` und Original-JPGs unverändert.
+- Details: `status/codex-status-31-12.md` und `docs/BILDQUALITAET_ERGEBNIS.md`.
+- PR #22 ist weiterhin Draft und nicht zusammengeführt; B12 und die nachgelagerten N1–N3 bleiben offen.
+
 > **Nächster Auftrag für Codex: [docs/AUFTRAG_CODEX_31-12.md](docs/AUFTRAG_CODEX_31-12.md).** Erst sehr gute Fotos, dann App. Er geht den Issues #12, #14 und #15 bis #21 vor.
 
 ## Bildverarbeitung — abgeschlossen
