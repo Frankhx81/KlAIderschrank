@@ -1,193 +1,263 @@
 {
  "art": "klaiderschrank-vorschlaege",
- "stand": "2026-12-30",
+ "stand": "2026-12-30-v2",
  "teile": {
   "IMG_4580_01": {
    "werte": {
-    "name": "Zehentrenner gelb-blau",
     "farbe": "gelb",
-    "farbe2": "blau"
+    "farbe2": "blau",
+    "name": "Zehentrenner gelb-blau"
+   },
+   "unsicher": []
+  },
+  "IMG_4580_02": {
+   "werte": {
+    "farbe2": "dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4580_03": {
    "werte": {
-    "name": "Lederschuh schwarz",
     "kategorie": "schuh",
-    "foermlichkeit": 5,
-    "waerme": 2
+    "foermlichkeit": 4,
+    "waerme": 2,
+    "name": "Lederschuh schwarz"
    },
    "unsicher": []
   },
   "IMG_4580_04": {
    "werte": {
-    "name": "Schnürschuh Veloursleder graublau",
     "kategorie": "schuh",
     "farbe": "graublau",
     "foermlichkeit": 3,
-    "waerme": 2
+    "waerme": 2,
+    "name": "Schnürschuh Veloursleder graublau"
    },
    "unsicher": []
   },
   "IMG_4580_05": {
    "werte": {
-    "name": "Lederschuh schwarz",
     "kategorie": "schuh",
-    "foermlichkeit": 5,
-    "waerme": 2
+    "foermlichkeit": 4,
+    "waerme": 2,
+    "name": "Lederschuh schwarz"
    },
    "unsicher": []
   },
   "IMG_4580_06": {
    "werte": {
-    "name": "Lederschuh dunkelblau",
-    "farbe": "dunkelblau"
+    "farbe": "dunkelblau",
+    "foermlichkeit": 4,
+    "name": "Lederschuh dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4582_01": {
    "werte": {
-    "name": "Winterstiefel braun gefüttert",
     "kategorie": "boot",
     "farbe2": "schwarz",
     "foermlichkeit": 1,
-    "waerme": 5
+    "waerme": 5,
+    "name": "Winterstiefel braun gefüttert"
    },
    "unsicher": []
   },
   "IMG_4582_02": {
    "werte": {
-    "name": "Sneaker rot-weiß",
     "kategorie": "sneaker",
     "farbe": "weiß",
     "farbe2": "rot",
     "foermlichkeit": 1,
-    "waerme": 1
+    "name": "Sneaker rot-weiß"
    },
    "unsicher": []
   },
   "IMG_4582_03": {
    "werte": {
-    "name": "Sneaker hellblau",
     "kategorie": "sneaker",
     "farbe": "hellblau",
     "farbe2": "weiß",
     "foermlichkeit": 1,
-    "waerme": 1
+    "name": "Sneaker hellblau"
    },
    "unsicher": []
   },
   "IMG_4582_04": {
    "werte": {
-    "name": "Schnürschuh braun",
-    "kategorie": "schuh",
     "farbe": "braun",
     "foermlichkeit": 3,
-    "waerme": 2,
+    "name": "Chukka braun",
     "regenfest": false
    },
    "unsicher": []
   },
   "IMG_4582_05": {
    "werte": {
-    "name": "Veloursleder-Stiefelette cognac",
     "kategorie": "boot",
     "farbe": "cognac",
+    "farbe2": "dunkelblau",
     "foermlichkeit": 3,
     "waerme": 3,
+    "name": "Chukka cognac",
     "marke": ""
    },
    "unsicher": []
   },
   "IMG_4582_06": {
    "werte": {
-    "name": "Ledersneaker cognac",
     "farbe": "cognac",
-    "farbe2": "weiß"
+    "farbe2": "weiß",
+    "foermlichkeit": 2,
+    "waerme": 2,
+    "name": "Ledersneaker cognac"
+   },
+   "unsicher": []
+  },
+  "IMG_4582_07": {
+   "werte": {
+    "farbe2": "dunkelblau",
+    "foermlichkeit": 2,
+    "waerme": 2
    },
    "unsicher": []
   },
   "IMG_4582_08": {
    "werte": {
-    "name": "Sneaker weiß Strick",
     "farbe": "weiß",
-    "farbe2": "grün"
+    "farbe2": "grün",
+    "name": "Sneaker weiß Strick"
    },
    "unsicher": []
   },
   "IMG_4582_09": {
    "werte": {
-    "name": "Schnürstiefel braun",
     "kategorie": "boot",
-    "farbe": "braun",
-    "farbe2": "",
+    "farbe": "cognac",
+    "farbe2": "braun",
     "foermlichkeit": 2,
-    "waerme": 3
+    "waerme": 4,
+    "name": "Schnürstiefel cognac"
    },
    "unsicher": []
   },
   "IMG_4584_01": {
    "werte": {
-    "name": "Sneaker grau-weiß-orange",
     "farbe": "weiß",
-    "farbe2": "orange"
+    "farbe2": "orange",
+    "waerme": 2,
+    "name": "Sneaker grau-weiß-orange"
    },
    "unsicher": []
   },
   "IMG_4584_02": {
    "werte": {
-    "name": "Sneaker dunkelblau",
     "farbe": "dunkelblau",
-    "farbe2": "rot"
+    "farbe2": "rot",
+    "foermlichkeit": 2,
+    "waerme": 2,
+    "name": "Sneaker dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4584_03": {
    "werte": {
-    "name": "Sneaker grau-türkis",
     "kategorie": "sneaker",
     "farbe": "grau",
-    "farbe2": "blau",
+    "farbe2": "türkis",
     "foermlichkeit": 1,
-    "waerme": 1,
+    "waerme": 2,
+    "name": "Sneaker grau-türkis",
     "regenfest": false
    },
    "unsicher": []
   },
   "IMG_4586_01": {
    "werte": {
-    "name": "Beanie hellgrau",
     "kategorie": "muetze",
     "farbe": "hellgrau",
+    "muster": "meliert",
     "foermlichkeit": 1,
-    "waerme": 2
+    "waerme": 2,
+    "name": "Beanie hellgrau"
+   },
+   "unsicher": []
+  },
+  "IMG_4586_02": {
+   "werte": {
+    "farbe2": "grau",
+    "muster": "meliert",
+    "waerme": 4,
+    "name": "Strickmütze schwarz meliert"
    },
    "unsicher": []
   },
   "IMG_4586_03": {
    "werte": {
-    "name": "Weihnachtsmütze",
     "farbe2": "weiß",
-    "muster": "uni"
+    "muster": "uni",
+    "waerme": 2,
+    "name": "Weihnachtsmütze"
+   },
+   "unsicher": []
+  },
+  "IMG_4586_04": {
+   "werte": {
+    "waerme": 4
+   },
+   "unsicher": []
+  },
+  "IMG_4586_05": {
+   "werte": {
+    "muster": "meliert",
+    "waerme": 2
+   },
+   "unsicher": []
+  },
+  "IMG_4586_06": {
+   "werte": {
+    "farbe2": "",
+    "waerme": 4
    },
    "unsicher": []
   },
   "IMG_4586_07": {
    "werte": {
-    "name": "Beanie BVB",
-    "muster": "bedruckt"
+    "muster": "uni",
+    "waerme": 4,
+    "name": "Beanie BVB"
+   },
+   "unsicher": []
+  },
+  "IMG_4586_08": {
+   "werte": {
+    "farbe2": "beige",
+    "muster": "uni",
+    "waerme": 4,
+    "name": "Rippmütze hellgrau"
    },
    "unsicher": []
   },
   "IMG_4587": {
    "werte": {
-    "waerme": 2
+    "farbe": "dunkelblau",
+    "foermlichkeit": 3,
+    "waerme": 3,
+    "name": "Blouson dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4588": {
    "werte": {
     "ansicht_von": "IMG_4587"
+   },
+   "unsicher": []
+  },
+  "IMG_4589": {
+   "werte": {
+    "farbe": "dunkelblau",
+    "farbe2": "weiß",
+    "waerme": 3,
+    "name": "Kapuzenjacke dunkelblau"
    },
    "unsicher": []
   },
@@ -205,11 +275,11 @@
   },
   "IMG_4593": {
    "werte": {
-    "name": "Collegejacke grau",
     "kategorie": "jacke",
     "farbe": "grau",
     "farbe2": "weiß",
     "waerme": 2,
+    "name": "Collegejacke grau",
     "regenfest": false
    },
    "unsicher": []
@@ -232,6 +302,13 @@
    },
    "unsicher": []
   },
+  "IMG_4597": {
+   "werte": {
+    "farbe": "dunkelblau",
+    "name": "Winterjacke mit Kapuze dunkelblau"
+   },
+   "unsicher": []
+  },
   "IMG_4598": {
    "werte": {
     "ansicht_von": "IMG_4597"
@@ -240,11 +317,11 @@
   },
   "IMG_4599": {
    "werte": {
-    "name": "Kapuzenjacke mit Futter dunkelblau",
     "kategorie": "jacke",
     "farbe": "dunkelblau",
     "foermlichkeit": 2,
-    "waerme": 4
+    "waerme": 4,
+    "name": "Kapuzenjacke mit Futter dunkelblau"
    },
    "unsicher": []
   },
@@ -256,12 +333,12 @@
   },
   "IMG_4601": {
    "werte": {
-    "name": "Funktionsjacke mit Kapuze dunkelblau",
-    "kategorie": "regenjacke",
+    "kategorie": "jacke",
     "farbe": "dunkelblau",
     "farbe2": "",
     "foermlichkeit": 1,
-    "waerme": 3
+    "waerme": 4,
+    "name": "Funktionsjacke mit Kapuze dunkelblau"
    },
    "unsicher": []
   },
@@ -273,9 +350,10 @@
   },
   "IMG_4603": {
    "werte": {
-    "name": "Kurzmantel anthrazit",
-    "farbe": "dunkelgrau",
-    "farbe2": "schwarz"
+    "farbe": "anthrazit",
+    "farbe2": "schwarz",
+    "muster": "meliert",
+    "name": "Kurzmantel anthrazit"
    },
    "unsicher": []
   },
@@ -287,11 +365,12 @@
   },
   "IMG_4605": {
    "werte": {
-    "name": "Sakko dunkelblau meliert",
     "kategorie": "sakko",
     "farbe": "dunkelblau",
+    "muster": "meliert",
     "foermlichkeit": 4,
     "waerme": 3,
+    "name": "Wollsakko dunkelblau meliert",
     "regenfest": false
    },
    "unsicher": []
@@ -304,11 +383,11 @@
   },
   "IMG_4607": {
    "werte": {
-    "name": "Lederjacke schwarz",
     "kategorie": "jacke",
     "farbe": "schwarz",
     "foermlichkeit": 2,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Lederjacke schwarz"
    },
    "unsicher": []
   },
@@ -320,15 +399,16 @@
   },
   "IMG_4609": {
    "werte": {
-    "name": "Trenchcoat dunkelgrau",
     "kategorie": "mantel",
     "farbe": "dunkelgrau",
     "foermlichkeit": 4,
     "waerme": 3,
+    "name": "Trenchcoat dunkelgrau",
     "regenfest": false
    },
    "unsicher": [
-    "farbe"
+    "farbe",
+    "name"
    ]
   },
   "IMG_4610": {
@@ -339,28 +419,29 @@
   },
   "IMG_4611": {
    "werte": {
-    "name": "Hemd weiß",
-    "farbe": "weiß"
+    "farbe": "weiß",
+    "foermlichkeit": 5,
+    "name": "Hemd weiß"
    },
    "unsicher": []
   },
   "IMG_4613": {
    "werte": {
-    "name": "Hemd weiß",
     "kategorie": "hemd",
     "farbe": "weiß",
     "foermlichkeit": 5,
     "waerme": 2,
+    "name": "Hemd weiß",
     "regenfest": false
    },
    "unsicher": []
   },
   "IMG_4614": {
    "werte": {
-    "name": "Smoking schwarz",
     "kategorie": "sakko",
     "farbe": "schwarz",
-    "foermlichkeit": 5
+    "foermlichkeit": 5,
+    "name": "Smoking schwarz"
    },
    "unsicher": []
   },
@@ -392,11 +473,11 @@
   },
   "IMG_4619": {
    "werte": {
-    "name": "Anzug dunkelblau",
     "kategorie": "sakko",
     "farbe": "dunkelblau",
-    "foermlichkeit": 5,
-    "waerme": 2,
+    "foermlichkeit": 4,
+    "waerme": 3,
+    "name": "Anzug dunkelblau",
     "regenfest": false
    },
    "unsicher": []
@@ -415,18 +496,21 @@
   },
   "IMG_4622": {
    "werte": {
-    "name": "Anzug dunkelgrau",
-    "farbe": "dunkelgrau"
+    "farbe": "dunkelgrau",
+    "foermlichkeit": 5,
+    "name": "Anzug dunkelgrau"
    },
    "unsicher": []
   },
   "IMG_4623": {
    "werte": {
-    "name": "Anzug anthrazit",
-    "farbe": "dunkelgrau"
+    "farbe": "schwarz",
+    "foermlichkeit": 5,
+    "name": "Anzug schwarz"
    },
    "unsicher": [
-    "farbe"
+    "farbe",
+    "name"
    ]
   },
   "IMG_4624": {
@@ -437,20 +521,23 @@
   },
   "IMG_4625": {
    "werte": {
-    "name": "Sakko schwarz",
-    "farbe": "schwarz"
+    "farbe": "schwarz",
+    "name": "Sakko schwarz"
    },
    "unsicher": [
-    "farbe"
+    "farbe",
+    "name"
    ]
   },
   "IMG_4626": {
    "werte": {
-    "name": "Anzug schwarz",
-    "farbe": "schwarz"
+    "farbe": "dunkelgrau",
+    "foermlichkeit": 5,
+    "name": "Anzug dunkelgrau"
    },
    "unsicher": [
-    "farbe"
+    "farbe",
+    "name"
    ]
   },
   "IMG_4627": {
@@ -467,32 +554,41 @@
   },
   "IMG_4630": {
    "werte": {
-    "name": "Hemd weiß",
-    "farbe": "weiß"
+    "farbe": "weiß",
+    "name": "Hemd weiß"
    },
-   "unsicher": [
-    "farbe"
-   ]
+   "unsicher": []
   },
   "IMG_4631": {
    "werte": {
-    "name": "Kurzarmhemd schwarz",
-    "farbe": "schwarz"
+    "kategorie": "polo",
+    "farbe": "schwarz",
+    "foermlichkeit": 2,
+    "waerme": 1,
+    "name": "Polo durchgeknöpft schwarz"
    },
    "unsicher": []
   },
   "IMG_4634": {
    "werte": {
-    "name": "Hemd hellblau",
-    "farbe": "hellblau"
+    "farbe": "hellblau",
+    "name": "Hemd hellblau"
+   },
+   "unsicher": []
+  },
+  "IMG_4635": {
+   "werte": {
+    "farbe": "blau",
+    "name": "Hemd blau"
    },
    "unsicher": []
   },
   "IMG_4636": {
    "werte": {
-    "name": "Hemd dunkelblau gemustert",
     "farbe": "dunkelblau",
-    "muster": "gemustert"
+    "muster": "gemustert",
+    "foermlichkeit": 3,
+    "name": "Hemd dunkelblau gemustert"
    },
    "unsicher": []
   },
@@ -504,17 +600,16 @@
   },
   "IMG_4638": {
    "werte": {
-    "name": "Hemd weiß",
-    "farbe": "weiß"
+    "farbe": "weiß",
+    "muster": "gepunktet",
+    "name": "Hemd weiß, feine Punkte"
    },
-   "unsicher": [
-    "farbe"
-   ]
+   "unsicher": []
   },
   "IMG_4639": {
    "werte": {
-    "name": "Hemd hellblau",
-    "farbe": "hellblau"
+    "farbe": "hellblau",
+    "name": "Hemd hellblau"
    },
    "unsicher": []
   },
@@ -526,109 +621,118 @@
   },
   "IMG_4641": {
    "werte": {
-    "name": "Hemd blau-weiß gestreift",
     "farbe": "blau",
     "farbe2": "weiß",
-    "muster": "gestreift"
+    "muster": "gestreift",
+    "name": "Hemd blau-weiß gestreift"
    },
    "unsicher": []
   },
-  "IMG_4643": {
+  "IMG_4642": {
    "werte": {
-    "name": "Hemd rosa",
-    "farbe": "rosa"
+    "foermlichkeit": 2
    },
    "unsicher": []
   },
   "IMG_4644": {
    "werte": {
-    "name": "Hemd dunkelblau",
-    "farbe": "dunkelblau"
+    "farbe": "dunkelblau",
+    "name": "Hemd dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4645": {
    "werte": {
-    "name": "Hemd dunkelgrau",
-    "farbe": "dunkelgrau"
+    "farbe": "dunkelgrau",
+    "name": "Hemd dunkelgrau"
    },
-   "unsicher": [
-    "farbe"
-   ]
+   "unsicher": []
   },
   "IMG_4646": {
    "werte": {
-    "name": "Hemd dunkelbraun",
     "farbe": "dunkelbraun",
     "farbe2": "",
-    "muster": "uni"
+    "muster": "uni",
+    "name": "Hemd dunkelbraun"
    },
    "unsicher": [
-    "farbe"
+    "farbe",
+    "name"
    ]
   },
   "IMG_4647": {
    "werte": {
-    "name": "Jeanshemd hellblau",
-    "farbe": "hellblau",
     "farbe2": "",
     "muster": "uni",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Jeanshemd blau"
    },
    "unsicher": []
   },
   "IMG_4648": {
    "werte": {
-    "name": "Jeanshemd blau",
     "farbe": "blau",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "waerme": 3,
+    "name": "Jeanshemd blau"
    },
    "unsicher": []
   },
   "IMG_4649": {
    "werte": {
-    "name": "Hemd graublau",
-    "farbe": "graublau"
+    "farbe": "graublau",
+    "name": "Hemd graublau"
    },
    "unsicher": []
   },
   "IMG_4650": {
    "werte": {
-    "name": "Hemd mit Blumenmuster",
     "farbe": "weiß",
-    "farbe2": "blau"
+    "farbe2": "blau",
+    "name": "Hemd mit Blumenmuster"
    },
    "unsicher": []
   },
   "IMG_4651": {
    "werte": {
-    "name": "Hemd lachs",
-    "farbe": "lachs"
+    "farbe": "lachs",
+    "name": "Hemd lachs"
    },
    "unsicher": []
   },
   "IMG_4652": {
    "werte": {
-    "name": "Trachtenhemd blau-weiß kariert",
     "farbe": "blau",
     "farbe2": "weiß",
     "muster": "kariert",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Trachtenhemd blau-weiß kariert"
    },
    "unsicher": []
   },
   "IMG_4653": {
    "werte": {
-    "name": "Hemd blau-weiß gestreift",
     "farbe2": "weiß",
-    "muster": "gestreift"
+    "muster": "gestreift",
+    "name": "Hemd blau-weiß gestreift"
+   },
+   "unsicher": []
+  },
+  "IMG_4654": {
+   "werte": {
+    "farbe2": "rot",
+    "muster": "gemustert",
+    "foermlichkeit": 1,
+    "waerme": 2,
+    "name": "Weihnachtshemd grün"
    },
    "unsicher": []
   },
   "IMG_4655": {
    "werte": {
-    "name": "Hoodie hellblau",
-    "farbe": "hellblau"
+    "farbe": "graublau",
+    "muster": "bedruckt",
+    "name": "Hoodie graublau, Schriftzug hinten"
    },
    "unsicher": []
   },
@@ -640,28 +744,37 @@
   },
   "IMG_4657": {
    "werte": {
-    "name": "Sweatshirt PAPA grau",
     "kategorie": "sweatshirt",
-    "farbe": "grau",
+    "farbe": "hellgrau",
     "farbe2": "schwarz",
-    "waerme": 3
+    "waerme": 3,
+    "name": "Sweatshirt PAPA hellgrau"
    },
    "unsicher": []
   },
   "IMG_4658": {
    "werte": {
-    "name": "Zopfstrickpullover grau",
-    "muster": "gemustert"
+    "farbe2": "weiß",
+    "muster": "meliert",
+    "waerme": 5,
+    "name": "Zopfstrickpullover grau"
+   },
+   "unsicher": []
+  },
+  "IMG_4659": {
+   "werte": {
+    "farbe": "blau",
+    "name": "Henleyshirt blau"
    },
    "unsicher": []
   },
   "IMG_4661": {
    "werte": {
-    "name": "Hoodie schwarz mit orangem Druck",
     "kategorie": "hoodie",
     "farbe2": "orange",
     "muster": "bedruckt",
     "foermlichkeit": 1,
+    "name": "Hoodie schwarz mit orangem Druck",
     "regenfest": false
    },
    "unsicher": []
@@ -674,47 +787,48 @@
   },
   "IMG_4663": {
    "werte": {
-    "name": "Kapuzenjacke dunkelgrau, zweites Foto",
     "kategorie": "hoodie",
-    "farbe": "dunkelgrau",
     "muster": "uni",
     "foermlichkeit": 1,
+    "name": "Kapuzenjacke schwarz",
     "regenfest": false
    },
-   "unsicher": []
+   "unsicher": [
+    "name"
+   ]
   },
   "IMG_4664": {
    "werte": {
-    "name": "Hoodie weiß Jordan",
     "kategorie": "hoodie",
     "farbe": "weiß",
     "farbe2": "blau",
     "muster": "bedruckt",
     "foermlichkeit": 1,
     "waerme": 3,
+    "name": "Hoodie weiß Jordan",
     "regenfest": false
    },
    "unsicher": []
   },
   "IMG_4665": {
    "werte": {
-    "name": "Hoodie weiß mit Druck",
     "kategorie": "hoodie",
     "farbe": "weiß",
     "farbe2": "schwarz",
     "muster": "bedruckt",
-    "waerme": 3
+    "waerme": 3,
+    "name": "Hoodie weiß mit Druck"
    },
    "unsicher": []
   },
   "IMG_4666": {
    "werte": {
-    "name": "Kapuzenjacke dunkelblau",
     "kategorie": "hoodie",
     "farbe": "dunkelblau",
     "farbe2": "hellblau",
     "muster": "bedruckt",
-    "waerme": 3
+    "waerme": 3,
+    "name": "Kapuzenjacke dunkelblau"
    },
    "unsicher": []
   },
@@ -732,318 +846,355 @@
   },
   "IMG_4669": {
    "werte": {
-    "name": "Sweatshirt grau mit Brusttasche",
     "kategorie": "sweatshirt",
     "farbe": "grau",
     "foermlichkeit": 2,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Sweatshirt grau mit Brusttasche"
    },
    "unsicher": []
   },
   "IMG_4670": {
    "werte": {
-    "name": "Pullover hellgrau",
     "kategorie": "pullover",
     "farbe": "hellgrau",
     "foermlichkeit": 3,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Pullover hellgrau"
    },
    "unsicher": []
   },
   "IMG_4671": {
    "werte": {
-    "name": "Pullover hellgrau",
     "kategorie": "pullover",
     "farbe": "hellgrau",
     "foermlichkeit": 3,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Pullover hellgrau"
    },
    "unsicher": []
   },
   "IMG_4672": {
    "werte": {
-    "name": "Rippstrickpullover dunkelgrau",
     "kategorie": "pullover",
     "farbe": "dunkelgrau",
-    "muster": "ripp",
-    "foermlichkeit": 3
+    "foermlichkeit": 3,
+    "name": "Pullover dunkelgrau"
    },
    "unsicher": []
   },
   "IMG_4673": {
    "werte": {
-    "name": "Strickpullover dunkelgrau",
     "kategorie": "pullover",
     "farbe": "dunkelgrau",
     "foermlichkeit": 2,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Strickpullover dunkelgrau"
    },
    "unsicher": []
   },
   "IMG_4674": {
    "werte": {
-    "name": "Pullover dunkelgrau",
     "kategorie": "pullover",
     "farbe": "dunkelgrau",
     "foermlichkeit": 3,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Pullover dunkelgrau"
    },
    "unsicher": []
   },
   "IMG_4675": {
    "werte": {
-    "name": "V-Pullover blau",
     "kategorie": "pullover",
     "farbe": "blau",
     "foermlichkeit": 3,
-    "waerme": 3
+    "waerme": 3,
+    "name": "V-Pullover blau"
    },
    "unsicher": []
   },
   "IMG_4676": {
    "werte": {
-    "name": "Pullover blau mit weißem Rand",
     "kategorie": "pullover",
     "farbe": "blau",
     "farbe2": "weiß",
-    "foermlichkeit": 3
+    "foermlichkeit": 3,
+    "name": "Pullover blau mit weißem Rand"
    },
    "unsicher": []
   },
   "IMG_4677": {
    "werte": {
-    "name": "Pullover beige",
     "kategorie": "pullover",
     "farbe": "beige",
     "foermlichkeit": 3,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Pullover beige"
    },
    "unsicher": []
   },
   "IMG_4678": {
    "werte": {
-    "name": "Pullover hellblau",
     "kategorie": "pullover",
     "farbe": "hellblau",
-    "foermlichkeit": 3
+    "foermlichkeit": 3,
+    "name": "Pullover hellblau"
    },
    "unsicher": []
   },
   "IMG_4679": {
    "werte": {
-    "name": "Pullover rot",
     "kategorie": "pullover",
     "farbe": "rot",
     "foermlichkeit": 3,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Pullover rot"
    },
    "unsicher": []
   },
   "IMG_4680": {
    "werte": {
-    "name": "Langarmshirt dunkelgrau",
-    "farbe": "dunkelgrau"
+    "farbe": "anthrazit",
+    "name": "Langarmshirt anthrazit"
    },
-   "unsicher": []
+   "unsicher": [
+    "farbe",
+    "name"
+   ]
   },
   "IMG_4681": {
    "werte": {
-    "name": "Rollkragenpullover oliv",
     "kategorie": "pullover",
     "foermlichkeit": 3,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Rollkragenpullover oliv"
    },
    "unsicher": []
   },
   "IMG_4682": {
    "werte": {
-    "name": "Langarmshirt grau",
     "kategorie": "longsleeve",
-    "waerme": 2
+    "waerme": 2,
+    "name": "Langarmshirt grau"
    },
    "unsicher": []
   },
   "IMG_4683": {
    "werte": {
-    "name": "Langarmshirt weiß",
     "kategorie": "longsleeve",
-    "waerme": 2
+    "waerme": 2,
+    "name": "Langarmshirt weiß"
+   },
+   "unsicher": []
+  },
+  "IMG_4684": {
+   "werte": {
+    "farbe": "dunkelblau",
+    "name": "Strickshirt dunkelblau gestreift"
    },
    "unsicher": []
   },
   "IMG_4685": {
    "werte": {
-    "name": "Strickpolo dunkelblau",
     "kategorie": "polo",
     "farbe": "dunkelblau",
-    "foermlichkeit": 3
+    "foermlichkeit": 3,
+    "name": "Strickpolo dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4686": {
    "werte": {
-    "name": "Polo hellgrün",
     "kategorie": "polo",
     "farbe": "grün",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Polo hellgrün"
    },
    "unsicher": []
   },
   "IMG_4687": {
    "werte": {
-    "name": "Strickpolo salbeigrün",
     "kategorie": "polo",
     "farbe": "grün",
-    "foermlichkeit": 3
+    "foermlichkeit": 3,
+    "name": "Strickpolo salbeigrün"
+   },
+   "unsicher": []
+  },
+  "IMG_4688": {
+   "werte": {
+    "farbe": "hellblau",
+    "name": "Polo hellblau"
    },
    "unsicher": []
   },
   "IMG_4689": {
    "werte": {
-    "name": "Strickpolo graublau",
     "kategorie": "polo",
     "farbe": "graublau",
-    "foermlichkeit": 3
+    "foermlichkeit": 3,
+    "waerme": 2,
+    "name": "Strickpolo graublau"
    },
    "unsicher": []
   },
   "IMG_4690": {
    "werte": {
-    "name": "Polo mintgrün",
     "kategorie": "polo",
     "farbe": "grün",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Polo mintgrün"
    },
    "unsicher": []
   },
   "IMG_4691": {
    "werte": {
-    "name": "Polo dunkelgrau",
     "kategorie": "polo",
     "farbe": "dunkelgrau",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Polo dunkelgrau"
    },
    "unsicher": []
   },
   "IMG_4692": {
    "werte": {
-    "name": "Polo türkisblau",
     "kategorie": "polo",
-    "farbe": "blau",
-    "foermlichkeit": 2
+    "farbe": "türkis",
+    "foermlichkeit": 2,
+    "name": "Polo türkis"
    },
    "unsicher": []
   },
   "IMG_4693": {
    "werte": {
-    "name": "Polo mit Tropenmuster",
     "kategorie": "polo",
     "farbe": "grün",
     "farbe2": "weiß",
-    "muster": "blumenmuster"
+    "muster": "blumenmuster",
+    "name": "Polo mit Tropenmuster"
    },
    "unsicher": []
   },
   "IMG_4694": {
    "werte": {
-    "name": "Polo dunkelblau",
     "kategorie": "polo",
     "farbe2": "rot",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Polo dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4695": {
    "werte": {
-    "name": "Polo lachs gemustert",
     "kategorie": "polo",
     "farbe": "lachs",
     "muster": "gemustert",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Polo lachs gemustert"
    },
    "unsicher": []
   },
   "IMG_4696": {
    "werte": {
-    "name": "Polo dunkelblau",
     "kategorie": "polo",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Polo dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4697": {
    "werte": {
-    "name": "Polo hellgrau gemustert",
     "kategorie": "polo",
     "farbe": "hellgrau",
     "muster": "gemustert",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Polo hellgrau gemustert"
    },
    "unsicher": []
   },
   "IMG_4698": {
    "werte": {
-    "name": "Polo grün",
     "kategorie": "polo",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Polo grün"
    },
    "unsicher": []
+  },
+  "IMG_4700": {
+   "werte": {
+    "farbe": "dunkelgrau",
+    "name": "T-Shirt dunkelgrau"
+   },
+   "unsicher": []
+  },
+  "IMG_4701": {
+   "werte": {
+    "farbe": "hellgrau",
+    "name": "T-Shirt hellgrau"
+   },
+   "unsicher": [
+    "farbe",
+    "name"
+   ]
   },
   "IMG_4702": {
    "werte": {
-    "name": "T-Shirt hellgrau",
-    "farbe": "hellgrau"
+    "farbe": "hellgrau",
+    "name": "T-Shirt hellgrau"
    },
-   "unsicher": []
+   "unsicher": [
+    "farbe",
+    "name"
+   ]
   },
   "IMG_4703": {
    "werte": {
-    "name": "T-Shirt grau",
     "farbe": "grau",
-    "muster": "uni"
+    "muster": "uni",
+    "name": "T-Shirt grau"
    },
    "unsicher": []
   },
   "IMG_4704": {
    "werte": {
-    "name": "T-Shirt hell mit Sonnendruck",
     "farbe": "weiß",
     "farbe2": "rot",
-    "muster": "bedruckt"
+    "muster": "bedruckt",
+    "name": "T-Shirt hell mit Sonnendruck"
    },
    "unsicher": []
   },
   "IMG_4705": {
    "werte": {
-    "name": "T-Shirt helles Graugrün",
-    "farbe": "hellgrau",
-    "muster": "uni"
+    "farbe": "grün",
+    "muster": "uni",
+    "name": "T-Shirt salbeigrün"
    },
    "unsicher": []
   },
   "IMG_4706": {
    "werte": {
-    "name": "T-Shirt weiß mit Fotodruck",
     "farbe": "weiß",
     "farbe2": "schwarz",
+    "name": "T-Shirt weiß mit Fotodruck",
     "marke": ""
    },
    "unsicher": []
   },
   "IMG_4707": {
    "werte": {
-    "name": "T-Shirt orange mit Schriftzug",
     "farbe": "orange",
-    "farbe2": "blau"
+    "farbe2": "blau",
+    "name": "T-Shirt orange mit Schriftzug"
    },
    "unsicher": []
   },
   "IMG_4708": {
    "werte": {
-    "name": "T-Shirt hellgrau REPLAY",
     "farbe": "hellgrau",
     "farbe2": "gelb",
     "muster": "bedruckt",
+    "name": "T-Shirt hellgrau REPLAY",
     "marke": "Replay"
    },
    "unsicher": []
@@ -1056,42 +1207,56 @@
   },
   "IMG_4710": {
    "werte": {
-    "name": "T-Shirt weiß mit Rückendruck",
     "farbe": "weiß",
     "farbe2": "rot",
-    "muster": "bedruckt"
+    "muster": "bedruckt",
+    "name": "T-Shirt weiß mit Rückendruck"
    },
    "unsicher": []
   },
   "IMG_4712": {
    "werte": {
-    "name": "T-Shirt hellgrau Paris 2024",
     "kategorie": "tshirt",
     "farbe": "hellgrau",
     "farbe2": "gold",
     "muster": "bedruckt",
-    "foermlichkeit": 1
+    "foermlichkeit": 1,
+    "name": "T-Shirt hellgrau Paris 2024"
    },
    "unsicher": []
   },
   "IMG_4713": {
    "werte": {
-    "name": "T-Shirt blau",
-    "farbe": "blau"
+    "farbe": "blau",
+    "name": "T-Shirt blau"
+   },
+   "unsicher": []
+  },
+  "IMG_4714": {
+   "werte": {
+    "muster": "meliert",
+    "name": "T-Shirt grau meliert"
    },
    "unsicher": []
   },
   "IMG_4715": {
    "werte": {
-    "name": "Shorts graublau",
-    "farbe": "graublau"
+    "farbe": "graublau",
+    "name": "Shorts graublau"
    },
    "unsicher": []
   },
   "IMG_4717": {
    "werte": {
-    "name": "Shorts oliv",
-    "farbe": "oliv"
+    "farbe": "oliv",
+    "name": "Shorts oliv"
+   },
+   "unsicher": []
+  },
+  "IMG_4718": {
+   "werte": {
+    "farbe": "rot",
+    "name": "Shorts rot"
    },
    "unsicher": []
   },
@@ -1103,31 +1268,32 @@
   },
   "IMG_4722": {
    "werte": {
-    "name": "Shorts korallrot, zweites Foto",
-    "farbe": "coral"
+    "farbe": "coral",
+    "name": "Shorts korallrot"
    },
    "unsicher": []
   },
   "IMG_4723": {
    "werte": {
-    "name": "Shorts grau",
-    "farbe": "grau"
+    "farbe": "graublau",
+    "foermlichkeit": 2,
+    "name": "Shorts graublau"
    },
    "unsicher": []
   },
   "IMG_4724": {
    "werte": {
-    "name": "Cargoshorts beige",
-    "farbe": "beige"
+    "farbe": "beige",
+    "name": "Cargoshorts beige"
    },
    "unsicher": []
   },
   "IMG_4725": {
    "werte": {
-    "name": "Wendeshorts, graue Seite",
     "farbe": "hellgrau",
     "farbe2": "dunkelblau",
-    "muster": "uni"
+    "muster": "uni",
+    "name": "Wendeshorts, graue Seite"
    },
    "unsicher": []
   },
@@ -1139,121 +1305,188 @@
   },
   "IMG_4727": {
    "werte": {
-    "name": "Shorts gelb",
     "kategorie": "shorts",
     "farbe": "gelb",
     "muster": "uni",
+    "name": "Shorts gelb",
     "regenfest": false
    },
    "unsicher": []
   },
   "IMG_4728_01": {
    "werte": {
-    "name": "Gürtel cognac",
-    "farbe": "cognac"
+    "farbe": "cognac",
+    "name": "Gürtel cognac"
+   },
+   "unsicher": []
+  },
+  "IMG_4728_02": {
+   "werte": {
+    "farbe": "cognac",
+    "name": "Gürtel cognac"
+   },
+   "unsicher": []
+  },
+  "IMG_4728_03": {
+   "werte": {
+    "farbe": "grün",
+    "farbe2": "blau",
+    "foermlichkeit": 2,
+    "name": "Gürtel dunkelgrün"
    },
    "unsicher": []
   },
   "IMG_4728_05": {
    "werte": {
-    "name": "Stoffgürtel beige gestreift",
     "farbe": "beige",
     "farbe2": "dunkelblau",
     "muster": "gestreift",
-    "foermlichkeit": 1
+    "foermlichkeit": 1,
+    "name": "Stoffgürtel beige gestreift"
    },
    "unsicher": []
   },
   "IMG_4728_06": {
    "werte": {
-    "name": "Gürtel schwarz",
-    "farbe": "schwarz"
+    "farbe": "schwarz",
+    "name": "Gürtel schwarz"
    },
    "unsicher": []
   },
   "IMG_4728_07": {
    "werte": {
-    "name": "Gürtel dunkelbraun",
-    "farbe": "dunkelbraun"
+    "farbe": "dunkelbraun",
+    "name": "Gürtel dunkelbraun"
    },
    "unsicher": []
   },
   "IMG_4728_09": {
    "werte": {
-    "name": "Gürtel weiß",
     "farbe": "weiß",
     "farbe2": "",
-    "foermlichkeit": 1
+    "foermlichkeit": 1,
+    "name": "Gürtel weiß"
    },
    "unsicher": []
   },
   "IMG_4728_10": {
    "werte": {
-    "foermlichkeit": 1
+    "farbe": "blau",
+    "farbe2": "cognac",
+    "foermlichkeit": 1,
+    "name": "Stoffgürtel blau mit Leder"
+   },
+   "unsicher": []
+  },
+  "IMG_4729_02": {
+   "werte": {
+    "farbe2": "weiß"
    },
    "unsicher": []
   },
   "IMG_4729_03": {
    "werte": {
-    "name": "Krawatte weiß gestreift",
     "farbe": "weiß",
-    "farbe2": "dunkelblau"
+    "farbe2": "dunkelblau",
+    "name": "Krawatte weiß gestreift"
+   },
+   "unsicher": []
+  },
+  "IMG_4729_04": {
+   "werte": {
+    "farbe2": "weiß"
+   },
+   "unsicher": []
+  },
+  "IMG_4729_05": {
+   "werte": {
+    "farbe2": "weiß"
    },
    "unsicher": []
   },
   "IMG_4729_06": {
    "werte": {
-    "name": "Krawatte schwarz gestreift",
-    "farbe": "schwarz",
-    "farbe2": "weiß",
-    "muster": "gestreift"
+    "farbe": "dunkelblau",
+    "farbe2": "braun",
+    "muster": "gestreift",
+    "name": "Krawatte dunkelblau-braun-weiß"
    },
    "unsicher": []
   },
   "IMG_4729_07": {
    "werte": {
-    "name": "Strickkrawatte dunkelgrau",
     "farbe": "dunkelgrau",
-    "muster": "gemustert"
+    "muster": "gemustert",
+    "name": "Strickkrawatte dunkelgrau"
+   },
+   "unsicher": []
+  },
+  "IMG_4729_09": {
+   "werte": {
+    "farbe": "dunkelblau",
+    "name": "Krawatte dunkelblau"
+   },
+   "unsicher": []
+  },
+  "IMG_4729_10": {
+   "werte": {
+    "farbe2": "weiß"
+   },
+   "unsicher": []
+  },
+  "IMG_4732": {
+   "werte": {
+    "waerme": 3
    },
    "unsicher": []
   },
   "IMG_4733": {
    "werte": {
-    "name": "Jeans hellgrau",
     "kategorie": "jeans",
-    "farbe": "hellgrau",
+    "farbe": "grau",
     "muster": "uni",
-    "foermlichkeit": 2,
-    "waerme": 2
+    "foermlichkeit": 1,
+    "waerme": 3,
+    "name": "Jeans grau mit Waschung"
+   },
+   "unsicher": []
+  },
+  "IMG_4734": {
+   "werte": {
+    "farbe": "blau",
+    "name": "Jeans blau"
    },
    "unsicher": []
   },
   "IMG_4737": {
    "werte": {
-    "name": "Jeans blau",
     "kategorie": "jeans",
     "farbe": "blau",
     "foermlichkeit": 2,
-    "waerme": 2
+    "waerme": 3,
+    "name": "Jeans blau"
    },
    "unsicher": []
   },
   "IMG_4738": {
    "werte": {
-    "name": "Chino braun",
     "kategorie": "chino",
-    "farbe": "braun",
-    "farbe2": ""
+    "farbe": "khaki",
+    "farbe2": "",
+    "name": "Chino khaki"
    },
    "unsicher": []
   },
   "IMG_4740": {
    "werte": {
-    "name": "Chino grau",
-    "kategorie": "chino"
+    "kategorie": "chino",
+    "farbe": "dunkelblau",
+    "name": "Chino dunkelblau"
    },
-   "unsicher": []
+   "unsicher": [
+    "farbe",
+    "name"
+   ]
   },
   "IMG_4741": {
    "werte": {
@@ -1263,89 +1496,111 @@
   },
   "IMG_4742": {
    "werte": {
-    "name": "Chino schwarz",
-    "kategorie": "chino"
+    "kategorie": "chino",
+    "farbe": "dunkelblau",
+    "name": "Chino dunkelblau, sehr dunkel"
+   },
+   "unsicher": [
+    "farbe",
+    "name"
+   ]
+  },
+  "IMG_4743": {
+   "werte": {
+    "farbe": "dunkelblau",
+    "name": "Chino dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4744": {
    "werte": {
-    "name": "Hose hellgrau Leinenoptik",
     "kategorie": "hose",
+    "muster": "meliert",
     "foermlichkeit": 2,
-    "waerme": 1
+    "waerme": 1,
+    "name": "Hose hellgrau Leinenoptik"
    },
    "unsicher": []
   },
   "IMG_4745": {
    "werte": {
-    "name": "Hose dunkelgrau meliert",
+    "kategorie": "chino",
     "farbe": "dunkelgrau",
-    "farbe2": ""
+    "farbe2": "",
+    "muster": "meliert",
+    "waerme": 3,
+    "name": "Chino dunkelgrau meliert"
    },
    "unsicher": []
   },
   "IMG_4746": {
    "werte": {
-    "name": "Fünf-Taschen-Hose cognac",
     "kategorie": "hose",
-    "foermlichkeit": 2
+    "foermlichkeit": 2,
+    "name": "Fünf-Taschen-Hose cognac"
    },
    "unsicher": []
   },
   "IMG_4747": {
    "werte": {
-    "name": "Chino hellblau",
     "kategorie": "chino",
     "farbe": "hellblau",
     "foermlichkeit": 2,
-    "waerme": 1
+    "waerme": 1,
+    "name": "Chino hellblau"
    },
    "unsicher": []
   },
   "IMG_4748": {
    "werte": {
-    "name": "Fünf-Taschen-Hose weiß",
-    "kategorie": "jeans",
     "farbe": "weiß",
     "foermlichkeit": 2,
-    "waerme": 1
+    "waerme": 1,
+    "name": "Fünf-Taschen-Hose weiß"
+   },
+   "unsicher": []
+  },
+  "IMG_4750": {
+   "werte": {
+    "farbe": "blau",
+    "name": "Jeans blau"
    },
    "unsicher": []
   },
   "IMG_4752": {
    "werte": {
-    "name": "Strickpullover mit Kapuze grau",
     "kategorie": "pullover",
     "farbe2": "weiß",
     "muster": "gemustert",
     "foermlichkeit": 1,
-    "waerme": 4
+    "waerme": 4,
+    "name": "Strickpullover mit Kapuze grau"
    },
    "unsicher": []
   },
   "IMG_4753": {
    "werte": {
-    "name": "Kapuzenjacke orange",
     "kategorie": "hoodie",
     "farbe2": "weiß",
-    "waerme": 3
+    "waerme": 3,
+    "name": "Kapuzenjacke orange"
    },
    "unsicher": []
   },
   "IMG_4754": {
    "werte": {
-    "name": "Troyer oliv Woolrich",
-    "farbe": "oliv",
     "farbe2": "weiß",
-    "muster": "bedruckt"
+    "muster": "bedruckt",
+    "foermlichkeit": 1,
+    "waerme": 4,
+    "name": "Troyer Woolrich grau"
    },
-   "unsicher": []
+   "unsicher": [
+    "name"
+   ]
   },
   "IMG_4755": {
    "werte": {
-    "name": "Norwegerpullover dunkelblau",
-    "farbe": "dunkelblau",
     "farbe2": "weiß"
    },
    "unsicher": []
@@ -1356,37 +1611,45 @@
    },
    "unsicher": []
   },
+  "IMG_4757": {
+   "werte": {
+    "farbe": "hellgrau",
+    "farbe2": "orange",
+    "name": "Hoodie hellgrau Northrop"
+   },
+   "unsicher": []
+  },
   "IMG_4758": {
    "werte": {
-    "name": "Hoodie rot Basketball",
     "kategorie": "hoodie",
     "farbe2": "weiß",
-    "muster": "bedruckt"
+    "muster": "bedruckt",
+    "name": "Hoodie rot Basketball"
    },
    "unsicher": []
   },
   "IMG_4759": {
    "werte": {
-    "name": "Hoodie rot Basketball",
     "kategorie": "hoodie",
     "farbe2": "weiß",
-    "waerme": 3
+    "waerme": 3,
+    "name": "Hoodie rot Basketball"
    },
    "unsicher": []
   },
   "IMG_4760": {
    "werte": {
-    "name": "Hoodie rot Basketball",
     "kategorie": "hoodie",
-    "farbe2": "weiß"
+    "farbe2": "weiß",
+    "name": "Hoodie rot Basketball"
    },
    "unsicher": []
   },
   "IMG_4761": {
    "werte": {
-    "name": "Hoodie hellgrau New Work",
     "farbe": "hellgrau",
-    "muster": "bedruckt"
+    "muster": "meliert",
+    "name": "Hoodie hellgrau New Work"
    },
    "unsicher": []
   },
@@ -1396,14 +1659,22 @@
    },
    "unsicher": []
   },
+  "IMG_4763": {
+   "werte": {
+    "farbe": "anthrazit",
+    "waerme": 4,
+    "name": "Fleecejacke anthrazit"
+   },
+   "unsicher": []
+  },
   "IMG_4764": {
    "werte": {
-    "name": "Kapuzenjacke blau",
     "kategorie": "hoodie",
     "farbe2": "weiß",
     "muster": "bedruckt",
     "foermlichkeit": 1,
-    "waerme": 3
+    "waerme": 3,
+    "name": "Kapuzenjacke blau"
    },
    "unsicher": []
   },
@@ -1413,107 +1684,163 @@
    },
    "unsicher": []
   },
+  "IMG_4767": {
+   "werte": {
+    "farbe": "dunkelgrau",
+    "farbe2": "blau",
+    "name": "Hoodie dunkelgrau mit Löwe"
+   },
+   "unsicher": []
+  },
+  "IMG_4768": {
+   "werte": {
+    "farbe": "dunkelgrau",
+    "name": "Trainingshose dunkelgrau"
+   },
+   "unsicher": []
+  },
+  "IMG_4770": {
+   "werte": {
+    "kategorie": "hoodie",
+    "farbe2": "beige",
+    "muster": "meliert",
+    "foermlichkeit": 1,
+    "name": "Kapuzenjacke hellgrau mit Teddyfutter"
+   },
+   "unsicher": []
+  },
   "IMG_4771": {
    "werte": {
-    "name": "Hoodie dunkelgrau Rip Curl",
     "kategorie": "hoodie",
     "farbe": "dunkelgrau",
     "farbe2": "blau",
-    "muster": "bedruckt"
+    "muster": "bedruckt",
+    "name": "Hoodie dunkelgrau Rip Curl"
    },
    "unsicher": []
   },
   "IMG_4772": {
    "werte": {
-    "name": "Basketballshorts hellgrau-orange",
     "farbe": "hellgrau",
     "farbe2": "orange",
-    "muster": "bedruckt"
+    "muster": "bedruckt",
+    "name": "Basketballshorts hellgrau-orange"
+   },
+   "unsicher": []
+  },
+  "IMG_4773": {
+   "werte": {
+    "muster": "meliert",
+    "waerme": 3,
+    "name": "Jogginghose grau"
+   },
+   "unsicher": []
+  },
+  "IMG_4774": {
+   "werte": {
+    "muster": "meliert",
+    "foermlichkeit": 2,
+    "waerme": 4,
+    "name": "Strickweste grau"
    },
    "unsicher": []
   },
   "IMG_4775": {
    "werte": {
-    "name": "Trachtenlederhose braun",
-    "muster": "gemustert"
+    "muster": "bestickt",
+    "name": "Trachtenlederhose braun"
    },
    "unsicher": []
   },
   "IMG_4776": {
    "werte": {
-    "name": "Trachtenhut grau",
     "kategorie": "muetze",
     "farbe": "grau",
     "farbe2": "blau",
+    "muster": "meliert",
     "foermlichkeit": 1,
-    "waerme": 2
+    "waerme": 2,
+    "name": "Trachtenhut grau"
    },
    "unsicher": []
   },
   "IMG_4777": {
    "werte": {
-    "name": "Lederhose hell mit Trägern",
     "kategorie": "lederhose",
-    "farbe": "beige",
+    "farbe": "braun",
     "farbe2": "grün",
-    "muster": "gemustert",
+    "muster": "bestickt",
     "foermlichkeit": 1,
-    "waerme": 2
+    "waerme": 2,
+    "name": "Trachtenlederhose braun mit Trägern"
+   },
+   "unsicher": []
+  },
+  "IMG_4778": {
+   "werte": {
+    "farbe": "dunkelbraun",
+    "foermlichkeit": 2,
+    "waerme": 3,
+    "name": "Trachtenschuh dunkelbraun"
    },
    "unsicher": []
   },
   "IMG_4779": {
    "werte": {
-    "name": "Trachtensocken grau",
     "kategorie": "socken",
-    "farbe": "grau",
-    "muster": "gemustert",
-    "waerme": 3
+    "farbe": "beige",
+    "farbe2": "braun",
+    "muster": "meliert",
+    "name": "Trachtenstrümpfe beige-braun"
    },
    "unsicher": []
   },
   "IMG_4780": {
    "werte": {
-    "name": "Sweatjacke dunkelblau",
     "kategorie": "sweatshirt",
     "foermlichkeit": 1,
     "waerme": 3,
+    "name": "Sweatjacke dunkelblau",
     "regenfest": false
    },
    "unsicher": []
   },
   "IMG_4781": {
    "werte": {
-    "name": "Jogginghose dunkelblau",
     "kategorie": "jogginghose",
-    "foermlichkeit": 1
+    "foermlichkeit": 1,
+    "waerme": 3,
+    "name": "Jogginghose dunkelblau"
    },
    "unsicher": []
   },
   "IMG_4783": {
    "werte": {
-    "name": "Schlafanzug dunkelblau-rot kariert",
     "kategorie": "schlafanzug",
     "farbe": "dunkelblau",
     "farbe2": "rot",
-    "foermlichkeit": 1
+    "foermlichkeit": 1,
+    "name": "Schlafanzug dunkelblau-rot kariert"
    },
    "unsicher": []
   },
   "IMG_4784": {
    "werte": {
-    "name": "Schlafanzug dunkelblau-grau",
     "kategorie": "schlafanzug",
+    "name": "Schlafanzug dunkelblau-grau",
     "regenfest": false
    },
    "unsicher": []
   },
   "IMG_4785": {
    "werte": {
-    "name": "T-Shirt schwarz",
-    "farbe": "schwarz"
+    "farbe": "schwarz",
+    "name": "T-Shirt schwarz"
    },
-   "unsicher": []
+   "unsicher": [
+    "farbe",
+    "name"
+   ]
   }
  },
  "bilder": {
