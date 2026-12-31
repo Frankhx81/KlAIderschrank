@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.17';
+  const VERSION = 'App-Version 1.8.18';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -1629,14 +1629,21 @@ const KAApp = (() => {
       if (btn.dataset.action === 'listing') openListing(btn.dataset.id);
       if (btn.dataset.action === 'detail') openDetail(btn.dataset.id);
       if (btn.dataset.action === 'keep') {
-        KAData.keep(btn.dataset.id);
-        renderVerkaufen();
+        const saved = KAData.keep(btn.dataset.id);
+        if (saved) renderVerkaufen();
+        byId('sale-save-note').textContent = saved ? 'Wieder im Schrank.' : 'Nicht gespeichert. Der bisherige Status bleibt erhalten.';
       }
     });
     list.addEventListener('change', e => {
-      if (e.target.matches('.price-input')) KAData.update(e.target.dataset.id, { preis: e.target.value.trim() });
-      if (e.target.matches('.sale-stage')) {
-        KAData.update(e.target.dataset.id, { status: e.target.value });
+      const field = e.target.matches('.price-input') ? 'preis' : e.target.matches('.sale-stage') ? 'status' : null;
+      if (!field) return;
+      const item = KAData.getById(e.target.dataset.id);
+      if (!item) return;
+      const previous = item[field];
+      const saved = KAData.update(item.id, { [field]: e.target.value.trim() });
+      if (!saved) e.target.value = previous || '';
+      byId('sale-save-note').textContent = saved ? 'Gespeichert.' : 'Nicht gespeichert. Der bisherige Wert bleibt erhalten.';
+      if (field === 'status' && saved) {
         refreshOutfits();
       }
       byId('sale-summary').textContent = saleSummary(KAData.getSellCandidates());

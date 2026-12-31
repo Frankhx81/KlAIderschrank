@@ -909,6 +909,25 @@
   });
 
   // ─── Ausführen ───
+  test('Speichern', 'Status und Preis bleiben bei vollem Speicher unverändert', async () => {
+    const [item] = [garment('hemd', 4, 2, { preis: '15', status: 'verkaufen' })];
+    await load([item]);
+    KAData.update(item.id, { preis: '20' });
+    const snapshot = () => {
+      const { exportedAt, ...state } = JSON.parse(KAData.exportState());
+      return state;
+    };
+    const before = snapshot();
+    const real = localStorage.setItem;
+    localStorage.setItem = () => { throw new Error('voll'); };
+    try {
+      equal(KAData.update(item.id, { status: 'verkauft', preis: '30' }), false);
+      equal([KAData.getById(item.id).status, KAData.getById(item.id).preis], ['verkaufen', '20']);
+      equal(snapshot(), before);
+      equal(KAData.keep(item.id), false);
+      equal(KAData.getById(item.id).status, 'verkaufen');
+    } finally { localStorage.setItem = real; }
+  });
   test('App', 'Tauschauswahl übernimmt den gewählten Kandidaten unverändert', async () => {
     await load([garment('tshirt', 1, 1), garment('tshirt', 1, 1), garment('chino', 2, 2)]);
     const look = KAOutfits.suggest('freizeit', WEATHER.sommer, 1)[0];

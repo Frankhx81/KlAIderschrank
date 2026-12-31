@@ -1,5 +1,13 @@
 # UI-Nacharbeit zu #16 und #21
 
+## Version 1.8.18: Verkaufsänderungen bei Speicherfehlern
+
+- #17: `KAData.update` meldet Schreibfehler und stellt vorherige Objektwerte und Nutzerüberschreibungen wieder her. Bisher kam selbst bei vollem Speicher `true` zurück.
+- Preis- und Statusfelder zeigen bei einem Fehler wieder den bisherigen Wert; die Verkaufsseite meldet „Nicht gespeichert“. „Doch behalten“ entfernt den Eintrag nur nach erfolgreichem Speichern.
+- Regressionstest prüft Preis, Status, Exportzustand und fehlgeschlagenes „Doch behalten“ mit gesperrtem Speicher. Der Exportzeitpunkt wird bewusst aus dem Zustandsvergleich ausgenommen.
+- Node und Browser: 116/116 Tests bestanden. Browser-Breitenprüfung: 320, 375, 768, 1280 Pixel bestanden.
+- Keine Bilder geändert; keine Pipeline gestartet oder Veröffentlichung vorgenommen.
+
 ## Version 1.8.17: Tastatur und Screenreader
 
 - Offene Detail-/Tauschdialoge setzen den App-Hintergrund auf `inert`; Schließen gibt ihn wieder frei.
