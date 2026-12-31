@@ -12,3 +12,13 @@ Basis: PR #22, Commit e025103, eigener Branch `codex/ui-issues-23`.
 Prüfung: `node scripts/test_app_node.cjs`: 113 Tests, 0 Fehler. Der Runner verwendet isolierten Speicher und eine minimale DOM-Nachbildung; er ersetzt keine Browser-/Layout-/Service-Worker-Prüfung. JS-Syntaxcheck und `git diff --check` bestanden. Visuelle Abnahme, Sticky-Verhalten bei allen Breiten und echte Gerätehaptik stehen aus.
 
 Keine Bilder oder Katalogdateien geändert. Keine foto_v3-Verarbeitung gestartet. PR #22 nicht zusammengeführt, keine Veröffentlichung. Dieser Folgebranch basiert auf #22 und kann nach dessen Freigabe separat geprüft werden.
+
+## Fortsetzung: Version 1.8.15
+
+- #15: Tauschen öffnet eine Auswahl mit bis zu acht unterschiedlichen, vom bestehenden Algorithmus passenden Alternativen. Erst die Wahl übernimmt das Teil; Schließen behält den bisherigen Look. Bei Übernahme wird der Look erneut auf Anlass und Wetter geprüft.
+- Browser-Klicktest: „Hemd hellblau tauschen“ öffnet acht Optionen, Wahl „Hemd dunkelbraun“ ersetzt das Oberteil. Chino, Schuhe und Mantel blieben im geprüften Fall erhalten; Rückmeldung „Teil ausgetauscht.“ sichtbar.
+- Browser `tests/test.html`: 113/113 bestanden (Version 1.8.15).
+- Browser `tests/breiten.html`: 320, 375, 768, 1280 Pixel bestanden. Das sind automatisierte Stichproben, keine vollständige visuelle Abnahme jedes Dialogs.
+- Sticky-Filter im Browser mit `position: sticky` und `top: 52px` bestätigt. Schranknavigation zeigt 242 Einträge.
+- Vibrationsfeedback auf echtem Gerät weiterhin offen.
+- Der erste Klicktest lief noch mit einer älteren gecachten Script-Fassung. Auf einer frischen lokalen Origin wurde der neue Dialog erfolgreich geprüft.

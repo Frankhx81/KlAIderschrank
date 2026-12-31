@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.14';
+  const VERSION = 'App-Version 1.8.15';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -64,6 +64,7 @@ const KAApp = (() => {
   let currentOccasion = 'buero';
   let currentOutfits = [];
   let currentOutfitIndex = 0;
+  let swapChoices = [];
   let outfitDay = null;
   let modalOpener = null;
   let formStart = null; // Inhalt des Formulars im Fenster beim Öffnen
@@ -206,7 +207,7 @@ const KAApp = (() => {
     byId('outfit-collage').addEventListener('click', e => {
       const swap = e.target.closest('.collage-swap');
       const part = e.target.closest('.collage-open');
-      if (swap) swapPart(swap.dataset.slot);
+      if (swap) openSwapChoices(swap.dataset.slot);
       if (part) openDetail(part.dataset.id);
     });
     byId('alt-outfits').addEventListener('click', e => {
@@ -273,6 +274,28 @@ const KAApp = (() => {
       btn.disabled = true;
       showNote('Dafür gibt es gerade kein anderes passendes Teil.');
     }
+  }
+
+  function openSwapChoices(slot) {
+    const outfit = currentOutfits[currentOutfitIndex];
+    if (!outfit || !outfit.slots[slot]) return;
+    const skip = [outfit.slots[slot].id];
+    swapChoices = [];
+    for (let i = 0; i < 8; i++) {
+      const alternative = KAOutfits.swap(outfit, slot, currentOccasion, KAWeather.getCondition(), skip);
+      if (!alternative || skip.includes(alternative.slots[slot].id)) break;
+      skip.push(alternative.slots[slot].id);
+      swapChoices.push(alternative);
+    }
+    openModal(`<h2 id="modal-title">${escapeHtml(outfit.slots[slot].name)} tauschen</h2>
+      <p class="listing-hint">Wähle ein passendes Teil. Der übrige Look bleibt erhalten.</p>
+      <div class="garment-grid">${swapChoices.map((look, index) => {
+        const item = look.slots[slot];
+        return `<button type="button" class="garment-tile" data-action="outfit-swap" data-value="${index}">
+          <span class="garment-img">${imageTag(item)}</span>
+          <span class="tile-label">${escapeHtml(item.name)}</span></button>`;
+      }).join('')}</div>
+      ${swapChoices.length ? '' : '<p>Gerade ist kein anderes passendes Teil verfügbar.</p>'}`);
   }
 
   function lookIds(outfit) {
@@ -1190,6 +1213,18 @@ const KAApp = (() => {
 
   function handleDetailAction(btn) {
     const { action, id, value } = btn.dataset;
+    if (action === 'outfit-swap') {
+      const chosen = swapChoices[Number(value)];
+      if (!chosen) return;
+      const checked = KAOutfits.repair(chosen, currentOccasion, KAWeather.getCondition());
+      if (!checked) return;
+      currentOutfits[currentOutfitIndex] = checked;
+      swapChoices = [];
+      closeModal();
+      showOutfit(currentOutfitIndex);
+      showNote('Teil ausgetauscht.');
+      return;
+    }
     if (action === 'zoom') {
       const zoom = btn.getAttribute('aria-pressed') !== 'true';
       btn.setAttribute('aria-pressed', String(zoom));
