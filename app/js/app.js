@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.13';
+  const VERSION = 'App-Version 1.8.14';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -380,6 +380,7 @@ const KAApp = (() => {
     const fresh = outfit.items.map(item => item.id).filter(id => KAData.getWearDates(id, 1)[0] !== KAData.today());
     KAData.markWorn(fresh);
     if (fresh.length) {
+      confirmWearFeedback();
       showNote('Als heute getragen vermerkt.', () => {
         KAData.unmarkWorn(fresh);
         resetWearButton();
@@ -391,6 +392,13 @@ const KAApp = (() => {
     btn.textContent = '✓ Angezogen!';
     btn.disabled = true;
     setTimeout(resetWearButton, 2000);
+  }
+
+  // Optionale Rückmeldung; ein fehlendes oder gesperrtes Vibrations-API
+  // darf eine bereits gespeicherte Tragebestätigung niemals unterbrechen.
+  function confirmWearFeedback(device = navigator, reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reduced || typeof device.vibrate !== 'function') return false;
+    try { return device.vibrate(15); } catch { return false; }
   }
 
   function resetWearButton() {
@@ -959,8 +967,8 @@ const KAApp = (() => {
     byId('btn-laundry-done').hidden = filter !== 'waesche' || !KAData.getByFilter('waesche').length;
 
     byId('garment-grid').innerHTML = items.length
-      ? items.map(item => `
-        <button type="button" class="garment-tile" data-id="${escapeHtml(item.id)}">
+      ? items.map((item, index) => `
+        <button type="button" class="garment-tile" style="--entry-delay:${Math.min(index, 7) * 25}ms" data-id="${escapeHtml(item.id)}">
           <span class="garment-img">
             ${imageTag(item)}
             ${item.status !== 'verfuegbar' ? `<span class="status-badge ${statusCssClass(item.status)}">${escapeHtml(statusLabel(item.status))}</span>` : ''}
@@ -1851,5 +1859,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { saleStages, imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { confirmWearFeedback, saleStages, imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();
