@@ -909,6 +909,25 @@
   });
 
   // ─── Ausführen ───
+  test('App', 'Tauschauswahl übernimmt den gewählten Kandidaten unverändert', async () => {
+    await load([garment('tshirt', 1, 1), garment('tshirt', 1, 1), garment('chino', 2, 2)]);
+    const look = KAOutfits.suggest('freizeit', WEATHER.sommer, 1)[0];
+    const chosen = KAOutfits.swap(look, 'oberteil', 'freizeit', WEATHER.sommer);
+    check(chosen, 'Alternative fehlt');
+    const result = KAApp.validateSwapChoice(chosen, 'freizeit', WEATHER.sommer);
+    check(result, 'gültige Auswahl abgelehnt');
+    equal(result.slots.oberteil.id, chosen.slots.oberteil.id);
+    equal(result.slots.hose.id, look.slots.hose.id);
+  });
+
+  test('App', 'Inzwischen nicht verfügbares Teil wird nicht still ersetzt', async () => {
+    await load([garment('tshirt', 1, 1), garment('tshirt', 1, 1), garment('chino', 2, 2)]);
+    const look = KAOutfits.suggest('freizeit', WEATHER.sommer, 1)[0];
+    const chosen = KAOutfits.swap(look, 'oberteil', 'freizeit', WEATHER.sommer);
+    KAData.update(chosen.slots.oberteil.id, { status: 'waesche' });
+    equal(KAApp.validateSwapChoice(chosen, 'freizeit', WEATHER.sommer), null);
+  });
+
   (async () => {
     const summary = document.getElementById('summary');
     const results = document.getElementById('results');

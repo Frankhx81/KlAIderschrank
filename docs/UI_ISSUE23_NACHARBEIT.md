@@ -1,5 +1,12 @@
 # UI-Nacharbeit zu #16 und #21
 
+## Version 1.8.16: sichere Tauschauswahl
+
+- Veraltete Tauschkandidaten werden abgelehnt, wenn die erneute Prüfung andere Teile einsetzen oder entfernen würde. Der Nutzer erhält einen Hinweis im weiterhin geöffneten Dialog.
+- Zwei Regressionstests: gültige Wahl bleibt erhalten; ein inzwischen in der Wäsche liegender Kandidat wird nicht still ersetzt.
+- Browser und Node: 115/115 Tests bestanden.
+- Breitenprüfung erweitert um Dialogöffnung, kein Austausch vor Auswahl, Abbruch ohne Lookänderung und Bestätigung nach Auswahl. Alle vier Breiten (320, 375, 768, 1280) bestanden.
+
 Basis: PR #22, Commit e025103, eigener Branch `codex/ui-issues-23`.
 
 - #23 gelesen und mit Kommentar 8246628084 bestätigt.

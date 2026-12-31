@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.15';
+  const VERSION = 'App-Version 1.8.16';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -289,6 +289,7 @@ const KAApp = (() => {
     }
     openModal(`<h2 id="modal-title">${escapeHtml(outfit.slots[slot].name)} tauschen</h2>
       <p class="listing-hint">Wähle ein passendes Teil. Der übrige Look bleibt erhalten.</p>
+      <p id="swap-status" role="status" aria-live="polite"></p>
       <div class="garment-grid">${swapChoices.map((look, index) => {
         const item = look.slots[slot];
         return `<button type="button" class="garment-tile" data-action="outfit-swap" data-value="${index}">
@@ -296,6 +297,15 @@ const KAApp = (() => {
           <span class="tile-label">${escapeHtml(item.name)}</span></button>`;
       }).join('')}</div>
       ${swapChoices.length ? '' : '<p>Gerade ist kein anderes passendes Teil verfügbar.</p>'}`);
+  }
+
+  function validateSwapChoice(chosen, occasion, condition) {
+    const checked = KAOutfits.repair(chosen, occasion, condition);
+    // Ein veralteter Kandidat darf nicht unbemerkt durch einen anderen ersetzt
+    // werden. In diesem Fall bleibt der Dialog zur erneuten Auswahl offen.
+    if (!checked) return null;
+    const ids = look => Object.entries(look.slots).map(([slot, item]) => `${slot}:${item.id}`).sort().join('|');
+    return ids(checked) === ids(chosen) ? checked : null;
   }
 
   function lookIds(outfit) {
@@ -1216,8 +1226,11 @@ const KAApp = (() => {
     if (action === 'outfit-swap') {
       const chosen = swapChoices[Number(value)];
       if (!chosen) return;
-      const checked = KAOutfits.repair(chosen, currentOccasion, KAWeather.getCondition());
-      if (!checked) return;
+      const checked = validateSwapChoice(chosen, currentOccasion, KAWeather.getCondition());
+      if (!checked) {
+        byId('swap-status').textContent = 'Dieser Vorschlag passt inzwischen nicht mehr. Bitte schließe die Auswahl und öffne sie erneut.';
+        return;
+      }
       currentOutfits[currentOutfitIndex] = checked;
       swapChoices = [];
       closeModal();
@@ -1894,5 +1907,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { confirmWearFeedback, saleStages, imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { validateSwapChoice, confirmWearFeedback, saleStages, imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();
