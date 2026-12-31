@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.7.1';
+  const VERSION = 'App-Version 1.8.13';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -85,7 +85,17 @@ const KAApp = (() => {
     }[character]));
   }
 
+  function offerInstall(agent, standalone) {
+    return /iPhone/i.test(agent) && !standalone && !KAData.getPreference('installSeen');
+  }
+
   async function init() {
+    if (offerInstall(navigator.userAgent, navigator.standalone || window.matchMedia('(display-mode: standalone)').matches)) {
+      const note = byId('install-note');
+      note.hidden = false;
+      KAData.setPreference('installSeen', true);
+      byId('dismiss-install').addEventListener('click', () => { note.hidden = true; });
+    }
     setupNavigation();
     setupHeute();
     setupStylist();
@@ -103,7 +113,7 @@ const KAApp = (() => {
 
     // Fehlende Bilder durch ein Symbol ersetzen (error-Ereignisse steigen nicht auf)
     document.addEventListener('error', e => {
-      if (e.target.matches && e.target.matches('img[data-kategorie]')) showEmoji(e.target);
+      if (e.target.matches && e.target.matches('img[data-kategorie]')) retryImage(e.target);
     }, true);
 
     await loadAll();
@@ -113,6 +123,11 @@ const KAApp = (() => {
   async function loadAll(forceWeather = false) {
     const [count] = await Promise.all([KAData.load(), KAWeather.fetch(forceWeather)]);
     console.log(`${count} Kleidungsstücke geladen`);
+    if (location.protocol === 'https:' && navigator.serviceWorker && navigator.onLine && !navigator.connection?.saveData) {
+      navigator.serviceWorker.ready.then(({ active }) => {
+        active?.postMessage({ type: 'photos', paths: KAData.getAll().map(g => g.bild) });
+      });
+    }
     renderWeather();
     generateOutfits();
     renderPage();
@@ -898,7 +913,24 @@ const KAApp = (() => {
 
   // ─── Schrank ──────────────────────────────
 
+  function sortedGarments(items, key) {
+    return [...items].sort((a, b) => {
+      let diff = 0;
+      if (key === 'farbe') diff = (a.farbe || '').localeCompare(b.farbe || '', 'de');
+      if (key === 'anzahl') diff = (b.anzahl_getragen || 0) - (a.anzahl_getragen || 0);
+      if (key === 'zuletzt') diff = (b.zuletzt_getragen || '').localeCompare(a.zuletzt_getragen || '');
+      return diff || a.name.localeCompare(b.name, 'de');
+    });
+  }
+
   function setupSchrank() {
+    const order = byId('sort-order');
+    order.value = KAData.getPreference('sort') || 'name';
+    if (!order.value) order.value = 'name';
+    order.addEventListener('change', () => {
+      KAData.setPreference('sort', order.value);
+      renderSchrank();
+    });
     byId('schrank-search').addEventListener('input', renderSchrank);
     byId('btn-review').addEventListener('click', startReview);
     byId('btn-laundry-done').addEventListener('click', () => {
@@ -919,7 +951,7 @@ const KAApp = (() => {
 
   function renderSchrank() {
     const filter = document.querySelector('.filter-chip.active').dataset.filter;
-    const items = KAData.search(byId('schrank-search').value, KAData.getByFilter(filter));
+    const items = sortedGarments(KAData.search(byId('schrank-search').value, KAData.getByFilter(filter)), byId('sort-order').value);
     const open = KAData.getSuggestions().length;
     byId('btn-review').hidden = !open;
     byId('review-text').textContent = `${open} ${open === 1 ? 'Vorschlag' : 'Vorschläge'} zu deinen Angaben`;
@@ -1094,10 +1126,11 @@ const KAApp = (() => {
     const count = item.anzahl_getragen || 0;
     const corrected = correctedFields(id);
     const views = KAData.getViews(id);
+    const matches = KAOutfits.matchesFor(item, currentOccasion, KAWeather.getCondition());
     const suggested = KAData.getSuggestions().find(entry => entry.id === id);
 
     openModal(`
-      <div class="detail-image">${imageTag(item)}</div>
+      <button type="button" class="detail-image zoom" data-action="zoom" aria-pressed="false" aria-label="Foto vergrößern">${imageTag(item, true)}</button>
       ${views.length ? `<div class="detail-views">${views.map(view => `
         <button type="button" class="plan-part" data-action="detail" data-id="${escapeHtml(view.id)}" aria-label="Weiteres Foto ansehen">${imageTag(view)}</button>`).join('')}</div>` : ''}
       <h2 id="modal-title">${escapeHtml(item.name)}</h2>
@@ -1118,6 +1151,8 @@ const KAApp = (() => {
         ${item.hinweis ? `<p>Hinweis: ${escapeHtml(item.hinweis)}</p>` : ''}
         <button type="button" class="link-btn" data-action="correct" data-id="${escapeHtml(id)}">Stimmt etwas nicht? Angaben korrigieren</button>
       </div>
+      ${matches.length ? `<h3>Passt gut zu</h3><div class="detail-views">${matches.map(g =>
+        `<button type="button" class="plan-part" data-action="detail" data-id="${escapeHtml(g.id)}" aria-label="${escapeHtml(g.name)} ansehen">${imageTag(g)}</button>`).join('')}</div>` : ''}
       <div class="detail-history">
         <p>${count ? `${count}× getragen · Zuletzt getragen: ${relativeDay(item.zuletzt_getragen)}` : 'Noch nicht getragen'}</p>
         ${dates.length ? `<ul>${dates.map(d => `<li>${formatDate(d)}</li>`).join('')}</ul>` : ''}
@@ -1147,6 +1182,12 @@ const KAApp = (() => {
 
   function handleDetailAction(btn) {
     const { action, id, value } = btn.dataset;
+    if (action === 'zoom') {
+      const zoom = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(zoom));
+      btn.setAttribute('aria-label', zoom ? 'Foto verkleinern' : 'Foto vergrößern');
+      return;
+    }
     if (action === 'copy') return copyListing(btn);
     if (action === 'close' || action === 'discard') {
       formStart = null;
@@ -1494,6 +1535,25 @@ const KAApp = (() => {
 
   // ─── Verkaufen ────────────────────────────
 
+  function saleSummary(items) {
+    const active = items.filter(item => item.status !== 'verkauft');
+    let cents = 0, missing = 0;
+    for (const item of active) {
+      const match = String(item.preis || '').trim().match(/^(\d+)(?:[,.](\d{1,2}))?\s*(?:€|EUR)?\s*(?:VB)?$/i);
+      if (match) cents += Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+      else missing++;
+    }
+    const value = (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+    return `${active.length} offen · ${items.length - active.length} verkauft · Geschätzter Gesamtwert der offenen Teile ${value}`
+      + (missing ? ` (${missing} ohne auswertbaren Preis)` : '');
+  }
+
+  /** Noch nicht markierte Teile zeigen zuerst ihren wirklichen Status. */
+  function saleStages(item) {
+    const stages = ['verkaufen', 'inseriert', 'verkauft'];
+    return stages.includes(item.status) ? stages : [item.status, ...stages];
+  }
+
   function setupVerkaufen() {
     const list = byId('sell-list');
     list.addEventListener('click', e => {
@@ -1508,12 +1568,18 @@ const KAApp = (() => {
     });
     list.addEventListener('change', e => {
       if (e.target.matches('.price-input')) KAData.update(e.target.dataset.id, { preis: e.target.value.trim() });
+      if (e.target.matches('.sale-stage')) {
+        KAData.update(e.target.dataset.id, { status: e.target.value });
+        refreshOutfits();
+      }
+      byId('sale-summary').textContent = saleSummary(KAData.getSellCandidates());
     });
   }
 
   function renderVerkaufen() {
     const candidates = KAData.getSellCandidates();
 
+    byId('sale-summary').textContent = saleSummary(candidates);
     byId('sell-list').innerHTML = candidates.length
       ? candidates.map(item => {
         const id = escapeHtml(item.id);
@@ -1524,6 +1590,12 @@ const KAApp = (() => {
           <div class="sell-item-info">
             <div class="sell-item-name">${escapeHtml(item.name)}</div>
             <div class="sell-item-hint">${item.marke ? escapeHtml(item.marke) + ' · ' : ''}${worn}</div>
+            <label>Status
+              <select class="sale-stage" data-id="${id}">
+                ${saleStages(item).map(stage =>
+                  `<option value="${stage}" ${item.status === stage ? 'selected' : ''}>${statusLabel(stage)}</option>`).join('')}
+              </select>
+            </label>
             <label class="sell-item-price">Preisvorschlag
               <input type="text" class="price-input" data-id="${id}" value="${escapeHtml(item.preis)}" placeholder="z.B. 15 € VB" maxlength="40">
             </label>
@@ -1617,7 +1689,7 @@ const KAApp = (() => {
     byId('anamnese-overlay').classList.remove('open');
     document.body.classList.remove('no-scroll');
     generateOutfits();
-    if (currentPage === 'profil') renderProfil();
+    if (currentPage === 'schrank') renderProfil();
   }
 
   // ─── Aktualisieren und Offline-Betrieb ────
@@ -1705,8 +1777,22 @@ const KAApp = (() => {
 
   // ─── Hilfsfunktionen ──────────────────────
 
-  function imageTag(item) {
-    return `<img src="${escapeHtml(item.bild)}" alt="${escapeHtml(item.name)}" loading="lazy" data-kategorie="${escapeHtml(item.kategorie)}">`;
+  function imageSources(item, detail) {
+    // Nur freigegebene große Bilder anfordern, sonst käme pro Detail ein 404.
+    const large = detail && item.gross === true && item.bild?.match(/^bilder(?:-neu)?\/([\w-]+\.webp)$/);
+    return [...new Set([large && 'gross/' + large[1], item.bild, item.katalogBild].filter(Boolean))];
+  }
+
+  function imageTag(item, detail = false) {
+    const [src, ...fallback] = imageSources(item, detail);
+    return `<img src="${escapeHtml(src)}" data-fallback="${escapeHtml(JSON.stringify(fallback))}" alt="${escapeHtml(item.name)}" loading="lazy" data-kategorie="${escapeHtml(item.kategorie)}">`;
+  }
+
+  function retryImage(img) {
+    const paths = JSON.parse(img.dataset.fallback || '[]');
+    if (!paths.length) return showEmoji(img);
+    img.src = paths.shift();
+    img.dataset.fallback = JSON.stringify(paths);
   }
 
   function showEmoji(img) {
@@ -1732,7 +1818,7 @@ const KAApp = (() => {
   }
 
   function statusLabel(status) {
-    return { waesche: 'Wäsche', weg: 'Aussortiert', verkaufen: 'Aussortiert' }[status] || status;
+    return { verfuegbar: 'Im Schrank', waesche: 'Wäsche', weg: 'Aussortiert', verkaufen: 'Markiert', inseriert: 'Inseriert', verkauft: 'Verkauft' }[status] || status;
   }
 
   function statusCssClass(status) {
@@ -1765,5 +1851,5 @@ const KAApp = (() => {
   // Die Testseite lädt dieselben Skripte, hat aber keine App-Oberfläche
   document.addEventListener('DOMContentLoaded', () => { if (byId('app')) init(); });
 
-  return { navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
+  return { saleStages, imageSources, retryImage, sortedGarments, saleSummary, offerInstall, navigate, escapeHtml, listingText, reportText, relativeDay, dayLabel };
 })();

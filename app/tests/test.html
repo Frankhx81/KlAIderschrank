@@ -755,6 +755,133 @@
   });
 
   // ─── Version ───
+  test('App', 'Große Fassung nur im Detail mit kleiner Reserve', async () => {
+    const item = { bild: 'bilder/T1.webp', gross: true };
+    equal(KAApp.imageSources({ bild: item.bild }, true), [item.bild]);
+    equal(KAApp.imageSources(item, true), ['gross/T1.webp', item.bild]);
+    equal(KAApp.imageSources(item), [item.bild]);
+  });
+
+  test('App', 'Defekter Bildvorschlag nutzt den Katalog genau einmal', async () => {
+    const item = garment('hemd', 3, 2);
+    const bilder = { [item.id]: 'bilder-neu/test.webp' };
+    window.fetch = async path => new Response(JSON.stringify(path === 'vorschlaege.json'
+      ? { art: 'klaiderschrank-vorschlaege', stand: '1', bilder } : [item]));
+    try { await KAData.load(); } finally { window.fetch = realFetch; }
+    const [src, ...paths] = KAApp.imageSources(KAData.getById(item.id));
+    equal(src, bilder[item.id]);
+    const img = { dataset: { fallback: JSON.stringify(paths) } };
+    KAApp.retryImage(img);
+    equal([img.src, img.dataset.fallback], [item.bild, '[]']);
+  });
+
+  test('App', 'Vier Sortierungen und gespeicherte Auswahl', async () => {
+    const items = [{ name: 'B', farbe: 'blau', anzahl_getragen: 4 }, { name: 'A', farbe: 'rot', zuletzt_getragen: '2026-01-01' }];
+    equal(['name', 'farbe', 'anzahl', 'zuletzt'].map(k => KAApp.sortedGarments(items, k)[0].name), ['A', 'B', 'B', 'A']);
+    KAData.setPreference('sort', 'farbe');
+    equal(KAData.getPreference('sort'), 'farbe');
+  });
+
+  test('App', 'Verkaufsstatus übersteht Import, verkaufte Teile zählen nicht zum Wert', async () => {
+    const items = wardrobe().slice(0, 3);
+    await load(items);
+    const stages = ['verkaufen', 'inseriert', 'verkauft'];
+    items.forEach((g, i) => KAData.update(g.id, { status: stages[i], preis: '15,50 € VB' }));
+    const saved = KAData.exportState();
+    localStorage.clear();
+    await load(items);
+    KAData.importState(KAData.readExport(saved));
+    equal(items.map(g => KAData.getById(g.id).status), stages);
+    equal(KAData.getAvailable().length, 0);
+    check(KAApp.saleSummary(KAData.getSellCandidates()).includes('31,00'), 'Summe');
+  });
+
+  test('App', 'Passende Partner sind verfügbar und aus anderen Bereichen', async () => {
+    const items = wardrobe();
+    await load(items);
+    KAData.update(items[7].id, { status: 'verkauft' });
+    const matches = KAOutfits.matchesFor(KAData.getById(items[0].id), 'casual', WEATHER.sommer);
+    equal(new Set(matches.map(g => g.id)).size, 3);
+    check(matches.every(g => g.status === 'verfuegbar' && g.kategorie !== 'tshirt'), 'Partner');
+  });
+
+  test('App', 'Passende Teile gibt es auch, wenn der Anlass nicht zum Teil passt', async () => {
+    const items = wardrobe();
+    await load(items);
+    const slots = g => ['hose', 'jeans', 'chino', 'shorts', 'jogginghose'].includes(g.kategorie) ? 'hose' : g.kategorie;
+    const shirt = items.find(g => g.kategorie === 'tshirt');
+    const matches = KAOutfits.matchesFor(shirt, 'festlich', WEATHER.sommer);
+    check(matches.length > 0, 'keine Partner');
+    equal(matches.filter(g => slots(g) === 'hose').length <= 1, true);
+  });
+
+  test('App', 'Verkaufsstatus nennt noch nicht markierte Teile nicht markiert', async () => {
+    const stages = ['verkaufen', 'inseriert', 'verkauft'];
+    equal(KAApp.saleStages({ status: 'weg' }), ['weg', ...stages]);
+    equal(KAApp.saleStages({ status: 'verfuegbar' }), ['verfuegbar', ...stages]);
+    equal(KAApp.saleStages({ status: 'inseriert' }), stages);
+  });
+
+  test('App', 'Fotos aus jeder älteren App-Version werden übernommen', async () => {
+    const sw = await (await realFetch('../sw.js')).text();
+    const pattern = new RegExp(sw.match(/n !== CACHE && \/(.+?)\/\.test\(n\)/)[1]);
+    equal(['klaiderschrank-1.6.1-1', 'klaiderschrank-1.7.1-1', 'klaiderschrank-photos'].map(n => pattern.test(n)), [true, true, false]);
+  });
+
+  test('App', 'Heller Bildgrund auch im Schrank, bei Alternativen und beim Verkaufen', async () => {
+    const css = await (await realFetch('../css/components.css')).text();
+    for (const name of ['.garment-tile img', '.alt-card img', '.sell-item-img']) {
+      check(css.split('\n' + name + ' {')[1].split('}')[0].includes('var(--photo-bg)'), name);
+    }
+  });
+
+  test('App', 'Packliste bietet 44 Pixel breite und hohe Kästchen', async () => {
+    const css = await (await realFetch('../css/components.css')).text();
+    check(/\.pack-list \.check input\s*\{[^}]*width: 44px;[^}]*height: 44px/.test(css), 'Tippfläche');
+  });
+
+  test('App', 'Hinweis nur im iPhone-Browser beim ersten Besuch', async () => {
+    equal(KAApp.offerInstall('iPhone', false), true);
+    equal(KAApp.offerInstall('iPhone', true), false);
+    equal(KAApp.offerInstall('Android', false), false);
+    KAData.setPreference('installSeen', true);
+    equal(KAApp.offerInstall('iPhone', false), false);
+  });
+
+  test('App', 'Seitenwechsel und Ladeplatzhalter respektieren reduzierte Bewegung', async () => {
+    const css = await (await realFetch('../css/base.css')).text();
+    check(['enter-page', '.skeleton', 'prefers-reduced-motion: reduce', 'animation: none !important'].every(s => css.includes(s)), 'Bewegung');
+  });
+
+  test('App', 'Dunkles Schema mit eigenem Bildgrund', async () => {
+    const css = await (await realFetch('../css/base.css')).text();
+    check(css.includes('prefers-color-scheme: dark') && css.includes('background-color: var(--photo-bg)'), 'Bildgrund');
+  });
+
+  test('App', 'Bildspeicher bleibt bei App-Updates erhalten und prüft Änderungen', async () => {
+    const sw = await (await realFetch('../sw.js')).text();
+    check(['name !== PHOTO_CACHE', 'If-None-Match', 'If-Modified-Since', 'response.status === 304',
+      'keys.length - PHOTO_LIMIT', 'await photo(path)'].every(s => sw.includes(s)), 'Bildspeicher');
+  });
+
+  test('App', 'Vier Seiten mit Stil, Daten, Wiederentdecken und Lücken', async () => {
+    const html = await (await realFetch('.././')).text();
+    equal([...html.matchAll(/data-page="(\w+)"/g)].map(m => m[1]), ['heute', 'schrank', 'verkaufen', 'stylist']);
+    const section = name => html.split(`id="page-${name}"`)[1].split('</section>')[0];
+    for (const id of ['btn-style', 'profile-numbers', 'btn-feedback', 'btn-review-profile', 'btn-import', 'btn-export']) {
+      check(section('schrank').includes(`id="${id}"`), id);
+    }
+    for (const id of ['rediscover-list', 'dna', 'gap-list']) check(section('stylist').includes(`id="${id}"`), id);
+    check(section('verkaufen').includes('sell-list'), 'Verkaufsliste');
+  });
+
+  test('App', 'Schmale Ansichten ordnen Aktionen und Formulare untereinander an', async () => {
+    const css = await (await realFetch('../css/components.css')).text();
+    const narrow = css.split('@media (max-width: 400px)').pop();
+    check(narrow.includes('.sell-item-actions { flex-direction: column; }') &&
+      narrow.includes('.form-grid, .detail-actions.review-actions'), 'Schmales Layout');
+  });
+
   test('Version', 'alle App-Dateien tragen dieselbe Version wie sw.js', async () => {
     const read = async file => (await realFetch(`../${file}`, { cache: 'no-cache' })).text();
     const sw = await read('sw.js');

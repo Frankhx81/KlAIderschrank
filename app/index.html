@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- App-Version 1.7.1 -->
+<!-- App-Version 1.8.13 -->
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -30,9 +30,13 @@
       </div>
     </header>
 
+    <aside id="install-note" hidden>
+      Auf dem iPhone in Safari „Teilen“ und dann „Zum Home-Bildschirm“ wählen.
+      <button type="button" class="btn btn-secondary" id="dismiss-install">Verstanden</button>
+    </aside>
     <div class="pull-indicator" id="pull-indicator" role="status" hidden></div>
     <div class="loading" role="status">
-      <span class="spinner" aria-hidden="true"></span>
+      <span class="skeleton" aria-hidden="true"></span>
       Dein Kleiderschrank wird geladen…
     </div>
 
@@ -115,12 +119,21 @@
             <button class="filter-chip" data-filter="waesche">In der Wäsche</button>
           </div>
           <button type="button" class="btn btn-primary laundry-done" id="btn-laundry-done" hidden>Alles wieder sauber</button>
+          <label>Sortieren nach
+            <select id="sort-order">
+              <option value="name">Name</option>
+              <option value="farbe">Farbe</option>
+              <option value="anzahl">Am häufigsten getragen</option>
+              <option value="zuletzt">Zuletzt getragen</option>
+            </select>
+          </label>
+          <a class="options-link" href="#schrank-optionen">Zu Stil, Statistik und Daten</a>
           <p class="listing-hint" id="schrank-count"></p>
           <div class="garment-grid" id="garment-grid">
           </div>
 
           <!-- Profil (ehem. eigene Seite) -->
-          <div class="schrank-profil-section">
+          <div class="schrank-profil-section" id="schrank-optionen" tabindex="-1">
             <h2 class="section-title plan-section">Dein Stil</h2>
             <div class="plan-card">
               <p id="profile-style"></p>
@@ -191,7 +204,8 @@
       <section id="page-verkaufen" class="page">
         <div class="page-content">
           <h2 class="section-title">Kann das weg?</h2>
-          <p class="listing-hint">Teile, die du lange nicht getragen oder schlecht bewertet hast. Erstelle direkt eine Verkaufsanzeige.</p>
+          <p class="listing-hint">Hier findest du aussortierte Teile und Teile mit einem Stern. Bereite deine Anzeige vor und halte den Verkaufsstand fest.</p>
+          <p id="sale-summary" role="status"></p>
           <div class="sell-list" id="sell-list"></div>
         </div>
       </section>

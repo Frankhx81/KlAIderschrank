@@ -179,18 +179,18 @@ Vieles aus #15 bis #20 gibt es schon. **Nicht neu bauen:** Collage, Teiletausch,
 
 Technik: kein Framework, kein Build, Farben nur über CSS-Variablen. Nutzerdaten nur über `KAData` speichern. Die in #17 genannten eigenen Schlüssel `verkauf_status_{id}` nicht verwenden, sie fehlen sonst in Export und Sicherung. Nach jeder Änderung `python scripts/version_setzen.py X.Y.Z` und `app/tests/test.html`: alle Tests grün, neue Funktion mit neuem Test. Heute sind es 91.
 
-- [ ] **B1 Große Bilder in der Detailansicht:** Fassung `gross` laden, Tippen vergrößert. In der Liste bleibt `app`. Fehlt die Datei, die kleine zeigen. Bis zur Freigabe mit Testbildern arbeiten.
-- [ ] **B2 Kaputte Bilder abfangen:** Fehlt ein Bild aus `vorschlaege.json`, auf `bild` aus dem Katalog zurückfallen. Am 30.12. waren sonst alle Fotos weg. Test dazu.
-- [ ] **B3 Sortierung im Schrank:** Name, Farbe, wie oft getragen, zuletzt getragen. Auswahl merken.
-- [ ] **B4 Verkaufen:** Status markiert, inseriert, verkauft. Anzahl und geschätzter Gesamtwert. In Export und Import aufnehmen.
-- [ ] **B5 „Passt gut zu“** in der Detailansicht: drei Teile nach den Regeln in `outfits.js`, Tippen öffnet das Teil.
-- [ ] **B6 Größere Tippflächen:** Kästchen der Packliste sind 22 × 22 Pixel, Ziel 44 × 44.
-- [ ] **B7 Hinweis zum Installieren** auf dem iPhone, einmalig und wegklickbar.
-- [ ] **B8 Bewegung:** sanfter Seitenwechsel, Platzhalter beim Laden, Druckgefühl. Bei `prefers-reduced-motion` aus.
-- [ ] **B9 Dunkler Modus** über die vorhandenen Variablen. Dunkle Kleidung muss darauf erkennbar bleiben, notfalls heller Bildgrund.
-- [ ] **B10 Bilder offline:** nach und nach speichern, Obergrenze festlegen, bei neuer Version nur geänderte Bilder neu laden.
-- [ ] **B11 Navigation mit vier Seiten nachprüfen** (seit 1.7.0): alle Inhalte von „Profil“ und „Entdecken“ erreichbar, Texte in der App nennen keine alten Seiten mehr.
-- [ ] **B12 Breiten 320, 375, 768 und 1280 Pixel:** kein Überlauf, keine verdeckten Knöpfe, keine Konsolenfehler.
+- [x] **B1 Große Bilder in der Detailansicht:** Fassung `gross` laden, Tippen vergrößert. In der Liste bleibt `app`. Fehlt die Datei, die kleine zeigen. Bis zur Freigabe mit Testbildern arbeiten.
+- [x] **B2 Kaputte Bilder abfangen:** Fehlt ein Bild aus `vorschlaege.json`, auf `bild` aus dem Katalog zurückfallen. Am 30.12. waren sonst alle Fotos weg. Test dazu.
+- [x] **B3 Sortierung im Schrank:** Name, Farbe, wie oft getragen, zuletzt getragen. Auswahl merken.
+- [x] **B4 Verkaufen:** Status markiert, inseriert, verkauft. Anzahl und geschätzter Gesamtwert. In Export und Import aufnehmen.
+- [x] **B5 „Passt gut zu“** in der Detailansicht: drei Teile nach den Regeln in `outfits.js`, Tippen öffnet das Teil.
+- [x] **B6 Größere Tippflächen:** Kästchen der Packliste sind 22 × 22 Pixel, Ziel 44 × 44.
+- [x] **B7 Hinweis zum Installieren** auf dem iPhone, einmalig und wegklickbar.
+- [x] **B8 Bewegung:** sanfter Seitenwechsel, Platzhalter beim Laden, Druckgefühl. Bei `prefers-reduced-motion` aus.
+- [x] **B9 Dunkler Modus** über die vorhandenen Variablen. Dunkle Kleidung muss darauf erkennbar bleiben, notfalls heller Bildgrund.
+- [x] **B10 Bilder offline:** nach und nach speichern, Obergrenze festlegen, bei neuer Version nur geänderte Bilder neu laden.
+- [x] **B11 Navigation mit vier Seiten nachprüfen** (seit 1.7.0): alle Inhalte von „Profil“ und „Entdecken“ erreichbar, Texte in der App nennen keine alten Seiten mehr.
+- [x] **B12 Breiten 320, 375, 768 und 1280 Pixel:** kein Überlauf, keine verdeckten Knöpfe, keine Konsolenfehler. Am 30.12. von Claude in Chrome geprüft. Echtes iPhone offen.
 
 Zurückgestellt: Wetter am Reiseziel. Der Ortsname ginge an einen fremden Dienst, das braucht erst Franks Ja.
 `app/preview-modern-atelier` nicht weiterbauen und vor einer Veröffentlichung klären: Der Ordner liegt in `app` und ginge mit online.

@@ -1,4 +1,4 @@
-/* App-Version 1.7.1 */
+/* App-Version 1.8.13 */
 /* KlAIderschrank – Wiederverwendbare Komponenten */
 
 /* Buttons */
@@ -598,7 +598,7 @@
 
 .detail-views {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -716,7 +716,7 @@
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;
-  background: var(--color-bg);
+  background: var(--photo-bg);
 }
 
 .garment-tile .tile-label {
@@ -725,9 +725,7 @@
   font-size: 0.7rem;
   font-weight: 500;
   color: var(--color-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* Status Badge */
@@ -786,7 +784,7 @@
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;
-  background: var(--color-bg);
+  background: var(--photo-bg);
   border-radius: 4px;
 }
 
@@ -811,7 +809,7 @@
   width: 80px;
   height: 80px;
   padding: 4px;
-  background: var(--color-bg);
+  background: var(--photo-bg);
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -1180,4 +1178,40 @@
   width: clamp(70px, 22vw, 160px);
   height: 8px;
   accent-color: var(--color-dark);
+}
+
+.zoom { width: 100%; overflow: auto; max-height: 65vh; cursor: zoom-in; }
+.zoom[aria-pressed="true"] { cursor: zoom-out; }
+.zoom[aria-pressed="true"] img { display: block; width: 200%; max-width: none; max-height: none; }
+
+.pack-list .check input { width: 44px; height: 44px; margin: 0; }
+
+#sale-summary { margin-bottom: 12px; }
+#install-note { padding: 16px; background: var(--color-accent-bg); }
+
+.options-link { display: block; padding: 12px 0; color: var(--color-dark); }
+#schrank-optionen { scroll-margin-top: calc(var(--header-height) + var(--safe-top) + 12px); }
+
+#sort-order, .sale-stage {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-dark);
+  font: inherit;
+}
+
+.zoom { display: block; border: 0; background: var(--color-card); padding: 0; }
+.modal-close { z-index: 1; }
+.sell-item-name, .page-content, .modal-content { overflow-wrap: anywhere; }
+@media (prefers-color-scheme: dark) {
+  .btn-primary { color: var(--color-on-dark); }
+}
+@media (max-width: 400px) {
+  .sell-item-actions { flex-direction: column; }
+  .form-grid, .detail-actions.review-actions { grid-template-columns: minmax(0, 1fr); }
+  .garment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #sort-order { display: block; width: 100%; }
 }
