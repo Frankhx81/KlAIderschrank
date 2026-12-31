@@ -62,9 +62,11 @@
             swap.click();
             await pause();
             const dialog = doc.querySelector('#detail-modal .modal-content');
+            if (!doc.querySelector('#app').inert) errors.push('Dialoghintergrund bedienbar');
             if (!dialog || dialog.scrollWidth > dialog.clientWidth + 1) errors.push('Tauschdialog Überlauf');
             if (doc.querySelector('#outfit-items').textContent !== before) errors.push('Tausch vor Auswahl');
             doc.querySelector('#modal-close').click();
+            if (doc.querySelector('#app').inert) errors.push('Hintergrund nach Schließen gesperrt');
             if (doc.querySelector('#outfit-items').textContent !== before) errors.push('Abbruch verändert Look');
             swap.click();
             await pause();
@@ -73,6 +75,7 @@
               choice.click();
               if (doc.querySelector('#detail-modal').classList.contains('open')) errors.push('Tauschdialog nicht geschlossen');
               if (doc.querySelector('#note-text').textContent !== 'Teil ausgetauscht.') errors.push('Tauschbestätigung fehlt');
+              if (!doc.activeElement?.classList.contains('collage-swap')) errors.push('Fokus nach Tausch verloren');
             } else doc.querySelector('#modal-close').click();
           }
         }

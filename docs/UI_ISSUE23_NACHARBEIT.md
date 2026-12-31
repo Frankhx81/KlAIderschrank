@@ -1,5 +1,13 @@
 # UI-Nacharbeit zu #16 und #21
 
+## Version 1.8.17: Tastatur und Screenreader
+
+- Offene Detail-/Tauschdialoge setzen den App-Hintergrund auf `inert`; Schließen gibt ihn wieder frei.
+- Nach Übernahme einer Auswahl wird die neu gerenderte Tauschtaste fokussiert; der Fokus bleibt nicht an einem entfernten Element hängen.
+- Kategoriechips melden die Auswahl mit `aria-pressed`. Trefferzahl hat `role=status` und `aria-live=polite`.
+- Die Breitenprüfung kontrolliert zusätzlich Hintergrundsperre, Freigabe und Fokus nach Tausch. 320, 375, 768 und 1280 Pixel bestanden.
+- 115/115 Logiktests im Browser und Node bestanden. Kein Test auf echtem iPhone; keine Behauptung zur Kompatibilität älterer Browser ohne `inert`-Unterstützung.
+
 ## Version 1.8.16: sichere Tauschauswahl
 
 - Veraltete Tauschkandidaten werden abgelehnt, wenn die erneute Prüfung andere Teile einsetzen oder entfernen würde. Der Nutzer erhält einen Hinweis im weiterhin geöffneten Dialog.

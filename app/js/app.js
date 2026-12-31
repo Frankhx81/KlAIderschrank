@@ -6,7 +6,7 @@
 
 const KAApp = (() => {
 
-  const VERSION = 'App-Version 1.8.16';
+  const VERSION = 'App-Version 1.8.17';
 
   const STYLES = [
     { key: 'sportlich', label: 'Sportlich' },
@@ -65,6 +65,7 @@ const KAApp = (() => {
   let currentOutfits = [];
   let currentOutfitIndex = 0;
   let swapChoices = [];
+  let swapSlot = null;
   let outfitDay = null;
   let modalOpener = null;
   let formStart = null; // Inhalt des Formulars im Fenster beim Öffnen
@@ -279,6 +280,7 @@ const KAApp = (() => {
   function openSwapChoices(slot) {
     const outfit = currentOutfits[currentOutfitIndex];
     if (!outfit || !outfit.slots[slot]) return;
+    swapSlot = slot;
     const skip = [outfit.slots[slot].id];
     swapChoices = [];
     for (let i = 0; i < 8; i++) {
@@ -979,8 +981,12 @@ const KAApp = (() => {
       renderSchrank();
     });
     document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.setAttribute('aria-pressed', String(chip.classList.contains('active')));
       chip.addEventListener('click', () => {
-        document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+        document.querySelectorAll('.filter-chip').forEach(c => {
+          c.classList.toggle('active', c === chip);
+          c.setAttribute('aria-pressed', String(c === chip));
+        });
         renderSchrank();
       });
     });
@@ -1141,6 +1147,7 @@ const KAApp = (() => {
     if (modal.classList.contains('open')) return;
     modalOpener = document.activeElement;
     modal.classList.add('open');
+    byId('app').inert = true;
     document.body.classList.add('no-scroll');
     byId('modal-close').focus();
   }
@@ -1152,6 +1159,8 @@ const KAApp = (() => {
     if (unsaved) return askUnsaved(unsaved);
     formStart = null;
     modal.classList.remove('open');
+    byId('app').inert = false;
+    swapChoices = [];
     document.body.classList.remove('no-scroll');
     if (modalOpener && modalOpener.isConnected) modalOpener.focus({ preventScroll: true });
     if (reloadPending) location.reload();
@@ -1232,9 +1241,11 @@ const KAApp = (() => {
         return;
       }
       currentOutfits[currentOutfitIndex] = checked;
+      const selectedSlot = swapSlot;
       swapChoices = [];
       closeModal();
       showOutfit(currentOutfitIndex);
+      byId('outfit-collage').querySelector(`.collage-swap[data-slot="${selectedSlot}"]`)?.focus({ preventScroll: true });
       showNote('Teil ausgetauscht.');
       return;
     }
